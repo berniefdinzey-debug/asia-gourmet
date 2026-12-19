@@ -1,0 +1,31 @@
+# Base de integración Cloudflare — Asia Gourmet
+
+Esta rama añade una base inicial de backend para Cloudflare Workers + D1. **No cambia el lobby ni el frontend publicado**, y todavía no conecta la interfaz React con la API.
+
+## Archivos
+- `migrations/0001_initial_schema.sql`: tablas iniciales para usuarios, sesiones, auditoría, mesas, menú, pedidos, caja, pagos, inventario y RR. HH.
+- `worker/src/index.js`: API inicial con bootstrap único del administrador principal, inicio/cierre de sesión y administración básica de usuarios.
+- `worker/wrangler.toml.example`: configuración de ejemplo; completar con el ID real de la base D1.
+
+## Seguridad incorporada
+- Login por nombre de usuario y contraseña (sin correo como usuario).
+- Hash PBKDF2-SHA256 con 310,000 iteraciones y salt aleatorio por usuario.
+- Tokens aleatorios; solo se almacena su hash en D1; sesión de 12 horas.
+- Bootstrap solo cuando la tabla de usuarios está vacía y exige un secreto de entorno.
+- El administrador principal se crea como único registro protegido por índice único; la API no ofrece ruta para eliminarlo ni degradarlo.
+- La API no registra contraseñas ni tokens en auditoría.
+
+## Lo que falta antes de producción
+1. Crear/verificar la base D1 y aplicar la migración después de confirmar que está vacía o que no contiene tablas incompatibles.
+2. Configurar `DB`, `ALLOWED_ORIGIN` y `BOOTSTRAP_SECRET` como variables/secretos del Worker. Nunca poner secretos en GitHub ni en el navegador.
+3. Añadir limitación de intentos de login, protección CSRF si se cambia a cookies, y política de bloqueo/alertas.
+4. Implementar flujo de recuperación del administrador principal con código de un solo uso, expiración, límites de intentos y verificación del correo de recuperación. El correo de recuperación no es login y no se expone a empleados. Este flujo NO está implementado todavía.
+5. Completar permisos granulares por módulo y acciones, cambios/reset de contraseñas de empleados, y protección de último administrador.
+6. Conectar frontend a esta API y probar todos los roles y procesos en un entorno de staging.
+7. Implementar el menú público multidioma y generar un QR real con URL pública definitiva.
+8. Revisar requisitos DGII/e-CF y proveedor autorizado antes de activar facturación electrónica.
+
+## Configuración sugerida
+Crear D1 y enlazarla al Worker con binding `DB`. Copiar el archivo de ejemplo y reemplazar el ID únicamente en el panel/configuración de Cloudflare, no con credenciales personales. Aplicar migración con Wrangler desde un entorno controlado.
+
+El Worker devuelve errores genéricos en fallos internos para no filtrar detalles de base de datos. Configurar `ALLOWED_ORIGIN` con el dominio de producción y el dominio de staging separados por coma.
