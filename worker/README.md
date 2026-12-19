@@ -21,11 +21,11 @@ Esta rama añade una base inicial de backend para Cloudflare Workers + D1. **No 
 3. Añadir limitación de intentos de login, protección CSRF si se cambia a cookies, y política de bloqueo/alertas.
 4. Implementar flujo de recuperación del administrador principal con código de un solo uso, expiración, límites de intentos y verificación del correo de recuperación. El correo de recuperación no es login y no se expone a empleados. Este flujo NO está implementado todavía.
 5. Completar permisos granulares por módulo y acciones, cambios/reset de contraseñas de empleados, y protección de último administrador.
-6. Conectar frontend a esta API y probar todos los roles y procesos en un entorno de staging.
+6. Integrar frontend con login, sesiones, menú y mesas; probar todos los roles y procesos en un entorno de staging.
 7. Implementar el menú público multidioma y generar un QR real con URL pública definitiva.
 8. Revisar requisitos DGII/e-CF y proveedor autorizado antes de activar facturación electrónica.
 
 ## Configuración sugerida
 Crear D1 y enlazarla al Worker con binding `DB`. Copiar el archivo de ejemplo y reemplazar el ID únicamente en el panel/configuración de Cloudflare, no con credenciales personales. Aplicar migración con Wrangler desde un entorno controlado.
 
-El Worker devuelve errores genéricos en fallos internos para no filtrar detalles de base de datos. Configurar `ALLOWED_ORIGIN` con el dominio de producción y el dominio de staging separados por coma.
+## Rutas iniciales del Worker\n- `GET /health`: comprobación básica.\n- `POST /auth/bootstrap`: alta inicial única del administrador principal.\n- `POST /auth/login`, `GET /auth/me`, `POST /auth/logout`: autenticación.\n- `GET /public/menu`: consulta pública del menú activo.\n- `GET /tables`: listado de mesas para usuarios autenticados.\n- `PATCH /tables/:id`: cambios de estado sujetos al rol (HOST, Camarero, Limpieza, Gerencia/Administrador).\n- `POST /admin/tables`: crear mesas; solo administrador principal.\n- `GET/POST /admin/users`: consultar y crear usuarios; solo administrador principal.\n\nEl Worker devuelve errores genéricos en fallos internos para no filtrar detalles de base de datos. Configurar `ALLOWED_ORIGIN` con el dominio de producción y el dominio de staging separados por coma.
