@@ -65,6 +65,17 @@ export default {
    const user=await currentUser(request,env);
    if(!user) return json({error:'Sesión inválida o expirada.'},401,headers);
    if(path==='/auth/me'&&request.method==='GET') return json({user:{id:user.id,username:user.username,displayName:user.display_name,role:user.role,isPrimaryAdmin:!!user.is_primary_admin}},200,headers);
+   if(path==='/auth/change-password'&&request.method==='POST'){
+    const data=await body(request);
+    if(!data||typeof data.currentPassword!=='string'||!validPassword(data.newPassword)) return json({error:'Indique la contraseña actual y una nueva de al menos 12 caracteres.'},400,headers);
+    const record=await env.DB.prepare('SELECT password_salt,password_hash FROM app_users WHERE id=?').bind(user.id).first();
+    if(!record||await passwordHash(data.currentPassword,record.password_salt)!==record.password_hash) return json({error:'La contraseña actual no es correcta.'},401,headers);
+    const salt=b64(crypto.getRandomValues(new Uint8Array(16))), hash=await passwordHash(data.newPassword,salt);
+    await env.DB.prepare('UPDATE app_users SET password_salt=?,password_hash=?,updated_at=datetime(\'now\') WHERE id=?').bind(salt,hash,user.id).run();
+    await env.DB.prepare('DELETE FROM auth_sessions WHERE user_id=?').bind(user.id).run();
+    await audit(env,user.id,'CHANGE_OWN_PASSWORD','app_users',user.id);
+    return json({ok:true,message:'Contraseña actualizada. Inicie sesión nuevamente.'},200,headers);
+   }
    if(path==='/auth/logout'&&request.method==='POST'){
     const token=(request.headers.get('Authorization')||'').replace(/^Bearer\s+/i,'');
     await env.DB.prepare('DELETE FROM auth_sessions WHERE token_hash=?').bind(await digest(token)).run();
@@ -104,6 +115,20 @@ export default {
     if(!user.is_primary_admin) return json({error:'Permiso insuficiente.'},403,headers);
     const rows=await env.DB.prepare('SELECT id,username,display_name,role,is_active,is_primary_admin,created_at FROM app_users ORDER BY is_primary_admin DESC,display_name').all();
     return json({users:rows.results},200,headers);
+   }
+   const resetMatch=path.match(/^\\/admin\\/users\\/([a-zA-Z0-9_-]+)\\/password$/);
+   if(resetMatch&&request.method==='POST'){
+    if(!user.is_primary_admin) return json({error:'Permiso insuficiente.'},403,headers);
+    const targetId=resetMatch[1], data=await body(request);
+    if(!data||!validPassword(data.newPassword)) return json({error:'La nueva contraseña debe tener al menos 12 caracteres.'},400,headers);
+    const target=await env.DB.prepare('SELECT id,is_primary_admin FROM app_users WHERE id=?').bind(targetId).first();
+    if(!target) return json({error:'Usuario no encontrado.'},404,headers);
+    if(target.is_primary_admin) return json({error:'El administrador principal debe cambiar su propia contraseña desde su sesión.'},403,headers);
+    const salt=b64(crypto.getRandomValues(new Uint8Array(16))), hash=await passwordHash(data.newPassword,salt);
+    await env.DB.prepare('UPDATE app_users SET password_salt=?,password_hash=?,updated_at=datetime(\'now\') WHERE id=?').bind(salt,hash,targetId).run();
+    await env.DB.prepare('DELETE FROM auth_sessions WHERE user_id=?').bind(targetId).run();
+    await audit(env,user.id,'RESET_USER_PASSWORD','app_users',targetId);
+    return json({ok:true,message:'Contraseña restablecida; las sesiones anteriores fueron cerradas.'},200,headers);
    }
    if(path==='/admin/users'&&request.method==='POST'){
     if(!user.is_primary_admin) return json({error:'Permiso insuficiente.'},403,headers);
