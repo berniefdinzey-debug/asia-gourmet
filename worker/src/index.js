@@ -17,6 +17,10 @@ function cors(request,env){
   return {'access-control-allow-origin':origin,'access-control-allow-methods':'GET,POST,PATCH,OPTIONS','access-control-allow-headers':'content-type,authorization','access-control-max-age':'600','vary':'Origin'};
 }
 async function body(request){try{return await request.json()}catch{return null}}
+async function loginAttemptKey(request,username){
+  const ip=request.headers.get('CF-Connecting-IP')||'unknown';
+  return await digest(ip+'|'+String(username).trim().toLowerCase());
+}
 async function currentUser(request,env){
   const token=(request.headers.get('Authorization')||'').replace(/^Bearer\s+/i,'');
   if(!token) return null;
@@ -48,10 +52,15 @@ export default {
    if(path==='/auth/login'&&request.method==='POST'){
     const data=await body(request);
     if(!data||typeof data.username!=='string'||typeof data.password!=='string') return json({error:'Usuario y contraseña requeridos.'},400,headers);
+    const attemptKey=await loginAttemptKey(request,data.username);
+    await env.DB.prepare(`INSERT INTO login_attempts(attempt_key,window_started_at,attempts,updated_at) VALUES(?,datetime('now'),1,datetime('now')) ON CONFLICT(attempt_key) DO UPDATE SET attempts=CASE WHEN login_attempts.window_started_at<=datetime('now','-15 minutes') THEN 1 ELSE login_attempts.attempts+1 END,window_started_at=CASE WHEN login_attempts.window_started_at<=datetime('now','-15 minutes') THEN datetime('now') ELSE login_attempts.window_started_at END,updated_at=datetime('now')`).bind(attemptKey).run();
+    const attempt=await env.DB.prepare('SELECT attempts FROM login_attempts WHERE attempt_key=?').bind(attemptKey).first();
+    if(attempt&&attempt.attempts>8) return json({error:'Demasiados intentos. Espere 15 minutos antes de volver a intentar.'},429,headers);
     const user=await env.DB.prepare('SELECT * FROM app_users WHERE username=? COLLATE NOCASE AND is_active=1').bind(data.username).first();
     if(!user) return json({error:'Credenciales incorrectas.'},401,headers);
     const candidate=await passwordHash(data.password,user.password_salt);
     if(candidate!==user.password_hash) return json({error:'Credenciales incorrectas.'},401,headers);
+    await env.DB.prepare('DELETE FROM login_attempts WHERE attempt_key=?').bind(attemptKey).run();
     const token=b64(crypto.getRandomValues(new Uint8Array(32))), tokenHash=await digest(token);
     await env.DB.prepare('INSERT INTO auth_sessions(id,user_id,token_hash,expires_at) VALUES(?,?,?,datetime(\'now\',\'+12 hours\'))').bind(id(),user.id,tokenHash).run();
     await audit(env,user.id,'LOGIN');
