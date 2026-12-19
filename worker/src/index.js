@@ -116,7 +116,7 @@ export default {
     const rows=await env.DB.prepare('SELECT id,username,display_name,role,is_active,is_primary_admin,created_at FROM app_users ORDER BY is_primary_admin DESC,display_name').all();
     return json({users:rows.results},200,headers);
    }
-   const resetMatch=path.match(/^\\/admin\\/users\\/([a-zA-Z0-9_-]+)\\/password$/);
+   const resetMatch=path.match(/^\/admin\/users\/([a-zA-Z0-9_-]+)\/password$/);
    if(resetMatch&&request.method==='POST'){
     if(!user.is_primary_admin) return json({error:'Permiso insuficiente.'},403,headers);
     const targetId=resetMatch[1], data=await body(request);
