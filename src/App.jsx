@@ -36,6 +36,7 @@ const navByRole = {
 };
 function App(){
  const [user,setUser]=useState(users[0][0]);
+ const [loggedIn,setLoggedIn]=useState(false);
  const [page,setPage]=useState('Resumen');
  const [tables,setTables]=useState(initialTables);
  const [guests,setGuests]=useState(2);
@@ -55,6 +56,7 @@ function App(){
    setNotice(`Mesa ${id}: ${status}.`);
  }
  const count=s=>tables.filter(t=>t.status===s).length;
+ if(!loggedIn) return <div className="lobby"><div className="lobby-card"><div className="lobby-mark">AG</div><p className="lobby-kicker">EXPERIENCIA ASIA GOURMET</p><h1>Bienvenido a Asia Gourmet</h1><p>Consulta nuestro menú y disfruta de una experiencia gastronómica única.</p><div className="lobby-actions"><button className="lobby-primary" onClick={()=>setLoggedIn(true)}>Acceso administrativo</button><button className="lobby-secondary" onClick={()=>setLoggedIn(true)}>Ver plataforma de inspección</button></div><small>Plataforma de gestión · Acceso de demostración</small></div></div>;
  return <div className="app">
   <aside className="sidebar">
    <div className="brand"><div className="mark">AG</div><div><b>ASIA GOURMET</b><small>GESTIÓN RESTAURANTE</small></div></div>
@@ -65,10 +67,11 @@ function App(){
    <div className="profile"><div className="avatar">{role.slice(0,1)}</div><div><b>{role}</b><small>{user}</small></div></div>
    <label className="small-label">MENÚ DE TRABAJO</label>
    <nav>{nav.map(n=><button className={page===n?'active':''} onClick={()=>setPage(n)} key={n}>{n}</button>)}</nav>
+   <div className="sidebar-actions"><button onClick={()=>setPage('Resumen')}>← Menú principal</button><button onClick={()=>{setLoggedIn(false);setPage('Resumen');setNotice('Sesión cerrada.');}}>Cerrar sesión</button></div>
    <div className="sidebar-foot">Versión de inspección<br/>Accesos simulados</div>
   </aside>
   <main className="main">
-   <header><div><span className="eyebrow">OPERACIONES / {role.toUpperCase()}</span><h1>{page}</h1></div><div className="header-right"><span className="live-dot"></span> DEMO · ASIA GOURMET</div></header>
+   <header><div><span className="eyebrow">OPERACIONES / {role.toUpperCase()}</span><h1>{page}</h1></div><div className="header-actions"><button className="header-back" onClick={()=>setPage('Resumen')}>← Menú principal</button><div className="header-right"><span className="live-dot"></span> DEMO · ASIA GOURMET</div></div></header>
    <div className="notice">{notice}</div>
    {page==='Resumen' && <><section className="stats">
     <div className="stat"><small>Mesas disponibles</small><strong>{count('Disponible')}</strong></div>
