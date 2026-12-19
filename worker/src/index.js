@@ -66,12 +66,12 @@ export default {
     return json({ok:true},200,headers);
    }
    if(path==='/admin/users'&&request.method==='GET'){
-    if(user.role!=='Administrador') return json({error:'Permiso insuficiente.'},403,headers);
+    if(!user.is_primary_admin) return json({error:'Permiso insuficiente.'},403,headers);
     const rows=await env.DB.prepare('SELECT id,username,display_name,role,is_active,is_primary_admin,created_at FROM app_users ORDER BY is_primary_admin DESC,display_name').all();
     return json({users:rows.results},200,headers);
    }
    if(path==='/admin/users'&&request.method==='POST'){
-    if(user.role!=='Administrador') return json({error:'Permiso insuficiente.'},403,headers);
+    if(!user.is_primary_admin) return json({error:'Permiso insuficiente.'},403,headers);
     const data=await body(request);
     if(!data||!/^[a-zA-Z0-9._-]{4,40}$/.test(data.username||'')||!validPassword(data.password)||!data.displayName||!ROLES.includes(data.role)||data.isPrimaryAdmin) return json({error:'Datos de usuario inválidos.'},400,headers);
     const salt=b64(crypto.getRandomValues(new Uint8Array(16))), hash=await passwordHash(data.password,salt), userId=id();
