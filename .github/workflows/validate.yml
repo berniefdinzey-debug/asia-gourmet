@@ -1,0 +1,24 @@
+name: Validate Asia Gourmet
+
+on:
+  pull_request:
+    branches: [main]
+  push:
+    branches: [main, feat/cloudflare-d1-foundation]
+
+jobs:
+  validate:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+      - name: Set up Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Check Worker JavaScript syntax
+        run: node --check worker/src/index.js
+      - name: Install frontend dependencies
+        run: npm install --no-audit --no-fund
+      - name: Build frontend
+        run: npm run build
