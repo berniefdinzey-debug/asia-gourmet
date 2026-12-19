@@ -74,7 +74,7 @@ export default {
     const rows=await env.DB.prepare('SELECT id,table_number,capacity,status,updated_at FROM dining_tables ORDER BY table_number').all();
     return json({tables:rows.results},200,headers);
    }
-   const tableMatch=path.match(/^\\/tables\\/([a-zA-Z0-9_-]+)$/);
+   const tableMatch=path.match(/^\/tables\/([a-zA-Z0-9_-]+)$/);
    if(tableMatch&&request.method==='PATCH'){
     const data=await body(request), tableId=tableMatch[1];
     const existing=await env.DB.prepare('SELECT id,status FROM dining_tables WHERE id=?').bind(tableId).first();
