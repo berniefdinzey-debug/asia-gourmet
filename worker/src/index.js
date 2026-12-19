@@ -14,7 +14,7 @@ function cors(request,env){
   const origin=request.headers.get('Origin')||'';
   const allowed=(env.ALLOWED_ORIGIN||'').split(',').map(x=>x.trim()).filter(Boolean);
   if(!allowed.includes(origin)) return {};
-  return {'access-control-allow-origin':origin,'access-control-allow-methods':'GET,POST,OPTIONS','access-control-allow-headers':'content-type,authorization','vary':'Origin'};
+  return {'access-control-allow-origin':origin,'access-control-allow-methods':'GET,POST,PATCH,OPTIONS','access-control-allow-headers':'content-type,authorization','access-control-max-age':'600','vary':'Origin'};
 }
 async function body(request){try{return await request.json()}catch{return null}}
 async function currentUser(request,env){
