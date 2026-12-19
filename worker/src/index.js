@@ -57,6 +57,11 @@ export default {
     await audit(env,user.id,'LOGIN');
     return json({token,expiresIn:43200,user:{id:user.id,username:user.username,displayName:user.display_name,role:user.role,isPrimaryAdmin:!!user.is_primary_admin}},200,headers);
    }
+   if(path==='/public/menu'&&request.method==='GET'){
+    const categories=await env.DB.prepare('SELECT id,name_es,name_en,name_zh,sort_order FROM menu_categories WHERE is_active=1 ORDER BY sort_order,name_es').all();
+    const items=await env.DB.prepare('SELECT id,category_id,name_es,name_en,name_zh,description_es,description_en,description_zh,price_cents,image_url FROM menu_items WHERE is_available=1 ORDER BY sort_order,name_es').all();
+    return json({categories:categories.results,items:items.results},200,headers);
+   }
    const user=await currentUser(request,env);
    if(!user) return json({error:'Sesión inválida o expirada.'},401,headers);
    if(path==='/auth/me'&&request.method==='GET') return json({user:{id:user.id,username:user.username,displayName:user.display_name,role:user.role,isPrimaryAdmin:!!user.is_primary_admin}},200,headers);
@@ -64,6 +69,36 @@ export default {
     const token=(request.headers.get('Authorization')||'').replace(/^Bearer\s+/i,'');
     await env.DB.prepare('DELETE FROM auth_sessions WHERE token_hash=?').bind(await digest(token)).run();
     return json({ok:true},200,headers);
+   }
+   if(path==='/tables'&&request.method==='GET'){
+    const rows=await env.DB.prepare('SELECT id,table_number,capacity,status,updated_at FROM dining_tables ORDER BY table_number').all();
+    return json({tables:rows.results},200,headers);
+   }
+   const tableMatch=path.match(/^\\/tables\\/([a-zA-Z0-9_-]+)$/);
+   if(tableMatch&&request.method==='PATCH'){
+    const data=await body(request), tableId=tableMatch[1];
+    const existing=await env.DB.prepare('SELECT id,status FROM dining_tables WHERE id=?').bind(tableId).first();
+    if(!existing) return json({error:'Mesa no encontrada.'},404,headers);
+    const allowed=['Disponible','Ocupada','Pendiente de limpieza','En limpieza'];
+    if(!data||!allowed.includes(data.status)) return json({error:'Estado de mesa inválido.'},400,headers);
+    const permitted=(user.role==='Administrador'||user.role==='Gerencia')||
+      (user.role==='HOST / Anfitrión'&&existing.status==='Disponible'&&data.status==='Ocupada')||
+      (user.role==='Camarero'&&existing.status==='Ocupada'&&data.status==='Pendiente de limpieza')||
+      (user.role==='Limpieza'&&((existing.status==='Pendiente de limpieza'&&data.status==='En limpieza')||(existing.status==='En limpieza'&&data.status==='Disponible')));
+    if(!permitted) return json({error:'No tiene permiso para realizar ese cambio de estado.'},403,headers);
+    await env.DB.prepare('UPDATE dining_tables SET status=?,updated_at=datetime(\'now\') WHERE id=?').bind(data.status,tableId).run();
+    await audit(env,user.id,'UPDATE_TABLE_STATUS','dining_tables',tableId);
+    return json({ok:true,id:tableId,status:data.status},200,headers);
+   }
+   if(path==='/admin/tables'&&request.method==='POST'){
+    if(!user.is_primary_admin) return json({error:'Permiso insuficiente.'},403,headers);
+    const data=await body(request);
+    if(!data||!Number.isInteger(data.tableNumber)||data.tableNumber<1||!Number.isInteger(data.capacity)||data.capacity<1||data.capacity>30) return json({error:'Número o capacidad inválidos.'},400,headers);
+    const tableId=id();
+    try{await env.DB.prepare('INSERT INTO dining_tables(id,table_number,capacity) VALUES(?,?,?)').bind(tableId,data.tableNumber,data.capacity).run();}
+    catch{return json({error:'La mesa ya existe o no se pudo crear.'},409,headers);}
+    await audit(env,user.id,'CREATE_TABLE','dining_tables',tableId);
+    return json({ok:true,id:tableId},201,headers);
    }
    if(path==='/admin/users'&&request.method==='GET'){
     if(!user.is_primary_admin) return json({error:'Permiso insuficiente.'},403,headers);
