@@ -16,7 +16,7 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 5
     steps:
-      - name: Consultar tablas y columnas existentes en D1
+      - name: Auditar estructura de D1 sin leer ni modificar registros
         env:
           CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
           CLOUDFLARE_ACCOUNT_ID: ${{ vars.CLOUDFLARE_ACCOUNT_ID }}
@@ -45,8 +45,19 @@ jobs:
             echo "$response"
           }
 
-          echo "Tablas encontradas en Cloudflare D1:"
-          query_d1 'SELECT name FROM sqlite_master WHERE type = "table" ORDER BY name;' | jq -r '.result[]?.results[]?.name'
+          echo "=== TABLAS DE USUARIO (se excluyen objetos internos _cf_*) ==="
+          query_d1 "SELECT name FROM sqlite_master WHERE type = 'table' AND name NOT LIKE '_cf_%' ORDER BY name;" | jq -r '.result[]?.results[]?.name' | tee /tmp/d1-tables.txt
 
-          echo "Columnas de la tabla attendance:"
-          query_d1 'PRAGMA table_info(attendance);' | jq -r '.result[]?.results[]? | "columna: \(.name) | tipo: \(.type) | permite NULL: \(.notnull == 0) | clave primaria: \(.pk == 1)"'
+          while IFS= read -r table; do
+            [[ -z "$table" ]] && continue
+            escaped_table="${table//\"/\"\"}"
+            echo "=== COLUMNAS: $table ==="
+            query_d1 "PRAGMA table_info(\"$escaped_table\");" | jq -r '.result[]?.results[]? | "columna: \(.name) | tipo: \(.type) | NOT NULL: \(.notnull == 1) | clave primaria: \(.pk)"'
+            echo "=== INDICES: $table ==="
+            query_d1 "PRAGMA index_list(\"$escaped_table\");" | jq -r '.result[]?.results[]? | "indice: \(.name) | unico: \(.unique == 1) | origen: \(.origin)"'
+          done < /tmp/d1-tables.txt
+
+          echo "=== VISTAS, INDICES Y DISPARADORES DEFINIDOS ==="
+          query_d1 "SELECT type, name, tbl_name, sql FROM sqlite_master WHERE type IN ('view','index','trigger') AND name NOT LIKE '_cf_%' ORDER BY type, name;" | jq -r '.result[]?.results[]? | "tipo: \(.type) | nombre: \(.name) | tabla: \(.tbl_name) | definicion: \(.sql // 'interna o no disponible')"'
+
+          echo "=== FIN DE AUDITORIA DE ESTRUCTURA; NO SE CONSULTARON REGISTROS ==="
