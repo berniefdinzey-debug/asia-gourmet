@@ -248,6 +248,16 @@ function App(){
   ,zh:{home:'首页',menu:'菜单',offers:'优惠',gallery:'图库',contact:'联系',admin:'管理面板',seeMenu:'查看菜单',welcome:'欢迎来到 Asia Gourmet',intro:'以优质风味呈现亚洲美食体验。',categories:'探索我们的美食',menuTitle:'享受亚洲风味',menuNote:'浏览美食分类，并通过手机打开电子菜单。',offersTitle:'优惠活动',offersSub:'享受更多美味！',special:'招牌推荐',qrTitle:'扫描即可查看菜单',qrText:'扫描二维码，直接打开 Asia Gourmet 电子菜单。',about:'我们的理念',mission:'使命',vision:'愿景',values:'价值观',contactTitle:'期待您的光临',contactText:'多米尼加共和国圣多明各唐人街 Benito González 街 21 号。',channels:'电话：+1 809-682-2861 · 公布营业时间：周一至周五 9:30–22:00；周六 9:30–22:30；周日 9:30–23:30。',quality:'优质美食',service:'可靠服务',delivery:'送餐到家',scan:'扫描并探索'}
  };
  const copy=t[language];
+ const [menuItems,setMenuItems]=useState([
+  {id:1,name:'Ramen miso',category:'Ramen',description:'Caldo japonés, fideos, vegetales y huevo.',price:450},
+  {id:2,name:'Roll tempura',category:'Sushi',description:'Roll crujiente de inspiración japonesa.',price:525},
+  {id:3,name:'Pollo teriyaki',category:'Platos principales',description:'Pollo glaseado con salsa teriyaki.',price:575},
+  {id:4,name:'Arroz jazmín',category:'Arroces',description:'Arroz aromático al estilo asiático.',price:250},
+  {id:5,name:'Chofán de pollo',category:'Arroces',description:'Arroz salteado con pollo y vegetales.',price:395},
+  {id:6,name:'Rollos primavera',category:'Entradas',description:'Rollitos crujientes para compartir.',price:275}
+ ]);
+ const [editingMenu,setEditingMenu]=useState(false);
+ const updateMenuItem=(id,field,value)=>setMenuItems(items=>items.map(item=>item.id===id?{...item,[field]:field==='price'?Number(value):value}:item));
  const categories=[
   {name:'Sushi',desc:'Rolls, nigiri y especialidades',image:'tile-sushi'},
   {name:'Ramen',desc:'Sopas y fideos asiáticos',image:'tile-ramen'},
@@ -271,7 +281,7 @@ function App(){
    <section className="ag-category-strip" id="menu">
     {categories.map(cat=><a href="#menu-digital" className="ag-category-card" key={cat.name}><div className={'ag-sprite '+cat.image}></div><div className="ag-category-caption"><b>{cat.name}</b><span>{cat.desc}</span></div></a>)}
    </section>
-   <section className="ag-menu-intro" id="menu-digital"><span className="ag-eyebrow">{copy.categories}</span><h2>{copy.menuTitle}</h2><p>{copy.menuNote}</p><a href="#qr-menu" className="ag-text-link">{copy.seeMenu} ↗</a></section>
+   <section className="ag-menu-intro" id="menu-digital"><span className="ag-eyebrow">CARTA DE EJEMPLO · EDITABLE</span><h2>{copy.menuTitle}</h2><p>{copy.menuNote}</p><div className="ag-menu-toolbar"><span>Precios de demostración en RD$ · El propietario puede modificarlos al iniciar operaciones.</span><button className="ag-menu-edit" onClick={()=>setEditingMenu(v=>!v)}>{editingMenu?'Terminar edición':'Editar carta y precios'}</button></div><div className="ag-menu-items">{menuItems.map(item=><article className="ag-menu-item" key={item.id}><div className="ag-menu-item-copy"><span>{item.category}</span>{editingMenu?<input aria-label="Nombre del plato" value={item.name} onChange={e=>updateMenuItem(item.id,'name',e.target.value)}/>:<h3>{item.name}</h3>}{editingMenu?<textarea aria-label="Descripción del plato" value={item.description} onChange={e=>updateMenuItem(item.id,'description',e.target.value)}/>:<p>{item.description}</p>}</div><div className="ag-menu-price">{editingMenu?<label>RD$ <input type="number" min="0" value={item.price} onChange={e=>updateMenuItem(item.id,'price',e.target.value)}/></label>:<strong>RD$ {item.price.toLocaleString('es-DO')}</strong>}</div></article>)}</div><a href="#qr-menu" className="ag-text-link">{copy.seeMenu} ↗</a></section>
    <section className="ag-offer-banner" id="ofertas"><div className="ag-offer-copy"><span className="ag-eyebrow">ASIA GOURMET</span><h2>{copy.offersTitle}</h2><p>{copy.offersSub}</p><a href="#qr-menu">{copy.seeMenu} →</a></div><div className="ag-sprite ag-offer-photo"></div><div className="ag-special-seal">{copy.special}</div></section>
    <section className="ag-qr-section" id="qr-menu"><div><span className="ag-eyebrow">{copy.scan}</span><h2>{copy.qrTitle}</h2><p>{copy.qrText}</p><a href="#menu-digital" className="ag-gold-button">{copy.seeMenu} →</a></div><div className="ag-qr-card"><img src="/menu-qr.png" alt="Código QR para abrir el menú digital de Asia Gourmet"/><span>ASIA GOURMET · MENÚ DIGITAL</span></div></section>
    <section className="ag-gallery-section" id="galeria"><span className="ag-eyebrow">{copy.gallery}</span><h2>{copy.categories}</h2><div className="ag-gallery-grid">{categories.map(cat=><div className="ag-gallery-card" key={cat.name}><div className={'ag-sprite '+cat.image}></div><b>{cat.name}</b></div>)}</div></section>
