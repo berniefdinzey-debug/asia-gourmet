@@ -1,4 +1,5 @@
-import React, { useMemo, useState } from 'react';
+import React, { useEffect, useMemo, useState } from 'react';
+import { API_CONFIGURED, apiLogin, apiMe, apiLogout } from './lib/api.js';
 
 const users = [
   ['admin01','Administrador','Control total de la demostración'],
@@ -35,16 +36,45 @@ const navByRole = {
  'Delivery':['Órdenes de entrega','Repartidores']
 };
 function App(){
- const [user,setUser]=useState(users[0][0]);
- const [loggedIn,setLoggedIn]=useState(false);
+ const [authUser,setAuthUser]=useState(null);
+ const [token,setToken]=useState(()=>sessionStorage.getItem('ag_session_token')||'');
+ const [loginUsername,setLoginUsername]=useState('');
+ const [loginPassword,setLoginPassword]=useState('');
+ const [loginError,setLoginError]=useState('');
+ const [loginBusy,setLoginBusy]=useState(false);
+ const [restoring,setRestoring]=useState(Boolean(sessionStorage.getItem('ag_session_token')));
  const [page,setPage]=useState('Resumen');
  const [tables,setTables]=useState(initialTables);
  const [guests,setGuests]=useState(2);
- const [notice,setNotice]=useState('Entorno de demostración: los cambios se mantienen en esta sesión y aún no se guardan en una base de datos.');
- const current=users.find(u=>u[0]===user)||users[0];
- const role=current[1];
- const nav=navByRole[role]||['Resumen'];
+ const [notice,setNotice]=useState('Acceso conectado. Los módulos operativos que aún no están integrados se identifican como demostración.');
+ const user=authUser?.username||'';
+ const role=authUser?.role||'';
+ const nav=(navByRole[role]||['Resumen']).filter(item=>item!=='Usuarios y permisos'||authUser?.isPrimaryAdmin);
  const available=useMemo(()=>tables.filter(t=>t.status==='Disponible').sort((a,b)=>a.seats-b.seats),[tables]);
+ useEffect(()=>{
+  if(!token) return;
+  let active=true;
+  apiMe(token).then(data=>{if(active)setAuthUser(data.user);}).catch(()=>{
+   sessionStorage.removeItem('ag_session_token');
+   if(active){setToken('');setAuthUser(null);setNotice('La sesión anterior venció. Inicie sesión nuevamente.');}
+  }).finally(()=>{if(active)setRestoring(false);});
+  return ()=>{active=false;};
+ },[]);
+ async function handleLogin(event){
+  event.preventDefault();setLoginError('');setLoginBusy(true);
+  try{
+   const data=await apiLogin(loginUsername.trim(),loginPassword);
+   sessionStorage.setItem('ag_session_token',data.token);
+   setToken(data.token);setAuthUser(data.user);setLoginPassword('');setPage((navByRole[data.user.role]||['Resumen']).filter(item=>item!=='Usuarios y permisos'||data.user.isPrimaryAdmin)[0]);
+   setNotice(`Sesión iniciada como ${data.user.displayName}.`);
+  }catch(error){setLoginError(error.message||'No se pudo iniciar sesión.');}
+  finally{setLoginBusy(false);}
+ }
+ async function handleLogout(){
+  const activeToken=token;
+  try{if(activeToken)await apiLogout(activeToken);}catch{}
+  sessionStorage.removeItem('ag_session_token');setToken('');setAuthUser(null);setPage('Resumen');setLoginError('');setNotice('Sesión cerrada correctamente.');
+ }
  function assign(id){
    const t=tables.find(x=>x.id===id);
    if(!t || t.status!=='Disponible') return;
@@ -56,22 +86,19 @@ function App(){
    setNotice(`Mesa ${id}: ${status}.`);
  }
  const count=s=>tables.filter(t=>t.status===s).length;
- if(!loggedIn) return <div className="lobby"><div className="lobby-card"><div className="lobby-mark">AG</div><p className="lobby-kicker">EXPERIENCIA ASIA GOURMET</p><h1>Bienvenido a Asia Gourmet</h1><p>Consulta nuestro menú y disfruta de una experiencia gastronómica única.</p><div className="lobby-actions"><button className="lobby-primary" onClick={()=>setLoggedIn(true)}>Acceso administrativo</button><button className="lobby-secondary" onClick={()=>setLoggedIn(true)}>Ver plataforma de inspección</button></div><small>Plataforma de gestión · Acceso de demostración</small></div></div>;
+ if(restoring) return <div className="lobby"><div className="login-card"><div className="lobby-mark">AG</div><h1>Verificando sesión</h1><p>Comprobando el acceso seguro…</p></div></div>;
+ if(!authUser) return <div className="lobby"><form className="login-card" onSubmit={handleLogin}><div className="lobby-mark">AG</div><p className="lobby-kicker">ASIA GOURMET · ÁREA PRIVADA</p><h1>Acceso administrativo</h1><p>Ingrese con el usuario y la contraseña asignados por el administrador.</p>{!API_CONFIGURED&&<div className="login-error">La API todavía no está configurada. Defina VITE_API_BASE_URL en el entorno de publicación.</div>}{loginError&&<div className="login-error" role="alert">{loginError}</div>}<label className="login-field">Usuario<input autoComplete="username" value={loginUsername} onChange={event=>setLoginUsername(event.target.value)} required /></label><label className="login-field">Contraseña<input type="password" autoComplete="current-password" value={loginPassword} onChange={event=>setLoginPassword(event.target.value)} required /></label><button className="lobby-primary" type="submit" disabled={!API_CONFIGURED||loginBusy}>{loginBusy?'Validando…':'Iniciar sesión'}</button><small>Acceso protegido · Las credenciales se validan en el servidor.</small></form></div>;
  return <div className="app">
   <aside className="sidebar">
    <div className="brand"><div className="mark">AG</div><div><b>ASIA GOURMET</b><small>GESTIÓN RESTAURANTE</small></div></div>
-   <label className="small-label">PERFIL DE DEMOSTRACIÓN</label>
-   <select value={user} onChange={e=>{setUser(e.target.value);setPage(navByRole[users.find(u=>u[0]===e.target.value)[1]][0]);}}>
-    {users.map(u=><option value={u[0]} key={u[0]}>{u[1]} · {u[0]}</option>)}
-   </select>
-   <div className="profile"><div className="avatar">{role.slice(0,1)}</div><div><b>{role}</b><small>{user}</small></div></div>
+   <div className="profile"><div className="avatar">{role.slice(0,1)}</div><div><b>{authUser.displayName}</b><small>{role} · {user}</small></div></div>
    <label className="small-label">MENÚ DE TRABAJO</label>
    <nav>{nav.map(n=><button className={page===n?'active':''} onClick={()=>setPage(n)} key={n}>{n}</button>)}</nav>
-   <div className="sidebar-actions"><button onClick={()=>setPage('Resumen')}>← Menú principal</button><button onClick={()=>{setLoggedIn(false);setPage('Resumen');setNotice('Sesión cerrada.');}}>Cerrar sesión</button></div>
+   <div className="sidebar-actions"><button onClick={()=>setPage('Resumen')}>← Menú principal</button><button onClick={handleLogout}>Cerrar sesión</button></div>
    <div className="sidebar-foot">Versión de inspección<br/>Accesos simulados</div>
   </aside>
   <main className="main">
-   <header><div><span className="eyebrow">OPERACIONES / {role.toUpperCase()}</span><h1>{page}</h1></div><div className="header-actions"><button className="header-back" onClick={()=>setPage('Resumen')}>← Menú principal</button><div className="header-right"><span className="live-dot"></span> DEMO · ASIA GOURMET</div></div></header>
+   <header><div><span className="eyebrow">OPERACIONES / {role.toUpperCase()}</span><h1>{page}</h1></div><div className="header-actions"><button className="header-back" onClick={()=>setPage('Resumen')}>← Menú principal</button><div className="header-right"><span className="live-dot"></span> SESIÓN AUTENTICADA · ASIA GOURMET</div></div></header>
    <div className="notice">{notice}</div>
    {page==='Resumen' && <><section className="stats">
     <div className="stat"><small>Mesas disponibles</small><strong>{count('Disponible')}</strong></div>
@@ -87,9 +114,9 @@ function App(){
     {role==='HOST / Anfitrión'&&t.status==='Ocupada'&&<button onClick={()=>setNotice(`Mesa ${t.id} ocupada: no se permite reasignar.`)}>Ver asignación</button>}
     </article>)}</div></section>}
    {page==='Menú QR'&&<section className="panel qr-panel"><div><span className="eyebrow">ACCESO DIRECTO AL MENÚ</span><h2>Escanea para ver nuestro menú</h2><p>Consulta platos, fotografías y precios. El camarero toma tu orden en la mesa.</p><p className="muted">QR de muestra: debe sustituirse por el enlace público definitivo del menú antes de imprimirlo.</p></div><div className="fake-qr" aria-label="Marcador visual QR"><div className="qr-inner">ASIA<br/>MENU</div></div></section>}
-   {page==='Usuarios y permisos'&&<section className="panel"><h2>Usuarios de inspección</h2><p>Perfiles de muestra; no son cuentas reales ni contraseñas activas.</p><div className="user-list">{users.map(u=><div key={u[0]}><b>{u[1]}</b><span>{u[0]}</span><small>{u[2]}</small></div>)}</div></section>}
+   {page==='Usuarios y permisos'&&<section className="panel"><h2>Usuarios y permisos</h2><p>La administración de cuentas se completará en la siguiente etapa. Esta sesión sí está validada por el servidor.</p><div className="placeholder"><b>{authUser.isPrimaryAdmin?'Administrador principal':'Administrador'}</b><span>{authUser.displayName} · {authUser.username}</span><small>Rol: {authUser.role}. La API actual permite consultar y crear usuarios solo al administrador principal; la interfaz de gestión todavía no está implementada.</small></div></section>}
    {page!=='Resumen'&&!['Mesas','Mis mesas','Mesas pendientes','En limpieza','Menú QR','Usuarios y permisos'].includes(page)&&<section className="panel"><span className="tag">PANEL DE DEMOSTRACIÓN</span><h2>{page}</h2><p>La estructura de este departamento está preparada para inspección. Las funciones transaccionales, permisos persistentes y conexión con datos reales quedan pendientes de integración.</p><div className="placeholder"><b>{role}</b><span>Vista inicial del módulo {page.toLowerCase()}.</span><small>Se completará con los procesos, formularios y reportes correspondientes.</small></div></section>}
-   <footer>Asia Gourmet · Plataforma de gestión · Prototipo de inspección</footer>
+   <footer>Asia Gourmet · Acceso autenticado · Módulos operativos en integración</footer>
   </main>
  </div>
 }
