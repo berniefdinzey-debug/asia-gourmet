@@ -287,3 +287,12 @@ nav button.active,nav button:hover{background:var(--ag-jade)!important;border:1p
  .contact-link{min-height:88px}
  .order-dock{box-shadow:0 -5px 18px #102f2220}
 }
+
+
+/* Ajuste del slideshow: velo negro elegante, sin dominante verde */
+.hero:before{
+  background:linear-gradient(90deg,rgba(0,0,0,.80) 0%,rgba(0,0,0,.48) 58%,rgba(0,0,0,.18) 100%)!important;
+}
+.hero{
+  box-shadow:0 12px 30px rgba(0,0,0,.28)!important;
+}
