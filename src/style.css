@@ -326,3 +326,38 @@ nav button.active,nav button:hover{background:var(--ag-jade)!important;border:1p
 .kitchen-pickup-list{margin-top:18px;padding:14px;background:#edf3eb;border:1px solid #c9d8c4;border-radius:9px}
 .kitchen-pickup-list>div{display:grid;grid-template-columns:1fr 1fr auto auto;gap:12px;align-items:center;padding:10px 0;border-top:1px solid #d9e3d7;font-size:12px}
 @media(max-width:900px){.kitchen-columns{grid-template-columns:1fr}.kitchen-pickup-list>div{grid-template-columns:1fr 1fr}}
+
+.editor-photo-preview{display:flex;align-items:center;gap:12px;padding:10px;background:#fff;border:1px solid #dce6df;border-radius:8px;color:#526b61;font-size:11px}.editor-photo-preview img{width:92px;height:72px;object-fit:cover;border-radius:6px}.editor-photo-status,.editor-photo-error{margin:0;font-size:11px}.editor-photo-error{color:#a13f35;background:#fff0ed;padding:10px;border-radius:6px}.editor-form input[type=file]{padding:9px;background:#fff;border:1px dashed #b9cbbf}.editor-form label small{font-weight:400;color:#82938a;line-height:1.5}.editor-actions button:disabled{opacity:.55;cursor:wait}
+
+
+/* Plano visual del salón: mesas numeradas dentro de una estructura de restaurante */
+.floor-plan-panel{overflow:hidden}
+.floor-tools{display:flex;gap:9px;flex-wrap:wrap;margin:0 0 16px}
+.floor-legend{display:flex;gap:18px;flex-wrap:wrap;margin:16px 0;color:#496454;font-size:12px}
+.floor-legend span{display:flex;align-items:center;gap:7px}
+.floor-dot{width:11px;height:11px;border-radius:50%;display:inline-block}
+.floor-dot.free{background:#39875e}.floor-dot.busy{background:#d9a33c}.floor-dot.cleaning{background:#b87552}
+.restaurant-floor{position:relative;display:grid;grid-template-columns:minmax(0,1fr) 220px;grid-template-rows:auto 1fr auto;gap:14px;padding:22px;background:#e8e5d9;border:5px solid #b99b5d;border-radius:18px;box-shadow:inset 0 0 0 3px #fffefa;min-height:510px}
+.floor-entry{grid-column:1/-1;text-align:center;justify-self:center;background:#fffefa;border:2px solid #b99b5d;border-radius:0 0 12px 12px;padding:7px 30px;color:#526957;font-size:10px;font-weight:800;letter-spacing:2px}
+.floor-main-area{background:#f8f6ee;border:2px solid #c9b98e;border-radius:12px;padding:18px;display:flex;flex-direction:column;gap:14px;min-width:0}
+.floor-zone-title{text-align:center;color:#345d49;font-size:12px;font-weight:900;letter-spacing:2px;padding-bottom:10px;border-bottom:1px solid #dfd5bb}
+.floor-tables{display:grid;grid-template-columns:repeat(5,minmax(68px,1fr));gap:13px;align-items:center;justify-items:center;padding:10px 2px}
+.floor-table{position:relative;width:100%;max-width:112px;min-height:100px;border:2px solid #8eaa91;border-radius:9px;background:#e2f0e4;color:#24533a;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;cursor:pointer;box-shadow:0 4px 0 #b7c9b5,0 7px 12px #253c2410;transition:transform .15s,box-shadow .15s}
+.floor-table:before,.floor-table:after{content:"";position:absolute;width:22px;height:7px;background:#c9b995;border:1px solid #a9966e;border-radius:4px;left:50%;transform:translateX(-50%)}
+.floor-table:before{top:-9px}.floor-table:after{bottom:-9px}
+.floor-table strong{font-size:25px;line-height:1;color:#174b35}.floor-table small{font-size:8px;letter-spacing:1.4px;font-weight:800}.floor-table em{font-size:9px;font-style:normal;color:#5d7561}
+.floor-table:hover{transform:translateY(-3px);box-shadow:0 7px 0 #b7c9b5,0 10px 15px #253c2420}
+.floor-table.occupied{background:#fff0ce;border-color:#d3a34c;box-shadow:0 4px 0 #d9c18e}.floor-table.occupied strong{color:#885d18}
+.floor-table.cleaning{background:#f4e4dc;border-color:#bf8c70;box-shadow:0 4px 0 #d8b8a5}.floor-table.cleaning strong{color:#8c5236}
+.floor-remove,.floor-clean-action{position:absolute;right:4px;top:3px;background:#fffefa;border-radius:12px;padding:1px 6px;font-size:13px;color:#8a473b}
+.floor-clean-action{font-size:8px;top:auto;bottom:4px}
+.floor-aisle{text-align:center;padding:10px;border-top:2px dashed #d0c4a3;border-bottom:2px dashed #d0c4a3;color:#9a895f;font-size:9px;font-weight:800;letter-spacing:2px}
+.floor-bottom-label{text-align:center;color:#758272;font-size:9px;letter-spacing:2px}
+.floor-bar-zone{background:#f8f6ee;border:2px solid #c9b98e;border-radius:12px;padding:15px;display:flex;flex-direction:column;gap:10px}
+.floor-bar-counter{background:#b89a5d;color:#fffefa;text-align:center;border-radius:8px;padding:18px 8px;font-weight:900;letter-spacing:1.5px;box-shadow:0 5px 0 #8e7444}
+.floor-bar-seat{position:relative;min-height:62px;border:1px solid #c7b88f;background:#eee8d7;border-radius:9px;display:flex;align-items:center;justify-content:center;gap:8px;color:#4b604e}
+.floor-bar-seat b{font-size:21px;color:#24543b}.floor-bar-seat span{font-size:9px;font-weight:800;letter-spacing:1px}.floor-bar-seat small{font-size:9px;color:#758272}
+.floor-bar-seat button{position:absolute;right:5px;top:4px;border:0;background:transparent;color:#8a473b;font-size:18px}
+.floor-service-zone{grid-column:1/-1;text-align:center;background:#ded7c4;border:1px dashed #b49e6e;border-radius:8px;padding:10px;color:#756744;font-size:9px;font-weight:800;letter-spacing:2px}
+.floor-note{margin:14px 0 0;color:#687b70;font-size:11px;line-height:1.6}
+@media(max-width:760px){.restaurant-floor{grid-template-columns:1fr;padding:12px;min-height:0}.floor-bar-zone{display:grid;grid-template-columns:repeat(2,minmax(0,1fr))}.floor-bar-zone .floor-zone-title,.floor-bar-counter{grid-column:1/-1}.floor-tables{grid-template-columns:repeat(3,minmax(65px,1fr));gap:11px}.floor-table{min-height:88px}.floor-service-zone{grid-column:1}}

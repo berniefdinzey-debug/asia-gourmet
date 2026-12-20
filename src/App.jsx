@@ -277,22 +277,16 @@ const users = [
   ['limpieza01','Limpieza','Mesas pendientes y liberación'],
   ['delivery01','Delivery','Órdenes para entrega']
 ];
-const initialTables = [
-  {id:1,seats:2,status:'Disponible',guests:0,server:''},
-  {id:2,seats:2,status:'Disponible',guests:0,server:''},
-  {id:3,seats:4,status:'Ocupada',guests:3,server:'camarero01'},
-  {id:4,seats:4,status:'Disponible',guests:0,server:''},
-  {id:5,seats:6,status:'Pendiente de limpieza',guests:5,server:'camarero01'},
-  {id:6,seats:8,status:'En limpieza',guests:0,server:''},
-];
+const initialTables = Array.from({length:20},(_,i)=>({id:i+1,seats:i<4?2:4,status:'Disponible',guests:0,server:''}));
+const initialBarSeats = Array.from({length:4},(_,i)=>({id:i+1,status:'Disponible'}));
 const navByRole = {
- 'Administrador':['Resumen','Punto de venta','Órdenes de cocina','Usuarios y permisos','Mesas','Pedidos','Menú QR','Editar menú','Caja','Inventario','Recursos Humanos','Reportes'],
- 'Gerencia':['Resumen','Punto de venta','Órdenes de cocina','Mesas','Pedidos','Menú QR','Editar menú','Caja','Inventario','Personal','Reportes'],
+ 'Administrador':['Resumen','Punto de venta','Panel de cocina','Usuarios y permisos','Mapa de mesas','Pedidos','Menú QR','Editar menú','Caja','Inventario','Recursos Humanos','Reportes'],
+ 'Gerencia':['Resumen','Punto de venta','Panel de cocina','Mesas','Pedidos','Menú QR','Editar menú','Caja','Inventario','Personal','Reportes'],
  'Recursos Humanos':['Personal','Turnos','Asistencia'],
  'HOST / Anfitrión':['Mesas','Reservaciones','Lista de espera'],
- 'Camarero':['Mis mesas','Nueva orden','Órdenes de cocina','Mis cuentas'],
- 'Cocina':['Órdenes de cocina'],
- 'Caja':['Punto de venta','Cuentas pendientes','Cobros','Cierre de caja'],
+ 'Camarero':['Mapa de mesas','Nueva orden','Panel de cocina','Mis cuentas'],
+ 'Cocina':['Panel de cocina'],
+ 'Caja':['Caja','Punto de venta','Cuentas pendientes','Cobros','Cierre de caja'],
  'Almacén':['Existencias','Entradas y salidas','Alertas de stock'],
  'Contabilidad':['Ingresos','Gastos','Reportes fiscales'],
  'Limpieza':['Mesas pendientes','En limpieza'],
@@ -329,7 +323,10 @@ const demoMenu = [
 function Dashboard({menuItems,onMenuChange,lang,setLang,kitchenOrders,setKitchenOrders}){
  const [user,setUser]=useState(users[0][0]);
  const [page,setPage]=useState('Resumen');
- const [tables,setTables]=useState(initialTables);
+ const [tables,setTables]=useState(()=>{try{const v=JSON.parse(localStorage.getItem('asia_gourmet_floor_tables'));if(Array.isArray(v)&&v.length)return v;}catch{}return initialTables;});
+ const [barSeats,setBarSeats]=useState(()=>{try{const v=JSON.parse(localStorage.getItem('asia_gourmet_bar_seats'));if(Array.isArray(v))return v;}catch{}return initialBarSeats;});
+ React.useEffect(()=>{localStorage.setItem('asia_gourmet_floor_tables',JSON.stringify(tables));},[tables]);
+ React.useEffect(()=>{localStorage.setItem('asia_gourmet_bar_seats',JSON.stringify(barSeats));},[barSeats]);
  const [guests,setGuests]=useState(2);
  const [notice,setNotice]=useState('Entorno de demostración: las ventas se guardan en este navegador; falta conectar una base de datos compartida.');
  const [sales,setSales]=useState(()=>{try{return JSON.parse(localStorage.getItem('asia_gourmet_pos_sales'))||[]}catch{return []}});
@@ -348,6 +345,10 @@ function Dashboard({menuItems,onMenuChange,lang,setLang,kitchenOrders,setKitchen
    setTables(old=>old.map(x=>x.id===id?{...x,status,guests:status==='Disponible'?0:x.guests,server:status==='Disponible'?'':x.server}:x));
    setNotice(`Mesa ${id}: ${status}.`);
  }
+ function addTable(){const id=Math.max(0,...tables.map(t=>Number(t.id)||0))+1;setTables(v=>[...v,{id,seats:4,status:'Disponible',guests:0,server:''}]);setNotice('Mesa '+id+' agregada.');}
+ function removeTable(id){const t=tables.find(x=>x.id===id);if(!t||t.status!=='Disponible'){setNotice('Solo se eliminan mesas disponibles.');return;}setTables(v=>v.filter(x=>x.id!==id));}
+ function addBarSeat(){const id=Math.max(0,...barSeats.map(x=>Number(x.id)||0))+1;setBarSeats(v=>[...v,{id,status:'Disponible'}]);}
+ function removeBarSeat(id){const t=barSeats.find(x=>x.id===id);if(t?.status==='Disponible')setBarSeats(v=>v.filter(x=>x.id!==id));}
  const count=s=>tables.filter(t=>t.status===s).length;
  return <div className="app">
   <aside className="sidebar">
@@ -370,19 +371,25 @@ function Dashboard({menuItems,onMenuChange,lang,setLang,kitchenOrders,setKitchen
     <div className="stat"><small>Pendientes de limpieza</small><strong>{count('Pendiente de limpieza')}</strong></div>
     <div className="stat"><small>En limpieza</small><strong>{count('En limpieza')}</strong></div>
    </section><section className="panel"><div className="panel-head"><div><h2>{t('Centro de operaciones',lang)}</h2><p>Vista rápida del restaurante para inspección.</p></div><span className="tag">EN VIVO · DEMO</span></div><div className="quick-grid">{['Recepción y mesas','Comandas de cocina','Caja y cobros','Personal y turnos','Inventario','Menú digital QR'].map((x,i)=><div className="quick" key={x}><span>0{i+1}</span><b>{x}</b><small>Panel de demostración</small></div>)}</div></section></>}
-   {(page==='Mesas'||page==='Mis mesas'||page==='Mesas pendientes'||page==='En limpieza') && <section className="panel"><div className="panel-head"><div><h2>{t('Control de mesas',lang)}</h2><p>Una mesa ocupada no puede asignarse nuevamente. Solo Limpieza confirma que está lista.</p></div></div>
-    {role==='HOST / Anfitrión'&&<div className="assign"><label>Personas que llegaron <input type="number" min="1" max="20" value={guests} onChange={e=>setGuests(e.target.value)}/></label><div><b>Mesa recomendada:</b> {available.find(t=>t.seats>=Number(guests))?.id ? `Mesa ${available.find(t=>t.seats>=Number(guests)).id} (${available.find(t=>t.seats>=Number(guests)).seats} puestos)`:'No hay mesa disponible con esa capacidad'}</div>{available.filter(t=>t.seats>=Number(guests)).slice(0,3).map(t=><button className="primary" onClick={()=>assign(t.id)} key={t.id}>Asignar mesa {t.id}</button>)}</div>}
-    <div className="table-grid">{tables.map(t=><article className="table-card" key={t.id}><div className="table-top"><b>Mesa {t.id}</b><span className={'status '+t.status.toLowerCase().replaceAll(' ','-')}>{t.status}</span></div><strong className="seats">{t.seats} <small>puestos</small></strong><p>{t.guests?`${t.guests} personas · ${t.server}`:'Sin clientes asignados'}</p>
-    {role==='Limpieza'&&t.status==='Pendiente de limpieza'&&<button className="primary" onClick={()=>setStatus(t.id,'Disponible')}>Confirmar limpia</button>}
-    {role==='Limpieza'&&t.status==='En limpieza'&&<button className="primary" onClick={()=>setStatus(t.id,'Disponible')}>Finalizar limpieza</button>}
-    {role==='HOST / Anfitrión'&&t.status==='Ocupada'&&<button onClick={()=>setNotice(`Mesa ${t.id} ocupada: no se permite reasignar.`)}>Ver asignación</button>}
-    </article>)}</div></section>}
-   {page==='Órdenes de cocina'&&<KitchenOrders orders={kitchenOrders} onUpdate={(id,status)=>{setKitchenOrders(old=>old.map(o=>o.id===id?{...o,status,updatedAt:new Date().toLocaleTimeString('es-DO')} :o));setNotice(`Orden ${id}: ${status}.`)}}/>}
-   {(page==='Punto de venta'||page==='Nueva orden')&&<PointOfSale menuItems={menuItems} sales={sales} tables={tables} role={role} user={user} onOrder={order=>{setKitchenOrders(old=>[order,...old]);setNotice(`Orden ${order.number} enviada a cocina.`)}} onSale={sale=>{setSales(old=>[sale,...old]);setNotice(`Venta ${sale.number} registrada correctamente en este navegador.`)}}/>}
+   {page==='Mapa de mesas' && <section className="panel floor-plan-panel">
+    <div className="panel-head"><div><span className="eyebrow">ASIA GOURMET · DISTRIBUCIÓN DEL SALÓN</span><h2>Plano visual del restaurante</h2><p>Vista esquemática provisional: 20 mesas numeradas, pasillos y zona de bar.</p></div><span className="tag">20 MESAS · 4 PUESTOS DE BAR</span></div>
+    {(role==='Administrador'||role==='Gerencia')&&<div className="floor-tools"><button className="primary" onClick={addTable}>+ Agregar mesa</button><button onClick={addBarSeat}>+ Agregar puesto de bar</button></div>}
+    {role==='HOST / Anfitrión'&&<div className="assign"><label>Personas que llegaron <input type="number" min="1" max="20" value={guests} onChange={e=>setGuests(e.target.value)}/></label>{available.filter(t=>t.seats>=Number(guests)).slice(0,3).map(t=><button className="primary" onClick={()=>assign(t.id)} key={t.id}>Asignar mesa {t.id}</button>)}</div>}
+    <div className="floor-legend"><span><i className="floor-dot free"></i>Disponible</span><span><i className="floor-dot busy"></i>Ocupada</span><span><i className="floor-dot cleaning"></i>Limpieza</span></div>
+    <div className="restaurant-floor">
+     <div className="floor-entry">ENTRADA PRINCIPAL</div>
+     <div className="floor-main-area"><div className="floor-zone-title">SALÓN PRINCIPAL</div><div className="floor-tables">{tables.map(t=><button type="button" key={t.id} className={'floor-table '+(t.status==='Ocupada'?'occupied':t.status==='Pendiente de limpieza'||t.status==='En limpieza'?'cleaning':'available')} onClick={()=>{if(role==='HOST / Anfitrión'&&t.status==='Disponible')assign(t.id);else setNotice('Mesa '+t.id+' · '+t.status+' · '+t.seats+' puestos.');}}><strong>{t.id}</strong><small>MESA</small><em>{t.seats} puestos</em>{t.guests>0&&<small>{t.guests} clientes</small>}{(role==='Administrador'||role==='Gerencia')&&t.status==='Disponible'&&<span className="floor-remove" onClick={e=>{e.stopPropagation();removeTable(t.id)}}>×</span>}{role==='Limpieza'&&['Pendiente de limpieza','En limpieza'].includes(t.status)&&<span className="floor-clean-action" onClick={e=>{e.stopPropagation();setStatus(t.id,'Disponible')}}>Liberar</span>}</button>)}</div><div className="floor-aisle">PASILLO CENTRAL · CIRCULACIÓN</div><div className="floor-bottom-label">ÁREA DE COMEDOR</div></div>
+     <aside className="floor-bar-zone"><div className="floor-zone-title">ZONA DE BAR</div><div className="floor-bar-counter">BARRA · BARTENDER</div>{barSeats.map(x=><div className="floor-bar-seat" key={x.id}><b>{x.id}</b><span>PUESTO</span><small>{x.status}</small>{(role==='Administrador'||role==='Gerencia')&&x.status==='Disponible'&&<button onClick={()=>removeBarSeat(x.id)}>×</button>}</div>)}</aside>
+     <div className="floor-service-zone">ÁREA DE SERVICIO / CIRCULACIÓN</div>
+    </div>
+    <p className="floor-note">Este plano muestra la estructura visual solicitada, pero todavía es esquemático. Con la fotografía del salón podremos colocar cada mesa según la distribución física real.</p>
+   </section>}
+   {page==='Panel de cocina'&&<KitchenOrders orders={kitchenOrders} onUpdate={(id,status)=>{setKitchenOrders(old=>old.map(o=>o.id===id?{...o,status,updatedAt:new Date().toLocaleTimeString('es-DO')} :o));setNotice(`Orden ${id}: ${status}.`)}}/>}
+   {(page==='Caja'||page==='Punto de venta'||page==='Nueva orden')&&<PointOfSale menuItems={menuItems} sales={sales} tables={tables} role={role} user={user} onOrder={order=>{setKitchenOrders(old=>[order,...old]);setNotice(`Orden ${order.number} enviada a cocina.`)}} onSale={sale=>{setSales(old=>[sale,...old]);setNotice(`Venta ${sale.number} registrada correctamente en este navegador.`)}}/>}
    {page==='Editar menú'&&<MenuEditor menuItems={menuItems} onMenuChange={onMenuChange} setNotice={setNotice} lang={lang}/>}
    {page==='Menú QR'&&<section className="panel qr-panel"><div><span className="eyebrow">{t('ACCESO DIRECTO AL MENÚ',lang)}</span><h2>{t('Escanea para ver nuestro menú',lang)}</h2><p>Este código abre directamente la carta pública de ASIA GOURMET. Los clientes pueden escanearlo con la cámara de su teléfono, consultar los productos y precios vigentes y regresar al restaurante.</p><p className="muted">Enlace del menú: {window.location.origin+'/#menu'}</p><div className="qr-actions"><a className="primary qr-open-link" href="#menu" target="_blank" rel="noreferrer">Abrir menú público ↗</a><button onClick={()=>{const a=document.createElement('a');a.href='https://api.qrserver.com/v1/create-qr-code/?size=900x900&format=png&data='+encodeURIComponent(window.location.origin+'/#menu');a.download='asia-gourmet-menu-qr.png';a.click()}}>Descargar código QR</button><button onClick={()=>window.print()}>Imprimir código QR</button></div></div><div className="real-qr-wrap"><img className="real-menu-qr" src={'https://api.qrserver.com/v1/create-qr-code/?size=360x360&format=png&data='+encodeURIComponent(window.location.origin+'/#menu')} alt="Código QR real del menú público de Asia Gourmet"/><b>ASIA GOURMET</b><small>ESCANEA PARA VER LA CARTA</small></div></section>}
    {page==='Usuarios y permisos'&&<section className="panel"><h2>{t('Usuarios de inspección',lang)}</h2><p>Perfiles de muestra; no son cuentas reales ni contraseñas activas.</p><div className="user-list">{users.map(u=><div key={u[0]}><b>{u[1]}</b><span>{u[0]}</span><small>{u[2]}</small></div>)}</div></section>}
-   {page!=='Resumen'&&!['Mesas','Mis mesas','Mesas pendientes','En limpieza','Menú QR','Usuarios y permisos','Punto de venta','Nueva orden','Órdenes de cocina'].includes(page)&&<section className="panel"><span className="tag">{t('PANEL DE DEMOSTRACIÓN',lang)}</span><h2>{page}</h2><p>La estructura de este departamento está preparada para inspección. Las funciones transaccionales, permisos persistentes y conexión con datos reales quedan pendientes de integración.</p><div className="placeholder"><b>{role}</b><span>Vista inicial del módulo {page.toLowerCase()}.</span><small>Se completará con los procesos, formularios y reportes correspondientes.</small></div></section>}
+   {page!=='Resumen'&&!['Mesas','Mis mesas','Mesas pendientes','En limpieza','Menú QR','Usuarios y permisos','Caja','Punto de venta','Nueva orden','Panel de cocina'].includes(page)&&<section className="panel"><span className="tag">{t('PANEL DE DEMOSTRACIÓN',lang)}</span><h2>{page}</h2><p>La estructura de este departamento está preparada para inspección. Las funciones transaccionales, permisos persistentes y conexión con datos reales quedan pendientes de integración.</p><div className="placeholder"><b>{role}</b><span>Vista inicial del módulo {page.toLowerCase()}.</span><small>Se completará con los procesos, formularios y reportes correspondientes.</small></div></section>}
    <footer>Asia Gourmet · Plataforma de gestión · Prototipo de inspección</footer>
   </main>
  </div>
@@ -447,22 +454,60 @@ function PointOfSale({menuItems,sales,tables,role,user,onSale,onOrder}){
 function KitchenOrders({orders,onUpdate}){
  const active=orders.filter(o=>o.status!=='Entregada');
  const groups=[['Pendientes','Pendiente'],['En proceso','En proceso'],['Listas para recoger','Lista']];
- return <section className="panel kitchen-panel"><div className="panel-head"><div><span className="eyebrow">ASIA GOURMET · PRODUCCIÓN</span><h2>Órdenes de cocina</h2><p>Las comandas nuevas aparecen aquí. Al marcar una orden como lista, el camarero podrá identificarla para recogerla.</p></div><span className="tag">{active.length} ACTIVAS</span></div><div className="kitchen-columns">{groups.map(([title,status])=><section className="kitchen-column" key={status}><h3>{title} <span>{orders.filter(o=>o.status===status).length}</span></h3>{orders.filter(o=>o.status===status).map(o=><article className="kitchen-order" key={o.id}><div className="kitchen-order-top"><b>{o.number}</b><span className={'status '+(status==='Lista'?'ready':status==='En proceso'?'working':'pending')}>{o.status}</span></div><strong>{o.service==='Mesa'?`MESA ${o.table}`:'PARA RECOGER'}</strong><p>{o.customer||'Cliente no indicado'} · {o.waiter||o.source||'Mesero'}</p><ul>{o.items.map((x,i)=><li key={i}><b>{x.qty}×</b> {x.name}</li>)}</ul>{o.notes&&<p>Nota: {o.notes}</p>}<small>{o.createdAt||''} · {o.source||'Orden de mesero'}</small><div className="kitchen-actions">{status==='Pendiente'&&<button className="primary" onClick={()=>onUpdate(o.id,'En proceso')}>Iniciar preparación</button>}{status==='En proceso'&&<button className="primary" onClick={()=>onUpdate(o.id,'Lista')}>Lista</button>}{status==='Lista'&&<button className="primary" onClick={()=>onUpdate(o.id,'Entregada')}>Camarero recogió</button>}</div></article>)}{!orders.some(o=>o.status===status)&&<p className="kitchen-empty">No hay órdenes en esta etapa.</p>}</section>)}</div><div className="kitchen-pickup-list"><h3>Para el camarero · listas para recoger</h3>{orders.filter(o=>o.status==='Lista').map(o=><div key={o.id}><b>{o.number}</b><strong>{o.service==='Mesa'?`Mesa ${o.table}`:'Pedido para recoger'}</strong><span>{o.items.reduce((n,x)=>n+x.qty,0)} artículos</span><button className="primary" onClick={()=>onUpdate(o.id,'Entregada')}>Confirmar recogida</button></div>)}{!orders.some(o=>o.status==='Lista')&&<p className="kitchen-empty">Todavía no hay órdenes listas.</p>}</div></section>;
+ return <section className="panel kitchen-panel"><div className="panel-head"><div><span className="eyebrow">ASIA GOURMET · PRODUCCIÓN</span><h2>Panel de cocina</h2><p>Las comandas nuevas aparecen aquí. Al marcar una orden como lista, el camarero podrá identificarla para recogerla.</p></div><span className="tag">{active.length} ACTIVAS</span></div><div className="kitchen-columns">{groups.map(([title,status])=><section className="kitchen-column" key={status}><h3>{title} <span>{orders.filter(o=>o.status===status).length}</span></h3>{orders.filter(o=>o.status===status).map(o=><article className="kitchen-order" key={o.id}><div className="kitchen-order-top"><b>{o.number}</b><span className={'status '+(status==='Lista'?'ready':status==='En proceso'?'working':'pending')}>{o.status}</span></div><strong>{o.service==='Mesa'?`MESA ${o.table}`:'PARA RECOGER'}</strong><p>{o.customer||'Cliente no indicado'} · {o.waiter||o.source||'Mesero'}</p><ul>{o.items.map((x,i)=><li key={i}><b>{x.qty}×</b> {x.name}</li>)}</ul>{o.notes&&<p>Nota: {o.notes}</p>}<small>{o.createdAt||''} · {o.source||'Orden de mesero'}</small><div className="kitchen-actions">{status==='Pendiente'&&<button className="primary" onClick={()=>onUpdate(o.id,'En proceso')}>Iniciar preparación</button>}{status==='En proceso'&&<button className="primary" onClick={()=>onUpdate(o.id,'Lista')}>Lista</button>}{status==='Lista'&&<button className="primary" onClick={()=>onUpdate(o.id,'Entregada')}>Camarero recogió</button>}</div></article>)}{!orders.some(o=>o.status===status)&&<p className="kitchen-empty">No hay órdenes en esta etapa.</p>}</section>)}</div><div className="kitchen-pickup-list"><h3>Para el camarero · listas para recoger</h3>{orders.filter(o=>o.status==='Lista').map(o=><div key={o.id}><b>{o.number}</b><strong>{o.service==='Mesa'?`Mesa ${o.table}`:'Pedido para recoger'}</strong><span>{o.items.reduce((n,x)=>n+x.qty,0)} artículos · Lista para recoger</span></div>)}{!orders.some(o=>o.status==='Lista')&&<p className="kitchen-empty">Todavía no hay órdenes listas.</p>}</div></section>;
 }
 
 function MenuEditor({menuItems,onMenuChange,setNotice,lang}){
+ const emptyForm={category:'Entradas',name:'',description:'',price:'',image:'',tag:''};
  const [editing,setEditing]=useState(null);
- const [form,setForm]=useState({category:'Entradas',name:'',description:'',price:'',image:'',tag:''});
- const startEdit=item=>{setEditing(item.id);setForm({...item,price:String(item.price)});};
- const save=()=>{if(!form.name.trim()||!form.price||!form.category)return;const item={...form,id:editing||Date.now(),price:Number(form.price)};onMenuChange(old=>editing?old.map(x=>x.id===editing?item:x):[...old,item]);setEditing(null);setForm({category:'Entradas',name:'',description:'',price:'',image:'',tag:''});setNotice('Carta de demostración actualizada en este navegador. La sincronización con D1 queda pendiente.');};
- return <section className="panel menu-editor"><div className="panel-head"><div><h2>Editor de carta de ejemplo</h2><p>Modifica nombres, descripciones, precios, categorías y fotografías de muestra.</p></div><span className="tag">DATOS DE PRUEBA</span></div><div className="editor-form"><label>Categoría<select value={form.category} onChange={e=>setForm({...form,category:e.target.value})}>{['Entradas','Platos fuertes','Postres','Bebidas','Ofertas'].map(x=><option key={x}>{x}</option>)}</select></label><label>Nombre del plato<input value={form.name} onChange={e=>setForm({...form,name:e.target.value})} placeholder="Nombre del producto"/></label><label>Precio RD$<input type="number" min="0" value={form.price} onChange={e=>setForm({...form,price:e.target.value})} placeholder="450"/></label><label>Etiqueta opcional<input value={form.tag||''} onChange={e=>setForm({...form,tag:e.target.value})} placeholder="Favorito / Nuevo"/></label><label className="editor-wide">Descripción<textarea value={form.description} onChange={e=>setForm({...form,description:e.target.value})} placeholder="Ingredientes y detalles del plato"/></label><label className="editor-wide">URL de fotografía<input value={form.image} onChange={e=>setForm({...form,image:e.target.value})} placeholder="https://..."/></label><div className="editor-actions"><button className="primary" onClick={save}>{editing?'Guardar cambios':'Agregar a la carta'}</button>{editing&&<button onClick={()=>{setEditing(null);setForm({category:'Entradas',name:'',description:'',price:'',image:'',tag:''})}}>Cancelar</button>}</div></div><div className="editor-list">{menuItems.map(item=><div className="editor-row" key={item.id}><img src={item.image} alt=""/><div><b>{item.name}</b><small>{item.category} · RD$ {Number(item.price).toLocaleString('es-DO')}</small></div><button onClick={()=>startEdit(item)}>Editar</button><button className="delete-menu" onClick={()=>onMenuChange(old=>old.filter(x=>x.id!==item.id))}>Eliminar</button></div>)}</div><p className="editor-footnote">Aviso: esta vista es una demostración. Los cambios se guardan localmente en este navegador; todavía no se comparten entre dispositivos ni se guardan en Cloudflare D1.</p></section>;
+ const [form,setForm]=useState(emptyForm);
+ const [photoName,setPhotoName]=useState('');
+ const [photoError,setPhotoError]=useState('');
+ const [savingPhoto,setSavingPhoto]=useState(false);
+ const readPhoto=async file=>{
+  setPhotoError('');
+  if(!file)return;
+  if(!file.type.startsWith('image/')){setPhotoError('Selecciona un archivo de imagen válido.');return;}
+  if(file.size>10*1024*1024){setPhotoError('La imagen supera 10 MB. Selecciona una fotografía más ligera.');return;}
+  setSavingPhoto(true);
+  try{
+   const bitmap=await createImageBitmap(file);
+   const scale=Math.min(1,1400/Math.max(bitmap.width,bitmap.height));
+   const canvas=document.createElement('canvas');
+   canvas.width=Math.max(1,Math.round(bitmap.width*scale));
+   canvas.height=Math.max(1,Math.round(bitmap.height*scale));
+   canvas.getContext('2d').drawImage(bitmap,0,0,canvas.width,canvas.height);
+   bitmap.close();
+   const dataUrl=canvas.toDataURL('image/webp',0.82);
+   setForm(old=>({...old,image:dataUrl}));
+   setPhotoName(file.name);
+  }catch{setPhotoError('No se pudo procesar la fotografía. Prueba con JPG, PNG o WebP.');}
+  finally{setSavingPhoto(false);}
+ };
+ const startEdit=item=>{setEditing(item.id);setForm({...item,price:String(item.price)});setPhotoName(item.image?.startsWith('data:image/')?'Fotografía guardada en este navegador':'Fotografía de muestra: sube una imagen propia para sustituirla.');setPhotoError('');};
+ const reset=()=>{setEditing(null);setForm(emptyForm);setPhotoName('');setPhotoError('');};
+ const save=()=>{
+  if(!form.name.trim()||form.price===''||!form.category)return;
+  if(!form.image?.startsWith('data:image/')){setPhotoError('Sube una fotografía desde tu dispositivo antes de guardar el plato.');return;}
+  const item={...form,id:editing||Date.now(),price:Number(form.price)};
+  try{
+   onMenuChange(old=>editing?old.map(x=>x.id===editing?item:x):[...old,item]);
+   reset();
+   setNotice('Fotografía incorporada a la carta de demostración en este navegador. El almacenamiento compartido del servidor aún está pendiente.');
+  }catch{setPhotoError('No se pudo guardar. La imagen puede superar el espacio disponible del navegador.');}
+ };
+ return <section className="panel menu-editor"><div className="panel-head"><div><h2>Editor de carta de ejemplo</h2><p>Modifica nombres, descripciones, precios, categorías y fotografías de muestra.</p></div><span className="tag">DATOS DE PRUEBA</span></div><div className="editor-form"><label>Categoría<select value={form.category} onChange={e=>setForm({...form,category:e.target.value})}>{['Entradas','Platos fuertes','Postres','Bebidas','Ofertas'].map(x=><option key={x}>{x}</option>)}</select></label><label>Nombre del plato<input value={form.name} onChange={e=>setForm({...form,name:e.target.value})} placeholder="Nombre del producto"/></label><label>Precio RD$<input type="number" min="0" value={form.price} onChange={e=>setForm({...form,price:e.target.value})} placeholder="450"/></label><label>Etiqueta opcional<input value={form.tag||''} onChange={e=>setForm({...form,tag:e.target.value})} placeholder="Favorito / Nuevo"/></label><label className="editor-wide">Descripción<textarea value={form.description} onChange={e=>setForm({...form,description:e.target.value})} placeholder="Ingredientes y detalles del plato"/></label><label className="editor-wide">Fotografía del plato · subir desde el dispositivo<input type="file" accept="image/jpeg,image/png,image/webp,image/gif" onChange={e=>readPhoto(e.target.files?.[0])}/><small>JPG, PNG, WebP o GIF · máximo 10 MB. La imagen se optimiza antes de guardarse.</small></label>{photoName&&<div className="editor-photo-preview editor-wide">{form.image?.startsWith('data:image/')&&<img src={form.image} alt="Vista previa de la fotografía seleccionada"/>}<span>{photoName}</span></div>}{savingPhoto&&<p className="editor-photo-status editor-wide">Procesando fotografía…</p>}{photoError&&<p className="editor-photo-error editor-wide" role="alert">{photoError}</p>}<div className="editor-actions"><button className="primary" onClick={save} disabled={savingPhoto}>{editing?'Guardar cambios':'Agregar a la carta'}</button>{editing&&<button onClick={reset}>Cancelar</button>}</div></div><div className="editor-list">{menuItems.map(item=><div className="editor-row" key={item.id}><img src={item.image} alt=""/><div><b>{item.name}</b><small>{item.category} · RD$ {Number(item.price).toLocaleString('es-DO')}</small></div><button onClick={()=>startEdit(item)}>Editar</button><button className="delete-menu" onClick={()=>onMenuChange(old=>old.filter(x=>x.id!==item.id))}>Eliminar</button></div>)}</div><p className="editor-footnote">Esta versión de demostración guarda las fotografías optimizadas en el almacenamiento local de este navegador. Todavía no se han subido al almacenamiento permanente del servidor ni se comparten entre dispositivos; esa conexión se realizará con el almacenamiento propio de ASIA GOURMET.</p></section>;
 }
 
 function App(){
  const [lang,setLang]=useState(()=>localStorage.getItem('asia_gourmet_lang')||'es');
  const changeLang=value=>{setLang(value);localStorage.setItem('asia_gourmet_lang',value)};
  const [menuItems,setMenuItems]=useState(()=>{try{return JSON.parse(localStorage.getItem('asia_gourmet_demo_menu'))||demoMenu}catch{return demoMenu}});
- const [kitchenOrders,setKitchenOrders]=useState(()=>{try{return JSON.parse(localStorage.getItem('asia_gourmet_kitchen_orders'))||[]}catch{return []}});
+ const [kitchenOrders,setKitchenOrders]=useState(()=>{try{const saved=JSON.parse(localStorage.getItem('asia_gourmet_kitchen_orders'));if(Array.isArray(saved)&&saved.length)return saved;}catch{}return [
+   {id:'demo-kitchen-001',number:'DEMO-001',status:'Pendiente',service:'Mesa',table:'04',customer:'Mesa de prueba 04',waiter:'Camarero demo',source:'Ejemplo de demostración',createdAt:'Prueba',items:[{qty:2,name:'Arroz frito especial'},{qty:1,name:'Pollo agridulce'}],notes:'Ejemplo: pulsa “Iniciar preparación”.'},
+   {id:'demo-kitchen-002',number:'DEMO-002',status:'En proceso',service:'Recoger',customer:'Cliente demo',waiter:'HOST demo',source:'Ejemplo de demostración',createdAt:'Prueba',items:[{qty:1,name:'Chow mein de camarones'},{qty:2,name:'Rollitos primavera'}],notes:'Ejemplo: pulsa “Lista”.'},
+   {id:'demo-kitchen-003',number:'DEMO-003',status:'Lista',service:'Mesa',table:'02',customer:'Mesa de prueba 02',waiter:'Camarero demo',source:'Ejemplo de demostración',createdAt:'Prueba',items:[{qty:1,name:'Sushi variado'},{qty:1,name:'Té frío'}],notes:'Ejemplo: pulsa “Camarero recogió”.'}
+  ]});
  React.useEffect(()=>{localStorage.setItem('asia_gourmet_kitchen_orders',JSON.stringify(kitchenOrders))},[kitchenOrders]);
  const [menuCategory,setMenuCategory]=useState('Todos');
  React.useEffect(()=>{localStorage.setItem('asia_gourmet_demo_menu',JSON.stringify(menuItems))},[menuItems]);
