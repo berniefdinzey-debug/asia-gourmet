@@ -286,12 +286,12 @@ const initialTables = [
   {id:6,seats:8,status:'En limpieza',guests:0,server:''},
 ];
 const navByRole = {
- 'Administrador':['Resumen','Punto de venta','Órdenes de cocina','Usuarios y permisos','Mesas','Pedidos','Menú QR','Editar menú','Caja','Inventario','Recursos Humanos','Reportes'],
- 'Gerencia':['Resumen','Punto de venta','Órdenes de cocina','Mesas','Pedidos','Menú QR','Editar menú','Caja','Inventario','Personal','Reportes'],
+ 'Administrador':['Resumen','Punto de venta','Panel de cocina','Usuarios y permisos','Mesas','Pedidos','Menú QR','Editar menú','Caja','Inventario','Recursos Humanos','Reportes'],
+ 'Gerencia':['Resumen','Punto de venta','Panel de cocina','Mesas','Pedidos','Menú QR','Editar menú','Caja','Inventario','Personal','Reportes'],
  'Recursos Humanos':['Personal','Turnos','Asistencia'],
  'HOST / Anfitrión':['Mesas','Reservaciones','Lista de espera'],
- 'Camarero':['Mis mesas','Nueva orden','Órdenes de cocina','Mis cuentas'],
- 'Cocina':['Órdenes de cocina'],
+ 'Camarero':['Mis mesas','Nueva orden','Panel de cocina','Mis cuentas'],
+ 'Cocina':['Panel de cocina'],
  'Caja':['Punto de venta','Cuentas pendientes','Cobros','Cierre de caja'],
  'Almacén':['Existencias','Entradas y salidas','Alertas de stock'],
  'Contabilidad':['Ingresos','Gastos','Reportes fiscales'],
@@ -377,12 +377,12 @@ function Dashboard({menuItems,onMenuChange,lang,setLang,kitchenOrders,setKitchen
     {role==='Limpieza'&&t.status==='En limpieza'&&<button className="primary" onClick={()=>setStatus(t.id,'Disponible')}>Finalizar limpieza</button>}
     {role==='HOST / Anfitrión'&&t.status==='Ocupada'&&<button onClick={()=>setNotice(`Mesa ${t.id} ocupada: no se permite reasignar.`)}>Ver asignación</button>}
     </article>)}</div></section>}
-   {page==='Órdenes de cocina'&&<KitchenOrders orders={kitchenOrders} onUpdate={(id,status)=>{setKitchenOrders(old=>old.map(o=>o.id===id?{...o,status,updatedAt:new Date().toLocaleTimeString('es-DO')} :o));setNotice(`Orden ${id}: ${status}.`)}}/>}
+   {page==='Panel de cocina'&&<KitchenOrders orders={kitchenOrders} onUpdate={(id,status)=>{setKitchenOrders(old=>old.map(o=>o.id===id?{...o,status,updatedAt:new Date().toLocaleTimeString('es-DO')} :o));setNotice(`Orden ${id}: ${status}.`)}}/>}
    {(page==='Punto de venta'||page==='Nueva orden')&&<PointOfSale menuItems={menuItems} sales={sales} tables={tables} role={role} user={user} onOrder={order=>{setKitchenOrders(old=>[order,...old]);setNotice(`Orden ${order.number} enviada a cocina.`)}} onSale={sale=>{setSales(old=>[sale,...old]);setNotice(`Venta ${sale.number} registrada correctamente en este navegador.`)}}/>}
    {page==='Editar menú'&&<MenuEditor menuItems={menuItems} onMenuChange={onMenuChange} setNotice={setNotice} lang={lang}/>}
    {page==='Menú QR'&&<section className="panel qr-panel"><div><span className="eyebrow">{t('ACCESO DIRECTO AL MENÚ',lang)}</span><h2>{t('Escanea para ver nuestro menú',lang)}</h2><p>Este código abre directamente la carta pública de ASIA GOURMET. Los clientes pueden escanearlo con la cámara de su teléfono, consultar los productos y precios vigentes y regresar al restaurante.</p><p className="muted">Enlace del menú: {window.location.origin+'/#menu'}</p><div className="qr-actions"><a className="primary qr-open-link" href="#menu" target="_blank" rel="noreferrer">Abrir menú público ↗</a><button onClick={()=>{const a=document.createElement('a');a.href='https://api.qrserver.com/v1/create-qr-code/?size=900x900&format=png&data='+encodeURIComponent(window.location.origin+'/#menu');a.download='asia-gourmet-menu-qr.png';a.click()}}>Descargar código QR</button><button onClick={()=>window.print()}>Imprimir código QR</button></div></div><div className="real-qr-wrap"><img className="real-menu-qr" src={'https://api.qrserver.com/v1/create-qr-code/?size=360x360&format=png&data='+encodeURIComponent(window.location.origin+'/#menu')} alt="Código QR real del menú público de Asia Gourmet"/><b>ASIA GOURMET</b><small>ESCANEA PARA VER LA CARTA</small></div></section>}
    {page==='Usuarios y permisos'&&<section className="panel"><h2>{t('Usuarios de inspección',lang)}</h2><p>Perfiles de muestra; no son cuentas reales ni contraseñas activas.</p><div className="user-list">{users.map(u=><div key={u[0]}><b>{u[1]}</b><span>{u[0]}</span><small>{u[2]}</small></div>)}</div></section>}
-   {page!=='Resumen'&&!['Mesas','Mis mesas','Mesas pendientes','En limpieza','Menú QR','Usuarios y permisos','Punto de venta','Nueva orden','Órdenes de cocina'].includes(page)&&<section className="panel"><span className="tag">{t('PANEL DE DEMOSTRACIÓN',lang)}</span><h2>{page}</h2><p>La estructura de este departamento está preparada para inspección. Las funciones transaccionales, permisos persistentes y conexión con datos reales quedan pendientes de integración.</p><div className="placeholder"><b>{role}</b><span>Vista inicial del módulo {page.toLowerCase()}.</span><small>Se completará con los procesos, formularios y reportes correspondientes.</small></div></section>}
+   {page!=='Resumen'&&!['Mesas','Mis mesas','Mesas pendientes','En limpieza','Menú QR','Usuarios y permisos','Punto de venta','Nueva orden','Panel de cocina'].includes(page)&&<section className="panel"><span className="tag">{t('PANEL DE DEMOSTRACIÓN',lang)}</span><h2>{page}</h2><p>La estructura de este departamento está preparada para inspección. Las funciones transaccionales, permisos persistentes y conexión con datos reales quedan pendientes de integración.</p><div className="placeholder"><b>{role}</b><span>Vista inicial del módulo {page.toLowerCase()}.</span><small>Se completará con los procesos, formularios y reportes correspondientes.</small></div></section>}
    <footer>Asia Gourmet · Plataforma de gestión · Prototipo de inspección</footer>
   </main>
  </div>
