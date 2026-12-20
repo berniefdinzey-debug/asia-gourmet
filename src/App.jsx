@@ -317,7 +317,7 @@ function Dashboard({menuItems,updateMenuItem,addMenuItem,categories,language,set
    </section>}
    <footer>Asia Gourmet · Plataforma de gestión · Prototipo de inspección</footer>
   </main>
- </div>
+ </div></TranslateTree>
 }
 
 
