@@ -1,5 +1,269 @@
 import React, { useMemo, useState } from 'react';
 
+const translations = {
+  "Español": {
+    "en": "Español",
+    "zh": "Español"
+  },
+  "English": {
+    "en": "English",
+    "zh": "English"
+  },
+  "中文": {
+    "en": "中文",
+    "zh": "中文"
+  },
+  "Nosotros": {
+    "en": "About us",
+    "zh": "关于我们"
+  },
+  "Menú": {
+    "en": "Menu",
+    "zh": "菜单"
+  },
+  "Menú QR": {
+    "en": "QR Menu",
+    "zh": "二维码菜单"
+  },
+  "Nuestra esencia": {
+    "en": "Our values",
+    "zh": "我们的理念"
+  },
+  "Contacto": {
+    "en": "Contact",
+    "zh": "联系"
+  },
+  "Acceso administrativo": {
+    "en": "Admin access",
+    "zh": "管理入口"
+  },
+  "Volver al lobby público": {
+    "en": "Back to public lobby",
+    "zh": "返回公众主页"
+  },
+  "Ver carta y ordenar": {
+    "en": "View menu & order",
+    "zh": "查看菜单并点餐"
+  },
+  "Abrir menú QR": {
+    "en": "Open QR menu",
+    "zh": "打开二维码菜单"
+  },
+  "BIENVENIDOS A ASIA GOURMET": {
+    "en": "WELCOME TO ASIA GOURMET",
+    "zh": "欢迎来到亚洲美食"
+  },
+  "El placer de compartir buenos momentos": {
+    "en": "The pleasure of sharing good moments",
+    "zh": "分享美好时光的乐趣"
+  },
+  "CARTA DIGITAL · CONSULTA PÚBLICA": {
+    "en": "DIGITAL MENU · PUBLIC VIEW",
+    "zh": "电子菜单 · 公开浏览"
+  },
+  "Sabores para descubrir": {
+    "en": "Flavors to discover",
+    "zh": "探索美味"
+  },
+  "Todos": {
+    "en": "All",
+    "zh": "全部"
+  },
+  "Entradas": {
+    "en": "Starters",
+    "zh": "前菜"
+  },
+  "Platos fuertes": {
+    "en": "Main courses",
+    "zh": "主菜"
+  },
+  "Postres": {
+    "en": "Desserts",
+    "zh": "甜点"
+  },
+  "Bebidas": {
+    "en": "Drinks",
+    "zh": "饮品"
+  },
+  "Ofertas": {
+    "en": "Special offers",
+    "zh": "优惠"
+  },
+  "Precio por confirmar": {
+    "en": "Price to be confirmed",
+    "zh": "价格待确认"
+  },
+  "Agregar a mi orden +": {
+    "en": "Add to my order +",
+    "zh": "加入我的订单 +"
+  },
+  "Disponible próximamente": {
+    "en": "Coming soon",
+    "zh": "即将推出"
+  },
+  "Escanea y consulta el menú desde cualquier lugar": {
+    "en": "Scan and browse the menu anywhere",
+    "zh": "随时扫码查看菜单"
+  },
+  "Ver menú completo": {
+    "en": "View full menu",
+    "zh": "查看完整菜单"
+  },
+  "LO QUE NOS DEFINE": {
+    "en": "WHAT DEFINES US",
+    "zh": "我们的理念"
+  },
+  "Misión": {
+    "en": "Mission",
+    "zh": "使命"
+  },
+  "Visión": {
+    "en": "Vision",
+    "zh": "愿景"
+  },
+  "Valores": {
+    "en": "Values",
+    "zh": "价值观"
+  },
+  "VISÍTANOS · BARRIO CHINO": {
+    "en": "VISIT US · CHINATOWN",
+    "zh": "欢迎光临 · 唐人街"
+  },
+  "Ubicación": {
+    "en": "Location",
+    "zh": "地址"
+  },
+  "Teléfono": {
+    "en": "Phone",
+    "zh": "电话"
+  },
+  "Instagram oficial": {
+    "en": "Official Instagram",
+    "zh": "官方 Instagram"
+  },
+  "Visitar perfil ↗": {
+    "en": "Visit profile ↗",
+    "zh": "访问主页 ↗"
+  },
+  "Llamar al restaurante": {
+    "en": "Call the restaurant",
+    "zh": "致电餐厅"
+  },
+  "Ordenar para recoger": {
+    "en": "Order for pickup",
+    "zh": "预约自取"
+  },
+  "PEDIDO PARA RECOGER": {
+    "en": "PICKUP ORDER",
+    "zh": "自取订单"
+  },
+  "Prepara tu orden": {
+    "en": "Prepare your order",
+    "zh": "准备您的订单"
+  },
+  "Nombre y apellido": {
+    "en": "Full name",
+    "zh": "姓名"
+  },
+  "Tu número de teléfono": {
+    "en": "Your phone number",
+    "zh": "电话号码"
+  },
+  "Tu nombre": {
+    "en": "Your name",
+    "zh": "您的姓名"
+  },
+  "Generar número y enviar por WhatsApp": {
+    "en": "Generate order number & send via WhatsApp",
+    "zh": "生成订单号并通过 WhatsApp 发送"
+  },
+  "Entendido": {
+    "en": "Got it",
+    "zh": "知道了"
+  },
+  "SABOR · CALIDAD · HOSPITALIDAD": {
+    "en": "FLAVOR · QUALITY · HOSPITALITY",
+    "zh": "风味 · 品质 · 热情"
+  },
+  "ASIA GOURMET · SANTO DOMINGO": {
+    "en": "ASIA GOURMET · SANTO DOMINGO",
+    "zh": "亚洲美食 · 圣多明各"
+  },
+  "ACCESO DIRECTO AL MENÚ": {
+    "en": "DIRECT MENU ACCESS",
+    "zh": "菜单快捷入口"
+  },
+  "Escanea para ver nuestro menú": {
+    "en": "Scan to view our menu",
+    "zh": "扫码查看菜单"
+  },
+  "OPERACIONES / ": {
+    "en": "OPERATIONS / ",
+    "zh": "OPERATIONS / "
+  },
+  "DEMO · ASIA GOURMET": {
+    "en": "DEMO · ASIA GOURMET",
+    "zh": "DEMO · ASIA GOURMET"
+  },
+  "PERFIL DE DEMOSTRACIÓN": {
+    "en": "DEMO PROFILE",
+    "zh": "演示账户"
+  },
+  "MENÚ DE TRABAJO": {
+    "en": "WORK MENU",
+    "zh": "工作菜单"
+  },
+  "Mesas disponibles": {
+    "en": "Available tables",
+    "zh": "可用餐桌"
+  },
+  "Mesas ocupadas": {
+    "en": "Occupied tables",
+    "zh": "已占用餐桌"
+  },
+  "Pendientes de limpieza": {
+    "en": "Awaiting cleaning",
+    "zh": "待清洁"
+  },
+  "En limpieza": {
+    "en": "Being cleaned",
+    "zh": "清洁中"
+  },
+  "Centro de operaciones": {
+    "en": "Operations center",
+    "zh": "运营中心"
+  },
+  "Vista rápida del restaurante para inspección.": {
+    "en": "Quick restaurant overview for inspection.",
+    "zh": "餐厅运营概览。"
+  },
+  "Control de mesas": {
+    "en": "Table management",
+    "zh": "餐桌管理"
+  },
+  "Usuarios de inspección": {
+    "en": "Demo users",
+    "zh": "演示用户"
+  },
+  "PANEL DE DEMOSTRACIÓN": {
+    "en": "DEMO PANEL",
+    "zh": "演示面板"
+  },
+  "Panel de demostración": {
+    "en": "Demo panel",
+    "zh": "演示面板"
+  },
+  "Confirmar limpia": {
+    "en": "Confirm cleaned",
+    "zh": "确认已清洁"
+  },
+  "Finalizar limpieza": {
+    "en": "Finish cleaning",
+    "zh": "完成清洁"
+  }
+};
+const t=(value,lang)=>{const item=translations[value];return !item||lang==='es'?value:item[lang==='zh'?'zh':'en']||value;};
+
 const users = [
   ['admin01','Administrador','Control total de la demostración'],
   ['gerente01','Gerencia','Operación general y reportes'],
@@ -62,7 +326,7 @@ const demoMenu = [
  {id:15,category:'Ofertas',name:'Combo individual del wok',description:'Plato del wok con bebida de la casa. Oferta ilustrativa.',price:595,image:'https://images.unsplash.com/photo-1569718212165-3a8278d5f624?auto=format&fit=crop&w=700&q=80',tag:'Oferta'}
 ];
 
-function Dashboard({menuItems,onMenuChange}){
+function Dashboard({menuItems,onMenuChange,lang,setLang}){
  const [user,setUser]=useState(users[0][0]);
  const [page,setPage]=useState('Resumen');
  const [tables,setTables]=useState(initialTables);
@@ -86,35 +350,35 @@ function Dashboard({menuItems,onMenuChange}){
  return <div className="app">
   <aside className="sidebar">
    <div className="brand"><div className="mark">AG</div><div><b>ASIA GOURMET</b><small>GESTIÓN RESTAURANTE</small></div></div>
-   <label className="small-label">PERFIL DE DEMOSTRACIÓN</label>
+   <div className="language-control"><label>Idioma / Language / 语言</label><select value={lang} onChange={e=>setLang(e.target.value)}><option value="es">Español</option><option value="en">English</option><option value="zh">中文</option></select></div><label className="small-label">{t('PERFIL DE DEMOSTRACIÓN',lang)}</label>
    <select value={user} onChange={e=>{setUser(e.target.value);setPage(navByRole[users.find(u=>u[0]===e.target.value)[1]][0]);}}>
     {users.map(u=><option value={u[0]} key={u[0]}>{u[1]} · {u[0]}</option>)}
    </select>
    <div className="profile"><div className="avatar">{role.slice(0,1)}</div><div><b>{role}</b><small>{user}</small></div></div>
-   <label className="small-label">MENÚ DE TRABAJO</label>
+   <label className="small-label">{t('MENÚ DE TRABAJO',lang)}</label>
    <nav>{nav.map(n=><button className={page===n?'active':''} onClick={()=>setPage(n)} key={n}>{n}</button>)}</nav>
    <div className="sidebar-foot">Versión de inspección<br/>Accesos simulados</div>
   </aside>
   <main className="main">
-   <header><div><span className="eyebrow">OPERACIONES / {role.toUpperCase()}</span><h1>{page}</h1></div><div className="header-right"><span className="live-dot"></span> DEMO · ASIA GOURMET</div></header>
+   <header><div><span className="eyebrow">OPERACIONES / {role.toUpperCase()}</span><h1>{page}</h1></div><div className="header-right"><span className="live-dot"></span> {t('DEMO · ASIA GOURMET',lang)}</div></header>
    <div className="notice">{notice}</div>
    {page==='Resumen' && <><section className="stats">
     <div className="stat"><small>Mesas disponibles</small><strong>{count('Disponible')}</strong></div>
     <div className="stat"><small>Mesas ocupadas</small><strong>{count('Ocupada')}</strong></div>
     <div className="stat"><small>Pendientes de limpieza</small><strong>{count('Pendiente de limpieza')}</strong></div>
     <div className="stat"><small>En limpieza</small><strong>{count('En limpieza')}</strong></div>
-   </section><section className="panel"><div className="panel-head"><div><h2>Centro de operaciones</h2><p>Vista rápida del restaurante para inspección.</p></div><span className="tag">EN VIVO · DEMO</span></div><div className="quick-grid">{['Recepción y mesas','Comandas de cocina','Caja y cobros','Personal y turnos','Inventario','Menú digital QR'].map((x,i)=><div className="quick" key={x}><span>0{i+1}</span><b>{x}</b><small>Panel de demostración</small></div>)}</div></section></>}
-   {(page==='Mesas'||page==='Mis mesas'||page==='Mesas pendientes'||page==='En limpieza') && <section className="panel"><div className="panel-head"><div><h2>Control de mesas</h2><p>Una mesa ocupada no puede asignarse nuevamente. Solo Limpieza confirma que está lista.</p></div></div>
+   </section><section className="panel"><div className="panel-head"><div><h2>{t('Centro de operaciones',lang)}</h2><p>Vista rápida del restaurante para inspección.</p></div><span className="tag">EN VIVO · DEMO</span></div><div className="quick-grid">{['Recepción y mesas','Comandas de cocina','Caja y cobros','Personal y turnos','Inventario','Menú digital QR'].map((x,i)=><div className="quick" key={x}><span>0{i+1}</span><b>{x}</b><small>Panel de demostración</small></div>)}</div></section></>}
+   {(page==='Mesas'||page==='Mis mesas'||page==='Mesas pendientes'||page==='En limpieza') && <section className="panel"><div className="panel-head"><div><h2>{t('Control de mesas',lang)}</h2><p>Una mesa ocupada no puede asignarse nuevamente. Solo Limpieza confirma que está lista.</p></div></div>
     {role==='HOST / Anfitrión'&&<div className="assign"><label>Personas que llegaron <input type="number" min="1" max="20" value={guests} onChange={e=>setGuests(e.target.value)}/></label><div><b>Mesa recomendada:</b> {available.find(t=>t.seats>=Number(guests))?.id ? `Mesa ${available.find(t=>t.seats>=Number(guests)).id} (${available.find(t=>t.seats>=Number(guests)).seats} puestos)`:'No hay mesa disponible con esa capacidad'}</div>{available.filter(t=>t.seats>=Number(guests)).slice(0,3).map(t=><button className="primary" onClick={()=>assign(t.id)} key={t.id}>Asignar mesa {t.id}</button>)}</div>}
     <div className="table-grid">{tables.map(t=><article className="table-card" key={t.id}><div className="table-top"><b>Mesa {t.id}</b><span className={'status '+t.status.toLowerCase().replaceAll(' ','-')}>{t.status}</span></div><strong className="seats">{t.seats} <small>puestos</small></strong><p>{t.guests?`${t.guests} personas · ${t.server}`:'Sin clientes asignados'}</p>
     {role==='Limpieza'&&t.status==='Pendiente de limpieza'&&<button className="primary" onClick={()=>setStatus(t.id,'Disponible')}>Confirmar limpia</button>}
     {role==='Limpieza'&&t.status==='En limpieza'&&<button className="primary" onClick={()=>setStatus(t.id,'Disponible')}>Finalizar limpieza</button>}
     {role==='HOST / Anfitrión'&&t.status==='Ocupada'&&<button onClick={()=>setNotice(`Mesa ${t.id} ocupada: no se permite reasignar.`)}>Ver asignación</button>}
     </article>)}</div></section>}
-   {page==='Editar menú'&&<MenuEditor menuItems={menuItems} onMenuChange={onMenuChange} setNotice={setNotice}/>}
-   {page==='Menú QR'&&<section className="panel qr-panel"><div><span className="eyebrow">ACCESO DIRECTO AL MENÚ</span><h2>Escanea para ver nuestro menú</h2><p>Consulta platos, fotografías y precios. El camarero toma tu orden en la mesa.</p><p className="muted">QR de muestra: debe sustituirse por el enlace público definitivo del menú antes de imprimirlo.</p></div><div className="fake-qr" aria-label="Marcador visual QR"><div className="qr-inner">ASIA<br/>MENU</div></div></section>}
-   {page==='Usuarios y permisos'&&<section className="panel"><h2>Usuarios de inspección</h2><p>Perfiles de muestra; no son cuentas reales ni contraseñas activas.</p><div className="user-list">{users.map(u=><div key={u[0]}><b>{u[1]}</b><span>{u[0]}</span><small>{u[2]}</small></div>)}</div></section>}
-   {page!=='Resumen'&&!['Mesas','Mis mesas','Mesas pendientes','En limpieza','Menú QR','Usuarios y permisos'].includes(page)&&<section className="panel"><span className="tag">PANEL DE DEMOSTRACIÓN</span><h2>{page}</h2><p>La estructura de este departamento está preparada para inspección. Las funciones transaccionales, permisos persistentes y conexión con datos reales quedan pendientes de integración.</p><div className="placeholder"><b>{role}</b><span>Vista inicial del módulo {page.toLowerCase()}.</span><small>Se completará con los procesos, formularios y reportes correspondientes.</small></div></section>}
+   {page==='Editar menú'&&<MenuEditor menuItems={menuItems} onMenuChange={onMenuChange} setNotice={setNotice} lang={lang}/>}
+   {page==='Menú QR'&&<section className="panel qr-panel"><div><span className="eyebrow">{t('ACCESO DIRECTO AL MENÚ',lang)}</span><h2>{t('Escanea para ver nuestro menú',lang)}</h2><p>Consulta platos, fotografías y precios. El camarero toma tu orden en la mesa.</p><p className="muted">QR de muestra: debe sustituirse por el enlace público definitivo del menú antes de imprimirlo.</p></div><div className="fake-qr" aria-label="Marcador visual QR"><div className="qr-inner">ASIA<br/>MENU</div></div></section>}
+   {page==='Usuarios y permisos'&&<section className="panel"><h2>{t('Usuarios de inspección',lang)}</h2><p>Perfiles de muestra; no son cuentas reales ni contraseñas activas.</p><div className="user-list">{users.map(u=><div key={u[0]}><b>{u[1]}</b><span>{u[0]}</span><small>{u[2]}</small></div>)}</div></section>}
+   {page!=='Resumen'&&!['Mesas','Mis mesas','Mesas pendientes','En limpieza','Menú QR','Usuarios y permisos'].includes(page)&&<section className="panel"><span className="tag">{t('PANEL DE DEMOSTRACIÓN',lang)}</span><h2>{page}</h2><p>La estructura de este departamento está preparada para inspección. Las funciones transaccionales, permisos persistentes y conexión con datos reales quedan pendientes de integración.</p><div className="placeholder"><b>{role}</b><span>Vista inicial del módulo {page.toLowerCase()}.</span><small>Se completará con los procesos, formularios y reportes correspondientes.</small></div></section>}
    <footer>Asia Gourmet · Plataforma de gestión · Prototipo de inspección</footer>
   </main>
  </div>
@@ -122,7 +386,7 @@ function Dashboard({menuItems,onMenuChange}){
 
 
 
-function MenuEditor({menuItems,onMenuChange,setNotice}){
+function MenuEditor({menuItems,onMenuChange,setNotice,lang}){
  const [editing,setEditing]=useState(null);
  const [form,setForm]=useState({category:'Entradas',name:'',description:'',price:'',image:'',tag:''});
  const startEdit=item=>{setEditing(item.id);setForm({...item,price:String(item.price)});};
@@ -131,6 +395,8 @@ function MenuEditor({menuItems,onMenuChange,setNotice}){
 }
 
 function App(){
+ const [lang,setLang]=useState(()=>localStorage.getItem('asia_gourmet_lang')||'es');
+ const changeLang=value=>{setLang(value);localStorage.setItem('asia_gourmet_lang',value)};
  const [menuItems,setMenuItems]=useState(()=>{try{return JSON.parse(localStorage.getItem('asia_gourmet_demo_menu'))||demoMenu}catch{return demoMenu}});
  const [menuCategory,setMenuCategory]=useState('Todos');
  React.useEffect(()=>{localStorage.setItem('asia_gourmet_demo_menu',JSON.stringify(menuItems))},[menuItems]);
@@ -163,23 +429,23 @@ function App(){
   {eyebrow:'DESCUBRE ASIA GOURMET',title:'Tu próxima experiencia comienza aquí',desc:'Visítanos y déjate sorprender por nuestra propuesta gastronómica.',image:'https://images.unsplash.com/photo-1552566626-52f8b828add9?auto=format&fit=crop&w=1800&q=85'}
  ];
  const slideData=slides[slide];
- if(showAdmin) return <><div className="lobby-adminbar"><button onClick={()=>setShowAdmin(false)}>← Volver al lobby público</button></div><Dashboard menuItems={menuItems} onMenuChange={setMenuItems}/></>;
+ if(showAdmin) return <><div className="lobby-adminbar"><button onClick={()=>setShowAdmin(false)}>← {t('Volver al lobby público',lang)}</button><select aria-label="Language" value={lang} onChange={e=>changeLang(e.target.value)}><option value="es">Español</option><option value="en">English</option><option value="zh">中文</option></select></div><Dashboard menuItems={menuItems} onMenuChange={setMenuItems} lang={lang} setLang={changeLang}/></>;
  return <div className="public-site">
-  <div className="topline"><span>SABOR · CALIDAD · HOSPITALIDAD</span><span>ASIA GOURMET · SANTO DOMINGO</span></div>
-  <nav className="public-nav"><a className="public-brand" href="#inicio"><span className="public-mark">AG</span><span><b>ASIA GOURMET</b><small>COCINA ASIÁTICA</small></span></a><div className="public-links"><a href="#nosotros">Nosotros</a><a href="#menu">Menú</a><a href="#menu-qr">Menú QR</a><a href="#valores">Nuestra esencia</a><a href="#contacto">Contacto</a></div><button className="admin-entry" onClick={()=>setShowAdmin(true)}>Acceso administrativo</button></nav>
+  <div className="topline"><span>{t('SABOR · CALIDAD · HOSPITALIDAD',lang)}</span><span>ASIA GOURMET · SANTO DOMINGO</span></div>
+  <nav className="public-nav"><select className="language-select" aria-label="Language" value={lang} onChange={e=>changeLang(e.target.value)}><option value="es">Español</option><option value="en">English</option><option value="zh">中文</option></select><a className="public-brand" href="#inicio"><span className="public-mark">AG</span><span><b>ASIA GOURMET</b><small>COCINA ASIÁTICA</small></span></a><div className="public-links"><a href="#nosotros">{t('Nosotros',lang)}</a><a href="#menu">{t('Menú',lang)}</a><a href="#menu-qr">{t('Menú QR',lang)}</a><a href="#valores">{t('Nuestra esencia',lang)}</a><a href="#contacto">{t('Contacto',lang)}</a></div><button className="admin-entry" onClick={()=>setShowAdmin(true)}>{t('Acceso administrativo',lang)}</button></nav>
   <section className="hero" id="inicio" style={{backgroundImage:'linear-gradient(90deg,rgba(7,35,32,.83),rgba(7,35,32,.28)),url('+slideData.image+')'}}>
-   <div className="hero-copy"><span className="hero-kicker">{slideData.eyebrow}</span><h1>{slideData.title}</h1><p>{slideData.desc}</p><div className="hero-actions"><a href="#menu" className="gold-button">Ver carta y ordenar</a><a className="outline-button" href="#menu-qr">Abrir menú QR</a></div></div>
+   <div className="hero-copy"><span className="hero-kicker">{slideData.eyebrow}</span><h1>{slideData.title}</h1><p>{slideData.desc}</p><div className="hero-actions"><a href="#menu" className="gold-button">{t('Ver carta y ordenar',lang)}</a><a className="outline-button" href="#menu-qr">{t('Abrir menú QR',lang)}</a></div></div>
    <div className="slide-controls"><button aria-label="Anterior" onClick={()=>setSlide((slide+slides.length-1)%slides.length)}>‹</button><span>0{slide+1} / 0{slides.length}</span><button aria-label="Siguiente" onClick={()=>setSlide((slide+1)%slides.length)}>›</button></div>
   </section>
-  <section className="welcome-section" id="nosotros"><div className="section-kicker">BIENVENIDOS A ASIA GOURMET</div><h2>El placer de compartir buenos momentos</h2><p>Somos una propuesta gastronómica inspirada en los sabores de Asia. Queremos que cada visita se convierta en una experiencia agradable, con platos preparados con dedicación y un servicio cercano.</p></section>
-  <section className="menu-section" id="menu"><div className="section-kicker">CARTA DIGITAL · CONSULTA PÚBLICA</div><h2>Sabores para descubrir</h2><p className="section-intro">Consulta las categorías, fotografías, descripciones y precios. La carta se muestra directamente, sin iniciar sesión.</p><div className="menu-tabs">{['Todos','Entradas','Platos fuertes','Postres','Bebidas','Ofertas'].map(cat=><button key={cat} className={menuCategory===cat?'selected':''} onClick={()=>setMenuCategory(cat)}>{cat}</button>)}</div><div className="dish-grid">{menuItems.filter(item=>menuCategory==='Todos'||item.category===menuCategory).map(item=><article className="dish-card" key={item.id}><div className="dish-image-wrap"><img src={item.image} alt={item.name} loading="lazy"/>{item.tag&&<span className="dish-tag">{item.tag}</span>}</div><div className="dish-info"><div className="dish-title-row"><h3>{item.name}</h3><strong>{Number(item.price)>0?`RD$ ${Number(item.price).toLocaleString('es-DO')}`:'Precio por confirmar'}</strong></div><p>{item.description}</p><small>{item.category.toUpperCase()} · ASIA GOURMET</small><button className="add-to-order" disabled={Number(item.price)<=0} onClick={()=>addToCart(item)}>{Number(item.price)>0?'Agregar a mi orden +':'Disponible próximamente'}</button></div></article>)}</div><div className="menu-demo-note">Aviso: confirma disponibilidad y precios vigentes con nuestro equipo antes de realizar tu pedido. Las ofertas mostradas son ilustrativas hasta ser confirmadas por el restaurante.</div></section>
-  <section className="qr-public-section" id="menu-qr"><div className="qr-public-copy"><div className="section-kicker">CARTA DIGITAL · ACCESO DIRECTO</div><h2>Escanea y consulta el menú desde cualquier lugar</h2><p>La carta está disponible en esta página para que puedas revisar platos, descripciones y precios antes de venir o solicitar tu pedido para recoger.</p><a href="#menu" className="gold-button">Ver menú completo</a></div><a className="public-qr" href="#menu" aria-label="Abrir menú digital"><img src={'https://api.qrserver.com/v1/create-qr-code/?size=220x220&data='+encodeURIComponent(window.location.origin+'/#menu')} alt="Código QR del menú digital"/><span>ESCANEA PARA VER LA CARTA</span></a></section>
-  <section className="values-section" id="valores"><div className="section-kicker">LO QUE NOS DEFINE</div><h2>Nuestra esencia</h2><div className="values-grid"><article><span>01</span><h3>Misión</h3><p>Ofrecer una experiencia gastronómica asiática de calidad, con un servicio amable, rápido y atento.</p></article><article><span>02</span><h3>Visión</h3><p>Ser un referente gastronómico en Santo Domingo, reconocido por la calidad, el sabor y la atención.</p></article><article><span>03</span><h3>Valores</h3><p>Calidad, servicio, higiene, responsabilidad, trabajo en equipo y honestidad.</p></article></div></section>
-  <section className="contact-section" id="contacto"><div className="contact-copy"><div className="section-kicker">VISÍTANOS · BARRIO CHINO</div><h2>ASIA GOURMET</h2><p>Cocina asiática en el corazón del Barrio Chino de Santo Domingo. Ven a disfrutar de nuestra propuesta gastronómica y recibe atención directamente en tu mesa.</p><div className="contact-details"><a className="contact-link" href="https://www.google.com/maps/search/?api=1&query=Calle+Benito+Gonzalez+21%2C+Barrio+Chino%2C+Santo+Domingo%2C+Republica+Dominicana" target="_blank" rel="noreferrer"><b>⌖ Ubicación</b><span>Calle Benito González #21, Barrio Chino, Santo Domingo</span><small>Ver ubicación en Google Maps ↗</small></a><a className="contact-link" href="tel:+18096822861"><b>☎ Teléfono</b><span>(809) 682-2861</span><small>Llamar al restaurante</small></a><a className="contact-link" href="https://www.instagram.com/asiagourmet_?knvt=MXBwbGJ3dzZoeHZlZA==" target="_blank" rel="noreferrer"><b>◎ Instagram oficial</b><span>@asiagourmet_</span><small>Visitar perfil ↗</small></a><a className="contact-link" href="https://www.pedidosya.com.do/" target="_blank" rel="noreferrer"><b>PedidosYa</b><span>Consulta las opciones de delivery disponibles</span><small>Abrir PedidosYa ↗</small></a></div><p className="contact-note">Escanea el código QR del menú para consultar la carta. Para ordenar en el restaurante, solicita atención de tu camarero.</p></div></section>
-  {orderOpen&&<div className="order-overlay" role="dialog" aria-modal="true"><div className="order-dialog"><button className="close-order" onClick={()=>setOrderOpen(false)}>×</button><div className="section-kicker">PEDIDOS PARA RECOGER</div><h2>Próximamente disponible</h2><p>El formulario de pedidos se habilitará cuando se conecte el servicio de órdenes y la carta oficial. Así podremos generar tu código de pedido y mostrar su seguimiento real.</p><button className="gold-button" onClick={()=>setOrderOpen(false)}>Entendido</button></div></div>}
-  <div className="order-dock"><span>{cartCount} artículo(s) · RD$ {cartTotal.toLocaleString('es-DO')}</span><button onClick={()=>setPickupOpen(true)} disabled={!cart.length}>Ordenar para recoger</button></div>
-  {pickupOpen&&<div className="order-overlay" role="dialog" aria-modal="true"><form className="order-dialog pickup-dialog" onSubmit={submitPickupOrder}><button type="button" className="close-order" onClick={()=>setPickupOpen(false)}>×</button><div className="section-kicker">PEDIDO PARA RECOGER</div><h2>Prepara tu orden</h2>{orderNumber&&<p className="order-confirmation">Número asignado: <b>{orderNumber}</b>. Envía el pedido por WhatsApp para que el restaurante confirme disponibilidad y tiempo de recogida.</p>}<div className="cart-lines">{cart.map(item=><div key={item.id}><span>{item.qty} × {item.name}</span><b>RD$ {(item.qty*item.price).toLocaleString('es-DO')}</b></div>)}</div><div className="cart-total">Total estimado: RD$ {cartTotal.toLocaleString('es-DO')}</div><label>Nombre y apellido<input required value={customerName} onChange={e=>setCustomerName(e.target.value)} placeholder="Tu nombre"/></label><label>Tu número de teléfono<input required type="tel" value={customerPhone} onChange={e=>setCustomerPhone(e.target.value)} placeholder="809 000 0000"/></label><button className="gold-button submit-order" type="submit">Generar número y enviar por WhatsApp</button><small>El número se genera al preparar el mensaje. La orden queda confirmada cuando el restaurante responda por WhatsApp.</small></form></div>}
-  <footer className="public-footer"><span>© {new Date().getFullYear()} Asia Gourmet</span><span>Una experiencia para disfrutar</span><button onClick={()=>setShowAdmin(true)}>Acceso administrativo</button></footer>
+  <section className="welcome-section" id="nosotros"><div className="section-kicker">{t('BIENVENIDOS A ASIA GOURMET',lang)}</div><h2>{t('El placer de compartir buenos momentos',lang)}</h2><p>Somos una propuesta gastronómica inspirada en los sabores de Asia. Queremos que cada visita se convierta en una experiencia agradable, con platos preparados con dedicación y un servicio cercano.</p></section>
+  <section className="menu-section" id="menu"><div className="section-kicker">{t('CARTA DIGITAL · CONSULTA PÚBLICA',lang)}</div><h2>{t('Sabores para descubrir',lang)}</h2><p className="section-intro">{lang==='es'?'Consulta las categorías, fotografías, descripciones y precios. La carta se muestra directamente, sin iniciar sesión.':lang==='en'?'Browse categories, photos, descriptions and prices. No sign-in is required.':'浏览分类、图片、介绍和价格。无需登录即可查看菜单。'}</p><div className="menu-tabs">{['Todos','Entradas','Platos fuertes','Postres','Bebidas','Ofertas'].map(cat=><button key={cat} className={menuCategory===cat?'selected':''} onClick={()=>setMenuCategory(cat)} >{t(cat,lang)}</button>)}</div><div className="dish-grid">{menuItems.filter(item=>menuCategory==='Todos'||item.category===menuCategory).map(item=><article className="dish-card" key={item.id}><div className="dish-image-wrap"><img src={item.image} alt={item.name} loading="lazy"/>{item.tag&&<span className="dish-tag">{item.tag}</span>}</div><div className="dish-info"><div className="dish-title-row"><h3>{t(item.name,lang)}</h3><strong>{Number(item.price)>0?`RD$ ${Number(item.price).toLocaleString('es-DO')}`:'Precio por confirmar'}</strong></div><p>{lang==='es'?item.description:lang==='en'?item.description:item.description}</p><small>{t(item.category,lang).toUpperCase()} · ASIA GOURMET</small><button className="add-to-order" disabled={Number(item.price)<=0} onClick={()=>addToCart(item)}>{Number(item.price)>0?'Agregar a mi orden +':'Disponible próximamente'}</button></div></article>)}</div><div className="menu-demo-note">Aviso: confirma disponibilidad y precios vigentes con nuestro equipo antes de realizar tu pedido. Las ofertas mostradas son ilustrativas hasta ser confirmadas por el restaurante.</div></section>
+  <section className="qr-public-section" id="menu-qr"><div className="qr-public-copy"><div className="section-kicker">CARTA DIGITAL · ACCESO DIRECTO</div><h2>{t('Escanea y consulta el menú desde cualquier lugar',lang)}</h2><p>La carta está disponible en esta página para que puedas revisar platos, descripciones y precios antes de venir o solicitar tu pedido para recoger.</p><a href="#menu" className="gold-button">{t('Ver menú completo',lang)}</a></div><a className="public-qr" href="#menu" aria-label="Abrir menú digital"><img src={'https://api.qrserver.com/v1/create-qr-code/?size=220x220&data='+encodeURIComponent(window.location.origin+'/#menu')} alt="Código QR del menú digital"/><span>ESCANEA PARA VER LA CARTA</span></a></section>
+  <section className="values-section" id="valores"><div className="section-kicker">{t('LO QUE NOS DEFINE',lang)}</div><h2>{t('Nuestra esencia',lang)}</h2><div className="values-grid"><article><span>01</span><h3>{t('Misión',lang)}</h3><p>Ofrecer una experiencia gastronómica asiática de calidad, con un servicio amable, rápido y atento.</p></article><article><span>02</span><h3>{t('Visión',lang)}</h3><p>Ser un referente gastronómico en Santo Domingo, reconocido por la calidad, el sabor y la atención.</p></article><article><span>03</span><h3>{t('Valores',lang)}</h3><p>Calidad, servicio, higiene, responsabilidad, trabajo en equipo y honestidad.</p></article></div></section>
+  <section className="contact-section" id="contacto"><div className="contact-copy"><div className="section-kicker">{t('VISÍTANOS · BARRIO CHINO',lang)}</div><h2>ASIA GOURMET</h2><p>Cocina asiática en el corazón del Barrio Chino de Santo Domingo. Ven a disfrutar de nuestra propuesta gastronómica y recibe atención directamente en tu mesa.</p><div className="contact-details"><a className="contact-link" href="https://www.google.com/maps/search/?api=1&query=Calle+Benito+Gonzalez+21%2C+Barrio+Chino%2C+Santo+Domingo%2C+Republica+Dominicana" target="_blank" rel="noreferrer"><b>⌖ Ubicación</b><span>Calle Benito González #21, Barrio Chino, Santo Domingo</span><small>Ver ubicación en Google Maps ↗</small></a><a className="contact-link" href="tel:+18096822861"><b>☎ Teléfono</b><span>(809) 682-2861</span><small>{t('Llamar al restaurante',lang)}</small></a><a className="contact-link" href="https://www.instagram.com/asiagourmet_?knvt=MXBwbGJ3dzZoeHZlZA==" target="_blank" rel="noreferrer"><b>◎ Instagram oficial</b><span>@asiagourmet_</span><small>{t('Visitar perfil ↗',lang)}</small></a><a className="contact-link" href="https://www.pedidosya.com.do/" target="_blank" rel="noreferrer"><b>PedidosYa</b><span>Consulta las opciones de delivery disponibles</span><small>Abrir PedidosYa ↗</small></a></div><p className="contact-note">Escanea el código QR del menú para consultar la carta. Para ordenar en el restaurante, solicita atención de tu camarero.</p></div></section>
+  {orderOpen&&<div className="order-overlay" role="dialog" aria-modal="true"><div className="order-dialog"><button className="close-order" onClick={()=>setOrderOpen(false)}>×</button><div className="section-kicker">PEDIDOS PARA RECOGER</div><h2>Próximamente disponible</h2><p>El formulario de pedidos se habilitará cuando se conecte el servicio de órdenes y la carta oficial. Así podremos generar tu código de pedido y mostrar su seguimiento real.</p><button className="gold-button" onClick={()=>setOrderOpen(false)}>{t('Entendido',lang)}</button></div></div>}
+  <div className="order-dock"><span>{cartCount} artículo(s) · RD$ {cartTotal.toLocaleString('es-DO')}</span><button onClick={()=>setPickupOpen(true)} disabled={!cart.length}>{t('Ordenar para recoger',lang)}</button></div>
+  {pickupOpen&&<div className="order-overlay" role="dialog" aria-modal="true"><form className="order-dialog pickup-dialog" onSubmit={submitPickupOrder}><button type="button" className="close-order" onClick={()=>setPickupOpen(false)}>×</button><div className="section-kicker">{t('PEDIDO PARA RECOGER',lang)}</div><h2>{t('Prepara tu orden',lang)}</h2>{orderNumber&&<p className="order-confirmation">Número asignado: <b>{orderNumber}</b>. Envía el pedido por WhatsApp para que el restaurante confirme disponibilidad y tiempo de recogida.</p>}<div className="cart-lines">{cart.map(item=><div key={item.id}><span>{item.qty} × {item.name}</span><b>RD$ {(item.qty*item.price).toLocaleString('es-DO')}</b></div>)}</div><div className="cart-total">Total estimado: RD$ {cartTotal.toLocaleString('es-DO')}</div><label>{t('Nombre y apellido',lang)}<input required value={customerName} onChange={e=>setCustomerName(e.target.value)} placeholder="Tu nombre"/></label><label>{t('Tu número de teléfono',lang)}<input required type="tel" value={customerPhone} onChange={e=>setCustomerPhone(e.target.value)} placeholder="809 000 0000"/></label><button className="gold-button submit-order" type="submit">{t('Generar número y enviar por WhatsApp',lang)}</button><small>El número se genera al preparar el mensaje. La orden queda confirmada cuando el restaurante responda por WhatsApp.</small></form></div>}
+  <footer className="public-footer"><span>© {new Date().getFullYear()} Asia Gourmet</span><span>Una experiencia para disfrutar</span><button onClick={()=>setShowAdmin(true)}>{t('Acceso administrativo',lang)}</button></footer>
  </div>
 }
 export default App;
