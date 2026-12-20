@@ -308,3 +308,21 @@ nav button.active,nav button:hover{background:var(--ag-jade)!important;border:1p
 /* QR administrativo funcional */
 .qr-actions{display:flex;flex-wrap:wrap;gap:9px;margin-top:18px}.qr-actions button,.qr-open-link{display:inline-flex;align-items:center;justify-content:center;border:1px solid #d6e4dc;border-radius:7px;padding:10px 13px;background:#f8faf8;color:#205548;text-decoration:none;font:inherit;font-size:12px;cursor:pointer}.qr-actions .qr-open-link{background:#175c4e;color:white;border-color:#175c4e}.real-qr-wrap{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:8px;background:white;border:1px solid #e2eae5;border-radius:12px;padding:18px;min-width:230px}.real-menu-qr{display:block;width:min(260px,100%);aspect-ratio:1;object-fit:contain}.real-qr-wrap b{font-family:Georgia,serif;letter-spacing:2px;color:#1c5045}.real-qr-wrap small{font-size:9px;letter-spacing:1.2px;color:#6d8278}
 @media print{body *{visibility:hidden!important}.qr-panel,.qr-panel *{visibility:visible!important}.qr-panel{position:absolute!important;inset:0!important;display:flex!important;justify-content:center!important;align-items:center!important;border:0!important;box-shadow:none!important}.qr-panel>div:first-child{display:none!important}.real-qr-wrap{border:0!important}.real-menu-qr{width:75mm!important}.real-qr-wrap b{font-size:18pt!important}.real-qr-wrap small{font-size:9pt!important}}
+
+/* Flujo de comandas y cocina */
+.kitchen-columns{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:13px;margin-top:16px;align-items:start}
+.kitchen-column{background:#f2f5ef;border:1px solid #d9e3d7;border-radius:10px;padding:12px;min-width:0}
+.kitchen-column h3,.kitchen-pickup-list h3{font-size:14px;color:#174632;margin:0 0 12px;display:flex;justify-content:space-between}
+.kitchen-column h3 span{background:#e1eadf;border-radius:20px;padding:2px 8px}
+.kitchen-order{background:#fffefa;border:1px solid #d9c99f;border-left:4px solid #c9a451;border-radius:8px;padding:12px;margin-bottom:10px;box-shadow:0 5px 15px #173b2b0a}
+.kitchen-order-top{display:flex;justify-content:space-between;gap:8px;align-items:center;margin-bottom:10px;font-size:12px}
+.kitchen-order>strong{display:block;color:#176b4b;font-size:14px;margin-bottom:5px}
+.kitchen-order p{font-size:11px;margin:5px 0;color:#64766b}
+.kitchen-order ul{padding-left:20px;margin:10px 0;color:#294b3a;font-size:12px;line-height:1.7}
+.kitchen-order>small{color:#8a927f;font-size:10px}
+.kitchen-actions{margin-top:12px}.kitchen-actions button,.kitchen-pickup-list button{width:100%;padding:9px;font-size:11px}
+.kitchen-empty{color:#819087;font-size:12px;text-align:center;padding:18px 5px;background:#fffefa;border-radius:7px}
+.status.ready{background:#dff1df;color:#23663a}.status.working{background:#fff0d2;color:#805b18}.status.pending{background:#e8ece8;color:#52645a}
+.kitchen-pickup-list{margin-top:18px;padding:14px;background:#edf3eb;border:1px solid #c9d8c4;border-radius:9px}
+.kitchen-pickup-list>div{display:grid;grid-template-columns:1fr 1fr auto auto;gap:12px;align-items:center;padding:10px 0;border-top:1px solid #d9e3d7;font-size:12px}
+@media(max-width:900px){.kitchen-columns{grid-template-columns:1fr}.kitchen-pickup-list>div{grid-template-columns:1fr 1fr}}
