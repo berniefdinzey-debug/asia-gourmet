@@ -37,8 +37,8 @@ const navByRole = {
 
 const demoMenu = [
  {id:1,category:'Entradas',name:'Rollitos primavera',description:'Crujientes rollitos rellenos de vegetales frescos, acompañados de salsa agridulce.',price:285,image:'https://images.unsplash.com/photo-1544025162-d76694265947?auto=format&fit=crop&w=700&q=80',tag:'Favorito'},
- {id:2,category:'Entradas',name:'Wantán de camarón',description:'Bocados dorados rellenos de camarón, servidos con salsa de la casa.',price:395,image:'https://images.unsplash.com/photo-156324　　　　　?auto=format&fit=crop&w=700&q=80',tag:''},
- {id:3,category:'Entradas',name:'Gyozas de pollo',description:'Empanadillas japonesas a la plancha con toque de jengibre y soya.',price:350,image:'https://images.unsplash.com/photo-156324　　　　　　?auto=format&fit=crop&w=700&q=80',tag:''},
+ {id:2,category:'Entradas',name:'Wantán de camarón',description:'Bocados dorados rellenos de camarón, servidos con salsa de la casa.',price:395,image:'https://images.unsplash.com/photo-1563245372-f21724e3856d?auto=format&fit=crop&w=700&q=80',tag:''},
+ {id:3,category:'Entradas',name:'Gyozas de pollo',description:'Empanadillas japonesas a la plancha con toque de jengibre y soya.',price:350,image:'https://images.unsplash.com/photo-1563245372-f21724e3856d　?auto=format&fit=crop&w=700&q=80',tag:''},
  {id:4,category:'Platos fuertes',name:'Pollo agridulce',description:'Pollo crujiente en salsa agridulce, pimientos y piña. Incluye arroz.',price:495,image:'https://images.unsplash.com/photo-1604908176997-125f25cc6f3d?auto=format&fit=crop&w=700&q=80',tag:'Popular'},
  {id:5,category:'Platos fuertes',name:'Chow fan mixto',description:'Arroz salteado al wok con vegetales, huevo, pollo y camarones.',price:525,image:'https://images.unsplash.com/photo-1512058564366-18510be2db19?auto=format&fit=crop&w=700&q=80',tag:''},
  {id:6,category:'Platos fuertes',name:'Lo mein de res',description:'Fideos salteados con tiras de res, vegetales frescos y salsa oriental.',price:545,image:'https://images.unsplash.com/photo-1569718212165-3a8278d5f624?auto=format&fit=crop&w=700&q=80',tag:''},
