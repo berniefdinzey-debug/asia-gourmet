@@ -496,7 +496,11 @@ function App(){
  const [lang,setLang]=useState(()=>localStorage.getItem('asia_gourmet_lang')||'es');
  const changeLang=value=>{setLang(value);localStorage.setItem('asia_gourmet_lang',value)};
  const [menuItems,setMenuItems]=useState(()=>{try{return JSON.parse(localStorage.getItem('asia_gourmet_demo_menu'))||demoMenu}catch{return demoMenu}});
- const [kitchenOrders,setKitchenOrders]=useState(()=>{try{return JSON.parse(localStorage.getItem('asia_gourmet_kitchen_orders'))||[]}catch{return []}});
+ const [kitchenOrders,setKitchenOrders]=useState(()=>{try{const saved=JSON.parse(localStorage.getItem('asia_gourmet_kitchen_orders'));if(Array.isArray(saved)&&saved.length)return saved;}catch{}return [
+   {id:'demo-kitchen-001',number:'DEMO-001',status:'Pendiente',service:'Mesa',table:'04',customer:'Mesa de prueba 04',waiter:'Camarero demo',source:'Ejemplo de demostración',createdAt:'Prueba',items:[{qty:2,name:'Arroz frito especial'},{qty:1,name:'Pollo agridulce'}],notes:'Ejemplo: pulsa “Iniciar preparación”.'},
+   {id:'demo-kitchen-002',number:'DEMO-002',status:'En proceso',service:'Recoger',customer:'Cliente demo',waiter:'HOST demo',source:'Ejemplo de demostración',createdAt:'Prueba',items:[{qty:1,name:'Chow mein de camarones'},{qty:2,name:'Rollitos primavera'}],notes:'Ejemplo: pulsa “Lista”.'},
+   {id:'demo-kitchen-003',number:'DEMO-003',status:'Lista',service:'Mesa',table:'02',customer:'Mesa de prueba 02',waiter:'Camarero demo',source:'Ejemplo de demostración',createdAt:'Prueba',items:[{qty:1,name:'Sushi variado'},{qty:1,name:'Té frío'}],notes:'Ejemplo: pulsa “Camarero recogió”.'}
+  ]});
  React.useEffect(()=>{localStorage.setItem('asia_gourmet_kitchen_orders',JSON.stringify(kitchenOrders))},[kitchenOrders]);
  const [menuCategory,setMenuCategory]=useState('Todos');
  React.useEffect(()=>{localStorage.setItem('asia_gourmet_demo_menu',JSON.stringify(menuItems))},[menuItems]);
