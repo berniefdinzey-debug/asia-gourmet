@@ -489,7 +489,7 @@ function App(){
   window.open('https://wa.me/18096822861?text='+message,'_blank','noopener,noreferrer');
  };
  const slides=[
-  {eyebrow:'SABORES QUE CONECTAN',title:'Una experiencia asiática para disfrutar',desc:'Descubre una propuesta gastronómica preparada para compartir, disfrutar y volver.',image:'https://images.unsplash.com/photo-1546069901-ba9599a7e63c?auto=format&fit=crop&w=1800&q=85'},
+  {eyebrow:'LOS FAVORITOS DE LA COMIDA CHINA',title:'Chofán, ramen y mucho más para disfrutar',desc:'Los sabores que más nos gustan: arroz chino, egg rolls crujientes, ramen y especialidades asiáticas para compartir.',image:'https://img0.didiglobal.com/static/soda_public/img_bda865627bd4c21c343e1a7299b91c8d.jpeg4_3'},
   {eyebrow:'FRESCURA Y CALIDAD',title:'Cada plato cuenta una historia',desc:'Ingredientes, sabor y atención en cada visita a Asia Gourmet.',image:'https://images.unsplash.com/photo-1569718212165-3a8278d5f624?auto=format&fit=crop&w=1800&q=85'},
   {eyebrow:'TU MOMENTO ASIA GOURMET',title:'Ven a disfrutar. Nosotros nos encargamos del sabor.',desc:'Conoce nuestra propuesta y mantente atento a nuestras novedades.',image:'https://images.unsplash.com/photo-1517248135467-4c7edcad34c4?auto=format&fit=crop&w=1800&q=85'},
   {eyebrow:'EL ARTE DEL WOK',title:'Tradición oriental en cada bocado',desc:'Una invitación a descubrir aromas, texturas y sabores preparados al momento.',image:'https://images.unsplash.com/photo-1563245372-f21724e3856d?auto=format&fit=crop&w=1800&q=85'},
