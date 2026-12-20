@@ -22,8 +22,8 @@ const initialTables = [
   {id:6,seats:8,status:'En limpieza',guests:0,server:''},
 ];
 const navByRole = {
- 'Administrador':['Resumen','Usuarios y permisos','Mesas','Pedidos','Menú QR','Caja','Inventario','Recursos Humanos','Reportes'],
- 'Gerencia':['Resumen','Mesas','Pedidos','Menú QR','Caja','Inventario','Personal','Reportes'],
+ 'Administrador':['Resumen','Usuarios y permisos','Mesas','Pedidos','Menú QR','Editar menú','Caja','Inventario','Recursos Humanos','Reportes'],
+ 'Gerencia':['Resumen','Mesas','Pedidos','Menú QR','Editar menú','Caja','Inventario','Personal','Reportes'],
  'Recursos Humanos':['Personal','Turnos','Asistencia'],
  'HOST / Anfitrión':['Mesas','Reservaciones','Lista de espera'],
  'Camarero':['Mis mesas','Nueva orden','Mis cuentas'],
@@ -34,7 +34,24 @@ const navByRole = {
  'Limpieza':['Mesas pendientes','En limpieza'],
  'Delivery':['Órdenes de entrega','Repartidores']
 };
-function Dashboard(){
+
+const demoMenu = [
+ {id:1,category:'Entradas',name:'Rollitos primavera',description:'Crujientes rollitos rellenos de vegetales frescos, acompañados de salsa agridulce.',price:285,image:'https://images.unsplash.com/photo-1544025162-d76694265947?auto=format&fit=crop&w=700&q=80',tag:'Favorito'},
+ {id:2,category:'Entradas',name:'Wantán de camarón',description:'Bocados dorados rellenos de camarón, servidos con salsa de la casa.',price:395,image:'https://images.unsplash.com/photo-156324　　　　　?auto=format&fit=crop&w=700&q=80',tag:''},
+ {id:3,category:'Entradas',name:'Gyozas de pollo',description:'Empanadillas japonesas a la plancha con toque de jengibre y soya.',price:350,image:'https://images.unsplash.com/photo-156324　　　　　　?auto=format&fit=crop&w=700&q=80',tag:''},
+ {id:4,category:'Platos fuertes',name:'Pollo agridulce',description:'Pollo crujiente en salsa agridulce, pimientos y piña. Incluye arroz.',price:495,image:'https://images.unsplash.com/photo-1604908176997-125f25cc6f3d?auto=format&fit=crop&w=700&q=80',tag:'Popular'},
+ {id:5,category:'Platos fuertes',name:'Chow fan mixto',description:'Arroz salteado al wok con vegetales, huevo, pollo y camarones.',price:525,image:'https://images.unsplash.com/photo-1512058564366-18510be2db19?auto=format&fit=crop&w=700&q=80',tag:''},
+ {id:6,category:'Platos fuertes',name:'Lo mein de res',description:'Fideos salteados con tiras de res, vegetales frescos y salsa oriental.',price:545,image:'https://images.unsplash.com/photo-1569718212165-3a8278d5f624?auto=format&fit=crop&w=700&q=80',tag:''},
+ {id:7,category:'Platos fuertes',name:'Camarones al ajillo',description:'Camarones salteados al ajo con vegetales y arroz jazmín.',price:695,image:'https://images.unsplash.com/photo-1625944525533-473f1a3d54e7?auto=format&fit=crop&w=700&q=80',tag:'Especial'},
+ {id:8,category:'Postres',name:'Mochi de vainilla',description:'Suave postre japonés de arroz glutinoso con centro cremoso.',price:225,image:'https://images.unsplash.com/photo-1563805042-7684c019e1cb?auto=format&fit=crop&w=700&q=80',tag:''},
+ {id:9,category:'Postres',name:'Cheesecake de té verde',description:'Cheesecake cremoso con delicado sabor a matcha.',price:295,image:'https://images.unsplash.com/photo-1578985545062-69928b1d9587?auto=format&fit=crop&w=700&q=80',tag:''},
+ {id:10,category:'Postres',name:'Banana tempura',description:'Banana en tempura ligera, servida con miel y helado.',price:275,image:'https://images.unsplash.com/photo-1488477181946-6428a0291777?auto=format&fit=crop&w=700&q=80',tag:''},
+ {id:11,category:'Bebidas',name:'Limonada de la casa',description:'Limón fresco, hielo y un toque de hierbabuena.',price:150,image:'https://images.unsplash.com/photo-1513558161293-cdaf765edfd4?auto=format&fit=crop&w=700&q=80',tag:''},
+ {id:12,category:'Bebidas',name:'Té frío de jazmín',description:'Infusión de jazmín servida fría, suave y refrescante.',price:165,image:'https://images.unsplash.com/photo-1556679343-c7306c1976bc?auto=format&fit=crop&w=700&q=80',tag:''},
+ {id:13,category:'Bebidas',name:'Jugo de chinola',description:'Jugo natural de maracuyá, preparado al momento.',price:175,image:'https://images.unsplash.com/photo-1546173159-315724a31696?auto=format&fit=crop&w=700&q=80',tag:''}
+];
+
+function Dashboard({menuItems,onMenuChange}){
  const [user,setUser]=useState(users[0][0]);
  const [page,setPage]=useState('Resumen');
  const [tables,setTables]=useState(initialTables);
@@ -83,6 +100,7 @@ function Dashboard(){
     {role==='Limpieza'&&t.status==='En limpieza'&&<button className="primary" onClick={()=>setStatus(t.id,'Disponible')}>Finalizar limpieza</button>}
     {role==='HOST / Anfitrión'&&t.status==='Ocupada'&&<button onClick={()=>setNotice(`Mesa ${t.id} ocupada: no se permite reasignar.`)}>Ver asignación</button>}
     </article>)}</div></section>}
+   {page==='Editar menú'&&<MenuEditor menuItems={menuItems} onMenuChange={onMenuChange} setNotice={setNotice}/>}
    {page==='Menú QR'&&<section className="panel qr-panel"><div><span className="eyebrow">ACCESO DIRECTO AL MENÚ</span><h2>Escanea para ver nuestro menú</h2><p>Consulta platos, fotografías y precios. El camarero toma tu orden en la mesa.</p><p className="muted">QR de muestra: debe sustituirse por el enlace público definitivo del menú antes de imprimirlo.</p></div><div className="fake-qr" aria-label="Marcador visual QR"><div className="qr-inner">ASIA<br/>MENU</div></div></section>}
    {page==='Usuarios y permisos'&&<section className="panel"><h2>Usuarios de inspección</h2><p>Perfiles de muestra; no son cuentas reales ni contraseñas activas.</p><div className="user-list">{users.map(u=><div key={u[0]}><b>{u[1]}</b><span>{u[0]}</span><small>{u[2]}</small></div>)}</div></section>}
    {page!=='Resumen'&&!['Mesas','Mis mesas','Mesas pendientes','En limpieza','Menú QR','Usuarios y permisos'].includes(page)&&<section className="panel"><span className="tag">PANEL DE DEMOSTRACIÓN</span><h2>{page}</h2><p>La estructura de este departamento está preparada para inspección. Las funciones transaccionales, permisos persistentes y conexión con datos reales quedan pendientes de integración.</p><div className="placeholder"><b>{role}</b><span>Vista inicial del módulo {page.toLowerCase()}.</span><small>Se completará con los procesos, formularios y reportes correspondientes.</small></div></section>}
@@ -93,7 +111,18 @@ function Dashboard(){
 
 
 
+function MenuEditor({menuItems,onMenuChange,setNotice}){
+ const [editing,setEditing]=useState(null);
+ const [form,setForm]=useState({category:'Entradas',name:'',description:'',price:'',image:'',tag:''});
+ const startEdit=item=>{setEditing(item.id);setForm({...item,price:String(item.price)});};
+ const save=()=>{if(!form.name.trim()||!form.price||!form.category)return;const item={...form,id:editing||Date.now(),price:Number(form.price)};onMenuChange(old=>editing?old.map(x=>x.id===editing?item:x):[...old,item]);setEditing(null);setForm({category:'Entradas',name:'',description:'',price:'',image:'',tag:''});setNotice('Carta de demostración actualizada en este navegador. La sincronización con D1 queda pendiente.');};
+ return <section className="panel menu-editor"><div className="panel-head"><div><h2>Editor de carta de ejemplo</h2><p>Modifica nombres, descripciones, precios, categorías y fotografías de muestra.</p></div><span className="tag">DATOS DE PRUEBA</span></div><div className="editor-form"><label>Categoría<select value={form.category} onChange={e=>setForm({...form,category:e.target.value})}>{['Entradas','Platos fuertes','Postres','Bebidas'].map(x=><option key={x}>{x}</option>)}</select></label><label>Nombre del plato<input value={form.name} onChange={e=>setForm({...form,name:e.target.value})} placeholder="Nombre del producto"/></label><label>Precio RD$<input type="number" min="0" value={form.price} onChange={e=>setForm({...form,price:e.target.value})} placeholder="450"/></label><label>Etiqueta opcional<input value={form.tag||''} onChange={e=>setForm({...form,tag:e.target.value})} placeholder="Favorito / Nuevo"/></label><label className="editor-wide">Descripción<textarea value={form.description} onChange={e=>setForm({...form,description:e.target.value})} placeholder="Ingredientes y detalles del plato"/></label><label className="editor-wide">URL de fotografía<input value={form.image} onChange={e=>setForm({...form,image:e.target.value})} placeholder="https://..."/></label><div className="editor-actions"><button className="primary" onClick={save}>{editing?'Guardar cambios':'Agregar a la carta'}</button>{editing&&<button onClick={()=>{setEditing(null);setForm({category:'Entradas',name:'',description:'',price:'',image:'',tag:''})}}>Cancelar</button>}</div></div><div className="editor-list">{menuItems.map(item=><div className="editor-row" key={item.id}><img src={item.image} alt=""/><div><b>{item.name}</b><small>{item.category} · RD$ {Number(item.price).toLocaleString('es-DO')}</small></div><button onClick={()=>startEdit(item)}>Editar</button><button className="delete-menu" onClick={()=>onMenuChange(old=>old.filter(x=>x.id!==item.id))}>Eliminar</button></div>)}</div><p className="editor-footnote">Aviso: esta vista es una demostración. Los cambios se guardan localmente en este navegador; todavía no se comparten entre dispositivos ni se guardan en Cloudflare D1.</p></section>;
+}
+
 function App(){
+ const [menuItems,setMenuItems]=useState(()=>{try{return JSON.parse(localStorage.getItem('asia_gourmet_demo_menu'))||demoMenu}catch{return demoMenu}});
+ const [menuCategory,setMenuCategory]=useState('Todos');
+ React.useEffect(()=>{localStorage.setItem('asia_gourmet_demo_menu',JSON.stringify(menuItems))},[menuItems]);
  const [slide,setSlide]=useState(0);
  const [showAdmin,setShowAdmin]=useState(false);
  const [orderOpen,setOrderOpen]=useState(false);
@@ -103,7 +132,7 @@ function App(){
   {eyebrow:'TU MOMENTO ASIA GOURMET',title:'Ven a disfrutar. Nosotros nos encargamos del sabor.',desc:'Conoce nuestra propuesta y mantente atento a nuestras novedades.',image:'https://images.unsplash.com/photo-1517248135467-4c7edcad34c4?auto=format&fit=crop&w=1800&q=85'}
  ];
  const slideData=slides[slide];
- if(showAdmin) return <><div className="lobby-adminbar"><button onClick={()=>setShowAdmin(false)}>← Volver al lobby público</button></div><Dashboard/></>;
+ if(showAdmin) return <><div className="lobby-adminbar"><button onClick={()=>setShowAdmin(false)}>← Volver al lobby público</button></div><Dashboard menuItems={menuItems} onMenuChange={setMenuItems}/></>;
  return <div className="public-site">
   <div className="topline"><span>SABOR · CALIDAD · HOSPITALIDAD</span><span>ASIA GOURMET · SANTO DOMINGO</span></div>
   <nav className="public-nav"><a className="public-brand" href="#inicio"><span className="public-mark">AG</span><span><b>ASIA GOURMET</b><small>COCINA ASIÁTICA</small></span></a><div className="public-links"><a href="#nosotros">Nosotros</a><a href="#menu">Menú</a><a href="#valores">Nuestra esencia</a><a href="#contacto">Contacto</a></div><button className="admin-entry" onClick={()=>setShowAdmin(true)}>Acceso administrativo</button></nav>
@@ -112,7 +141,7 @@ function App(){
    <div className="slide-controls"><button aria-label="Anterior" onClick={()=>setSlide((slide+slides.length-1)%slides.length)}>‹</button><span>0{slide+1} / 0{slides.length}</span><button aria-label="Siguiente" onClick={()=>setSlide((slide+1)%slides.length)}>›</button></div>
   </section>
   <section className="welcome-section" id="nosotros"><div className="section-kicker">BIENVENIDOS A ASIA GOURMET</div><h2>El placer de compartir buenos momentos</h2><p>Somos una propuesta gastronómica inspirada en los sabores de Asia. Queremos que cada visita se convierta en una experiencia agradable, con platos preparados con dedicación y un servicio cercano.</p></section>
-  <section className="menu-section" id="menu"><div className="section-kicker">DESCUBRE NUESTRA PROPUESTA</div><h2>Un menú para disfrutar</h2><p className="section-intro">Estamos preparando el catálogo oficial de platos, fotografías y precios de Asia Gourmet.</p><div className="menu-preview"><div><span>01</span><b>Entradas y aperitivos</b><small>Próximamente: selección oficial</small></div><div><span>02</span><b>Platos principales</b><small>Próximamente: selección oficial</small></div><div><span>03</span><b>Bebidas y acompañantes</b><small>Próximamente: selección oficial</small></div></div></section>
+  <section className="menu-section" id="menu"><div className="section-kicker">CARTA DE PRESENTACIÓN · EJEMPLO EDITABLE</div><h2>Sabores para descubrir</h2><p className="section-intro">Una carta visual de muestra para presentar la experiencia de Asia Gourmet. Los platos, precios y fotografías son ilustrativos y podrán sustituirse por la carta oficial.</p><div className="menu-tabs">{['Todos','Entradas','Platos fuertes','Postres','Bebidas'].map(cat=><button key={cat} className={menuCategory===cat?'selected':''} onClick={()=>setMenuCategory(cat)}>{cat}</button>)}</div><div className="dish-grid">{menuItems.filter(item=>menuCategory==='Todos'||item.category===menuCategory).map(item=><article className="dish-card" key={item.id}><div className="dish-image-wrap"><img src={item.image} alt={item.name} loading="lazy"/>{item.tag&&<span className="dish-tag">{item.tag}</span>}</div><div className="dish-info"><div className="dish-title-row"><h3>{item.name}</h3><strong>RD$ {Number(item.price).toLocaleString('es-DO')}</strong></div><p>{item.description}</p><small>{item.category.toUpperCase()} · PRECIO DE EJEMPLO</small></div></article>)}</div><div className="menu-demo-note">MENÚ DE DEMOSTRACIÓN · Productos, imágenes y precios no representan todavía la oferta oficial del restaurante.</div></section>
   <section className="values-section" id="valores"><div className="section-kicker">LO QUE NOS DEFINE</div><h2>Nuestra esencia</h2><div className="values-grid"><article><span>01</span><h3>Misión</h3><p>Ofrecer una experiencia gastronómica asiática de calidad, con un servicio amable, rápido y atento.</p></article><article><span>02</span><h3>Visión</h3><p>Ser un referente gastronómico en Santo Domingo, reconocido por la calidad, el sabor y la atención.</p></article><article><span>03</span><h3>Valores</h3><p>Calidad, servicio, higiene, responsabilidad, trabajo en equipo y honestidad.</p></article></div></section>
   <section className="contact-section" id="contacto"><div><div className="section-kicker">ASIA GOURMET</div><h2>Estamos preparando algo especial</h2><p>Muy pronto compartiremos nuestros canales oficiales, ubicación, horarios y menú actualizado.</p></div><button className="gold-button" onClick={()=>setOrderOpen(true)}>Consulta pedidos para recoger</button></section>
   {orderOpen&&<div className="order-overlay" role="dialog" aria-modal="true"><div className="order-dialog"><button className="close-order" onClick={()=>setOrderOpen(false)}>×</button><div className="section-kicker">PEDIDOS PARA RECOGER</div><h2>Próximamente disponible</h2><p>El formulario de pedidos se habilitará cuando se conecte el servicio de órdenes y la carta oficial. Así podremos generar tu código de pedido y mostrar su seguimiento real.</p><button className="gold-button" onClick={()=>setOrderOpen(false)}>Entendido</button></div></div>}
