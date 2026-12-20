@@ -40,7 +40,77 @@ function Dashboard(){
  const [tables,setTables]=useState(initialTables);
  const [guests,setGuests]=useState(2);
  const [notice,setNotice]=useState('Paneles habilitados en modo de demostración: los registros se conservan solo durante esta sesión. Aún no hay conexión con la base de datos.');
- const [records,setRecords]=useState({});
+ const [records,setRecords]=useState({
+  'Pedidos':[
+   {id:1,'Cliente':'María Rodríguez','Teléfono':'809-555-0101','Detalle del pedido':'2 ramen miso, 1 roll tempura','Estado':'En preparación'},
+   {id:2,'Cliente':'Carlos Méndez','Teléfono':'829-555-0142','Detalle del pedido':'Arroz frito especial, pollo teriyaki','Estado':'Recibido'},
+   {id:3,'Cliente':'Ana Pérez','Teléfono':'849-555-0188','Detalle del pedido':'Sushi variado y bebidas','Estado':'Listo para entregar'}],
+  'Personal':[
+   {id:1,'Nombre':'Laura Gómez','Puesto':'Gerente de turno','Teléfono':'809-555-1001','Estado':'Activo'},
+   {id:2,'Nombre':'Pedro Castillo','Puesto':'Camarero','Teléfono':'809-555-1002','Estado':'Activo'},
+   {id:3,'Nombre':'Sofía Ramírez','Puesto':'Cocina','Teléfono':'809-555-1003','Estado':'Activo'}],
+  'Turnos':[
+   {id:1,'Colaborador':'Laura Gómez','Fecha':'2026-12-20','Horario':'09:00–17:00','Estado':'Confirmado'},
+   {id:2,'Colaborador':'Pedro Castillo','Fecha':'2026-12-20','Horario':'12:00–20:00','Estado':'En curso'},
+   {id:3,'Colaborador':'Sofía Ramírez','Fecha':'2026-12-20','Horario':'14:00–22:00','Estado':'Programado'}],
+  'Asistencia':[
+   {id:1,'Colaborador':'Laura Gómez','Fecha':'2026-12-20','Hora':'08:54','Estado':'Presente'},
+   {id:2,'Colaborador':'Pedro Castillo','Fecha':'2026-12-20','Hora':'11:57','Estado':'Presente'},
+   {id:3,'Colaborador':'Sofía Ramírez','Fecha':'2026-12-20','Hora':'—','Estado':'Pendiente'}],
+  'Reservaciones':[
+   {id:1,'Nombre del cliente':'Daniela Torres','Teléfono':'809-555-2001','Fecha y hora':'2026-12-20 19:00','Personas':'4'},
+   {id:2,'Nombre del cliente':'José Martínez','Teléfono':'829-555-2002','Fecha y hora':'2026-12-20 20:30','Personas':'2'}],
+  'Lista de espera':[
+   {id:1,'Nombre':'Rafael Núñez','Teléfono':'809-555-3001','Personas':'3','Hora de llegada':'19:15'},
+   {id:2,'Nombre':'Camila Díaz','Teléfono':'829-555-3002','Personas':'5','Hora de llegada':'19:22'}],
+  'Nueva orden':[
+   {id:1,'Mesa':'Mesa 3','Camarero':'Pedro Castillo','Detalle de la orden':'2 bebidas, 1 sushi mixto','Estado':'Enviada a cocina'},
+   {id:2,'Mesa':'Mesa 5','Camarero':'Marcos Ruiz','Detalle de la orden':'Pollo teriyaki, arroz jazmín','Estado':'Pendiente'}],
+  'Mis cuentas':[
+   {id:1,'Mesa':'Mesa 3','Cliente':'Daniela Torres','Total':'RD$ 1,850','Estado':'Abierta'},
+   {id:2,'Mesa':'Mesa 5','Cliente':'Rafael Núñez','Total':'RD$ 2,450','Estado':'Pendiente de pago'}],
+  'Comandas':[
+   {id:1,'Número de orden':'AG-1042','Mesa':'Mesa 3','Detalle':'2 ramen miso · 1 roll tempura','Prioridad':'Normal'},
+   {id:2,'Número de orden':'AG-1043','Mesa':'Mesa 5','Detalle':'Pollo teriyaki · arroz jazmín','Prioridad':'Alta'}],
+  'Preparación':[
+   {id:1,'Número de orden':'AG-1042','Plato':'Ramen miso','Responsable':'Sofía Ramírez','Estado':'En preparación'},
+   {id:2,'Número de orden':'AG-1043','Plato':'Pollo teriyaki','Responsable':'Luis Pérez','Estado':'Pendiente'}],
+  'Cuentas pendientes':[
+   {id:1,'Mesa / orden':'Mesa 3 / AG-1042','Cliente':'Daniela Torres','Monto':'RD$ 1,850','Estado':'Pendiente'},
+   {id:2,'Mesa / orden':'Mesa 5 / AG-1043','Cliente':'Rafael Núñez','Monto':'RD$ 2,450','Estado':'Pendiente'}],
+  'Cobros':[
+   {id:1,'Referencia':'REC-0081','Cliente':'María Rodríguez','Monto':'RD$ 1,250','Método de pago':'Tarjeta'},
+   {id:2,'Referencia':'REC-0082','Cliente':'Carlos Méndez','Monto':'RD$ 980','Método de pago':'Efectivo'}],
+  'Cierre de caja':[
+   {id:1,'Responsable':'Laura Gómez','Fecha':'2026-12-19','Efectivo contado':'RD$ 18,450','Observación':'Cierre de ejemplo revisado'}],
+  'Existencias':[
+   {id:1,'Producto':'Arroz jazmín','Categoría':'Alimentos','Cantidad':'35','Unidad':'kg'},
+   {id:2,'Producto':'Salmón','Categoría':'Pescados','Cantidad':'12','Unidad':'kg'},
+   {id:3,'Producto':'Salsa de soya','Categoría':'Condimentos','Cantidad':'18','Unidad':'botellas'}],
+  'Entradas y salidas':[
+   {id:1,'Producto':'Arroz jazmín','Tipo de movimiento':'Entrada','Cantidad':'20','Referencia':'COMP-102'},
+   {id:2,'Producto':'Salmón','Tipo de movimiento':'Salida','Cantidad':'4','Referencia':'COCINA-044'}],
+  'Alertas de stock':[
+   {id:1,'Producto':'Salmón','Existencia actual':'12 kg','Mínimo requerido':'15 kg','Responsable':'Almacén'},
+   {id:2,'Producto':'Jengibre','Existencia actual':'2 kg','Mínimo requerido':'5 kg','Responsable':'Almacén'}],
+  'Ingresos':[
+   {id:1,'Concepto':'Ventas en salón','Fecha':'2026-12-20','Monto':'RD$ 24,850','Referencia':'CORTE-020'},
+   {id:2,'Concepto':'Pedidos para recoger','Fecha':'2026-12-20','Monto':'RD$ 6,400','Referencia':'PICKUP-012'}],
+  'Gastos':[
+   {id:1,'Concepto':'Compra de vegetales','Proveedor':'Mercado Central','Monto':'RD$ 3,250','Fecha':'2026-12-20'},
+   {id:2,'Concepto':'Suministros de limpieza','Proveedor':'Distribuidora ABC','Monto':'RD$ 1,850','Fecha':'2026-12-19'}],
+  'Reportes':[
+   {id:1,'Nombre del reporte':'Resumen diario de ventas','Desde':'2026-12-20','Hasta':'2026-12-20','Responsable':'Gerencia'},
+   {id:2,'Nombre del reporte':'Consumo de inventario','Desde':'2026-12-01','Hasta':'2026-12-20','Responsable':'Almacén'}],
+  'Reportes fiscales':[
+   {id:1,'Tipo de reporte':'Resumen de ITBIS (demo)','Periodo':'Diciembre 2026','Fecha':'2026-12-20','Observación':'Datos ilustrativos, no fiscales'}],
+  'Órdenes de entrega':[
+   {id:1,'Número de orden':'DEL-021','Cliente':'Andrea Santos','Dirección':'Piantini, Santo Domingo','Estado':'En ruta'},
+   {id:2,'Número de orden':'DEL-022','Cliente':'Miguel Rojas','Dirección':'Naco, Santo Domingo','Estado':'Pendiente'}],
+  'Repartidores':[
+   {id:1,'Nombre':'Kevin Morales','Teléfono':'809-555-4001','Zona':'Piantini / Naco','Estado':'Disponible'},
+   {id:2,'Nombre':'Andrés Peña','Teléfono':'829-555-4002','Zona':'Bella Vista','Estado':'En ruta'}]
+ });
  const [filter,setFilter]=useState('');
  const moduleConfig={
   'Pedidos':['Registro de pedidos','Cliente','Teléfono','Detalle del pedido','Estado'],
