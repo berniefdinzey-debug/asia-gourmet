@@ -326,3 +326,5 @@ nav button.active,nav button:hover{background:var(--ag-jade)!important;border:1p
 .kitchen-pickup-list{margin-top:18px;padding:14px;background:#edf3eb;border:1px solid #c9d8c4;border-radius:9px}
 .kitchen-pickup-list>div{display:grid;grid-template-columns:1fr 1fr auto auto;gap:12px;align-items:center;padding:10px 0;border-top:1px solid #d9e3d7;font-size:12px}
 @media(max-width:900px){.kitchen-columns{grid-template-columns:1fr}.kitchen-pickup-list>div{grid-template-columns:1fr 1fr}}
+
+.editor-photo-preview{display:flex;align-items:center;gap:12px;padding:10px;background:#fff;border:1px solid #dce6df;border-radius:8px;color:#526b61;font-size:11px}.editor-photo-preview img{width:92px;height:72px;object-fit:cover;border-radius:6px}.editor-photo-status,.editor-photo-error{margin:0;font-size:11px}.editor-photo-error{color:#a13f35;background:#fff0ed;padding:10px;border-radius:6px}.editor-form input[type=file]{padding:9px;background:#fff;border:1px dashed #b9cbbf}.editor-form label small{font-weight:400;color:#82938a;line-height:1.5}.editor-actions button:disabled{opacity:.55;cursor:wait}
