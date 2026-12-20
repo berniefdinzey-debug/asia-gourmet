@@ -58,6 +58,6 @@ jobs:
           done < /tmp/d1-tables.txt
 
           echo "=== VISTAS, INDICES Y DISPARADORES DEFINIDOS ==="
-          query_d1 "SELECT type, name, tbl_name, sql FROM sqlite_master WHERE type IN ('view','index','trigger') AND name NOT LIKE '_cf_%' ORDER BY type, name;" | jq -r '.result[]?.results[]? | "tipo: \(.type) | nombre: \(.name) | tabla: \(.tbl_name) | definicion: \(.sql // 'interna o no disponible')"'
+          query_d1 "SELECT type, name, tbl_name, sql FROM sqlite_master WHERE type IN ('view','index','trigger') AND name NOT LIKE '_cf_%' ORDER BY type, name;" | jq -r '.result[]?.results[]? | "\(.type)\t\(.name)\t\(.tbl_name)\t\(.sql // "no disponible")"'
 
           echo "=== FIN DE AUDITORIA DE ESTRUCTURA; NO SE CONSULTARON REGISTROS ==="
