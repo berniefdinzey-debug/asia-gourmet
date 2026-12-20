@@ -73,3 +73,88 @@ nav button.active,nav button:hover{background:#d9b96f;color:#123d32}
 .tag{background:#f7ead8;color:#a8322b}
 .quick,.table-card,.user-list>div{background:#fffdf8;border-color:#e8ddc8}
 
+
+/* Nueva identidad dominante: rojo chino y negro; jade en tarjetas; oro en bordes */
+:root{--ag-red:#b51f24;--ag-black:#090909;--ag-jade:#155b43;--ag-gold:#c9a451}
+.public-site{background:#090909;color:#f8f0e5}
+.topline{background:#090909;color:#e6c779;border-bottom:2px solid #b51f24}
+.public-nav{background:#111;border-bottom:2px solid #c9a451}
+.public-brand,.public-brand b{color:#fff}
+.public-brand small,.public-links a{color:#e7d8c5}
+.public-mark{background:#b51f24;color:#fff;border:2px solid #c9a451}
+.public-links a:hover{color:#e7c36d}
+.admin-entry{background:#b51f24;color:#fff;border:1px solid #c9a451}
+.hero{border-bottom:5px solid #c9a451}
+.hero:before{content:"";position:absolute;inset:0;background:linear-gradient(110deg,#080808d9 0%,#8f1118a6 70%,#08080855);pointer-events:none}
+.hero-copy{z-index:2}
+.hero-kicker,.section-kicker{color:#e7c36d}
+.hero h1{color:#fff}
+.gold-button{background:#b51f24;color:#fff;border:1px solid #c9a451}
+.gold-button:hover{background:#080808;color:#f0ce7b;border-color:#f0ce7b}
+.outline-button{border:1px solid #c9a451;color:#fff;background:#090909aa}
+.welcome-section{background:#090909;color:#f7eee0}
+.welcome-section h2,.menu-section h2,.values-section h2{color:#fff}
+.welcome-section p,.section-intro{color:#d1c4b5}
+.welcome-section:after{background:#c9a451}
+.menu-section{background:linear-gradient(145deg,#111 0%,#78171b 55%,#090909 100%);border-top:2px solid #c9a451;border-bottom:2px solid #c9a451}
+.menu-section:before{background:#c9a451}
+.menu-tabs button{background:#090909;color:#fff;border:1px solid #c9a451}
+.menu-tabs button.selected,.menu-tabs button:hover{background:#b51f24;color:#fff;border-color:#c9a451}
+.dish-card{background:#155b43;color:#fff;border:1px solid #c9a451;border-radius:8px;box-shadow:0 12px 26px #0008}
+.dish-image-wrap{border-bottom:2px solid #c9a451}
+.dish-info{background:#155b43}
+.dish-title-row h3{color:#fff}
+.dish-title-row strong{color:#ffe09a}
+.dish-info p{color:#edf2e9}
+.dish-info small{color:#f0d38b}
+.dish-tag{background:#b51f24;color:#fff;border:1px solid #c9a451}
+.add-to-order{margin-top:14px;width:100%;padding:11px;background:#090909;color:#f4d78e;border:1px solid #c9a451;border-radius:5px;font:inherit;font-size:11px;font-weight:700;cursor:pointer}
+.add-to-order:hover{background:#b51f24;color:#fff}
+.menu-demo-note{background:#090909;color:#f2d994;border:1px solid #c9a451}
+.qr-public-section{display:flex;justify-content:space-between;align-items:center;gap:30px;padding:65px 9%;background:#101010;border-bottom:2px solid #c9a451}
+.qr-public-copy{max-width:650px}
+.qr-public-copy h2{font-family:'Playfair Display',Georgia,serif;color:#fff;font-size:clamp(28px,3vw,42px)}
+.qr-public-copy p{color:#d7c9b8;line-height:1.8;font-size:14px;margin-bottom:25px}
+.public-qr{display:grid;gap:10px;justify-items:center;padding:15px;background:#155b43;border:2px solid #c9a451;text-decoration:none;color:#fff;font-size:9px;letter-spacing:1px}
+.public-qr img{width:180px;height:180px;background:#fff;padding:5px}
+.values-section{background:#090909;color:#fff}
+.values-grid article{background:#155b43;border:1px solid #c9a451;border-top:3px solid #c9a451;box-shadow:0 8px 24px #0008}
+.values-grid article:nth-child(2){border-top-color:#b51f24}
+.values-grid article:nth-child(3){border-top-color:#c9a451}
+.values-grid h3{color:#fff}
+.values-grid p{color:#e4eee6}
+.contact-section{background:linear-gradient(120deg,#090909 0%,#8f171d 75%,#090909 100%);border-top:2px solid #c9a451}
+.contact-section h2{color:#fff}
+.contact-link{background:#155b43;border:1px solid #c9a451}
+.contact-link b,.contact-link small{color:#f3d58c}
+.contact-link span{color:#fff}
+.contact-section .contact-note{background:#090909;border-left:3px solid #c9a451;color:#f3e5cc}
+.public-footer{background:#050505;border-top:2px solid #c9a451;color:#eee}
+.order-dock{position:sticky;bottom:0;z-index:10;display:flex;justify-content:center;align-items:center;gap:18px;padding:13px;background:#090909;border-top:2px solid #c9a451;color:#fff;font-size:12px}
+.order-dock button{background:#b51f24;border:1px solid #c9a451;color:#fff;padding:11px 20px;font-weight:700;cursor:pointer}
+.order-dock button:disabled{opacity:.45;cursor:not-allowed}
+.order-dialog{background:#111;color:#fff;border:1px solid #c9a451;border-top:5px solid #b51f24}
+.order-dialog h2{color:#fff}
+.order-dialog p,.order-dialog small{color:#e0d4c3;line-height:1.6}
+.pickup-dialog{display:grid;gap:13px;max-height:90vh;overflow:auto}
+.pickup-dialog label{display:grid;gap:6px;color:#f0d38b;font-size:12px}
+.pickup-dialog input{padding:12px;background:#090909;border:1px solid #c9a451;color:#fff;border-radius:5px;font:inherit}
+.cart-lines{display:grid;gap:8px}
+.cart-lines>div{display:flex;justify-content:space-between;gap:10px;padding:8px;background:#155b43;border:1px solid #c9a451;font-size:12px}
+.cart-total{color:#f0d38b;font-weight:700;text-align:right}
+.order-confirmation{background:#155b43;border:1px solid #c9a451;padding:12px}
+.submit-order{width:100%;font:inherit;font-weight:700;cursor:pointer}
+.lobby-adminbar{background:#090909;border-bottom:2px solid #c9a451}
+@media(max-width:700px){.qr-public-section{flex-direction:column;text-align:center;padding:45px 22px}.public-qr img{width:160px;height:160px}.order-dock{justify-content:space-between;gap:8px;padding:10px 12px}.order-dock button{padding:10px 12px;font-size:11px}}
+/* Los paneles internos conservan jade para tarjetas y oro para contornos */
+.sidebar{background:#090909;border-right:2px solid #c9a451}
+.sidebar .brand{border-bottom:1px solid #c9a451}
+.sidebar .mark{background:#b51f24;color:#fff;border-color:#c9a451}
+nav button.active,nav button:hover{background:#b51f24;color:#fff;border:1px solid #c9a451}
+.stat,.panel,.quick,.table-card,.user-list>div{background:#155b43;color:#fff;border:1px solid #c9a451}
+.main{background:#090909;color:#fff}
+h1,h2{color:#fff}
+.panel p,.stat small,.table-card p{color:#e4eee6}
+.notice{background:#155b43;color:#fff;border-left:3px solid #c9a451}
+.tag{background:#b51f24;color:#fff;border:1px solid #c9a451}
+.primary{background:#b51f24!important;border:1px solid #c9a451!important}
