@@ -167,3 +167,14 @@
 .admin-menu-qr img{width:170px;height:170px;image-rendering:pixelated}
 .admin-menu-qr b{font-size:9px;letter-spacing:1.3px}
 @media(max-width:700px){.kitchen-orders{grid-template-columns:1fr}.admin-menu-qr img{width:150px;height:150px}}
+
+
+/* Fotografía pública en alta resolución: sustituye el pequeño mosaico comprimido */
+.ag-hero{
+ background-image:linear-gradient(90deg,rgba(5,13,8,.96) 0%,rgba(8,24,15,.88) 43%,rgba(8,18,12,.48) 100%),url('https://img02.restaurantguru.com/c1ee-Restaurant-M-Y-Gourmet-meals.jpg');
+ background-size:cover;background-position:center;
+}
+.tile-sushi{background-image:url('https://img02.restaurantguru.com/c1ee-Restaurant-M-Y-Gourmet-meals.jpg')!important;background-size:cover!important;background-position:center!important}
+.tile-ramen{background-image:url('https://img02.restaurantguru.com/cb6a-Restaurant-My-Gourmet-food-1.jpg')!important;background-size:cover!important;background-position:center!important}
+.tile-rice{background-image:url('https://img02.restaurantguru.com/c4fe-M-Y-Gourmet-Santo-Domingo-meals.jpg')!important;background-size:cover!important;background-position:center!important}
+.tile-starters{background-image:url('https://img02.restaurantguru.com/cb6a-Restaurant-My-Gourmet-food-1.jpg')!important;background-size:cover!important;background-position:center!important}
