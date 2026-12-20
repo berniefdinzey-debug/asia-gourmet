@@ -178,3 +178,23 @@
 .tile-ramen{background-image:url('https://img02.restaurantguru.com/cb6a-Restaurant-My-Gourmet-food-1.jpg')!important;background-size:cover!important;background-position:center!important}
 .tile-rice{background-image:url('https://img02.restaurantguru.com/c4fe-M-Y-Gourmet-Santo-Domingo-meals.jpg')!important;background-size:cover!important;background-position:center!important}
 .tile-starters{background-image:url('https://img02.restaurantguru.com/cb6a-Restaurant-My-Gourmet-food-1.jpg')!important;background-size:cover!important;background-position:center!important}
+
+
+/* Carta pública de ejemplo con precios editables por el propietario */
+.ag-menu-intro{padding:54px clamp(18px,5vw,76px);background:#0b1a12;color:#f7f0df}
+.ag-menu-toolbar{display:flex;justify-content:space-between;align-items:center;gap:14px;flex-wrap:wrap;margin:24px 0 18px;padding:14px 16px;border:1px solid #b99549;border-radius:12px;background:#101c14}
+.ag-menu-toolbar>span{font-size:12px;color:#e1d7bf}
+.ag-menu-edit{background:#a51f2b;color:#fff;border:1px solid #d7b55e;border-radius:8px;padding:10px 15px;font-weight:800;cursor:pointer}
+.ag-menu-items{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:13px}
+.ag-menu-item{display:flex;justify-content:space-between;align-items:center;gap:16px;min-height:116px;padding:17px 19px;border:1px solid #b99549;border-left:4px solid #a51f2b;border-radius:12px;background:linear-gradient(135deg,#14291c,#0b120d)}
+.ag-menu-item-copy{min-width:0;flex:1}
+.ag-menu-item-copy>span{font-size:10px;letter-spacing:1.4px;text-transform:uppercase;color:#dfbd68}
+.ag-menu-item-copy h3{margin:6px 0;color:#fff3dd;font-size:18px}
+.ag-menu-item-copy p{margin:0;color:#d0d6ca;font-size:13px;line-height:1.5}
+.ag-menu-price strong{color:#e8c66f;font-size:18px;white-space:nowrap}
+.ag-menu-item input,.ag-menu-item textarea{display:block;width:100%;max-width:360px;margin:6px 0;padding:8px;border:1px solid #c6a45b;border-radius:6px;background:#07110b;color:#fff}
+.ag-menu-item textarea{min-height:55px;resize:vertical}
+.ag-menu-price label{color:#e8c66f;font-size:12px}
+.ag-menu-price input{width:105px}
+.ag-offer-photo{background-image:url('/asia-gourmet-lobby.jpg');background-size:cover;background-position:50% 25%;border:2px solid #c5a04f}
+@media(max-width:760px){.ag-menu-items{grid-template-columns:1fr}.ag-menu-item{padding:14px}}
