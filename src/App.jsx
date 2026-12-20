@@ -411,6 +411,6 @@ function App(){
    <section className="ag-contact-section" id="contacto"><div><span className="ag-eyebrow">ASIA GOURMET · BARRIO CHINO</span><h2>{copy.contactTitle}</h2><p>{copy.contactText}</p><p className="ag-contact-phone"><a href="tel:+18096822861">☎ (809) 682-2861</a></p><small>{copy.channels}</small><div className="ag-contact-links"><a href="https://www.google.com/maps/search/?api=1&query=Calle+Benito+Gonzalez+21+Santo+Domingo+Republica+Dominicana" target="_blank" rel="noreferrer">Cómo llegar en Google Maps ↗</a><a href="https://www.google.com/search?q=M+Y+Gourmet+Santo+Domingo" target="_blank" rel="noreferrer">Ver ficha pública del restaurante ↗</a></div></div><a href="#inicio" className="ag-gold-button">{copy.home} ↑</a></section>
   </main>
   <footer className="ag-footer"><div><span>♨</span><b>{copy.quality}</b></div><div><span>✧</span><b>{copy.service}</b></div><div><span>➤</span><b>{copy.delivery}</b></div><button onClick={()=>setShowAdmin(true)}>{copy.admin} →</button><small>© {new Date().getFullYear()} Asia Gourmet · Santo Domingo</small></footer>
- </div>
+ </div></TranslateTree>
 }
 export default App;
