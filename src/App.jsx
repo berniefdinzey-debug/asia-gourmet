@@ -451,11 +451,45 @@ function KitchenOrders({orders,onUpdate}){
 }
 
 function MenuEditor({menuItems,onMenuChange,setNotice,lang}){
+ const emptyForm={category:'Entradas',name:'',description:'',price:'',image:'',tag:''};
  const [editing,setEditing]=useState(null);
- const [form,setForm]=useState({category:'Entradas',name:'',description:'',price:'',image:'',tag:''});
- const startEdit=item=>{setEditing(item.id);setForm({...item,price:String(item.price)});};
- const save=()=>{if(!form.name.trim()||!form.price||!form.category)return;const item={...form,id:editing||Date.now(),price:Number(form.price)};onMenuChange(old=>editing?old.map(x=>x.id===editing?item:x):[...old,item]);setEditing(null);setForm({category:'Entradas',name:'',description:'',price:'',image:'',tag:''});setNotice('Carta de demostración actualizada en este navegador. La sincronización con D1 queda pendiente.');};
- return <section className="panel menu-editor"><div className="panel-head"><div><h2>Editor de carta de ejemplo</h2><p>Modifica nombres, descripciones, precios, categorías y fotografías de muestra.</p></div><span className="tag">DATOS DE PRUEBA</span></div><div className="editor-form"><label>Categoría<select value={form.category} onChange={e=>setForm({...form,category:e.target.value})}>{['Entradas','Platos fuertes','Postres','Bebidas','Ofertas'].map(x=><option key={x}>{x}</option>)}</select></label><label>Nombre del plato<input value={form.name} onChange={e=>setForm({...form,name:e.target.value})} placeholder="Nombre del producto"/></label><label>Precio RD$<input type="number" min="0" value={form.price} onChange={e=>setForm({...form,price:e.target.value})} placeholder="450"/></label><label>Etiqueta opcional<input value={form.tag||''} onChange={e=>setForm({...form,tag:e.target.value})} placeholder="Favorito / Nuevo"/></label><label className="editor-wide">Descripción<textarea value={form.description} onChange={e=>setForm({...form,description:e.target.value})} placeholder="Ingredientes y detalles del plato"/></label><label className="editor-wide">URL de fotografía<input value={form.image} onChange={e=>setForm({...form,image:e.target.value})} placeholder="https://..."/></label><div className="editor-actions"><button className="primary" onClick={save}>{editing?'Guardar cambios':'Agregar a la carta'}</button>{editing&&<button onClick={()=>{setEditing(null);setForm({category:'Entradas',name:'',description:'',price:'',image:'',tag:''})}}>Cancelar</button>}</div></div><div className="editor-list">{menuItems.map(item=><div className="editor-row" key={item.id}><img src={item.image} alt=""/><div><b>{item.name}</b><small>{item.category} · RD$ {Number(item.price).toLocaleString('es-DO')}</small></div><button onClick={()=>startEdit(item)}>Editar</button><button className="delete-menu" onClick={()=>onMenuChange(old=>old.filter(x=>x.id!==item.id))}>Eliminar</button></div>)}</div><p className="editor-footnote">Aviso: esta vista es una demostración. Los cambios se guardan localmente en este navegador; todavía no se comparten entre dispositivos ni se guardan en Cloudflare D1.</p></section>;
+ const [form,setForm]=useState(emptyForm);
+ const [photoName,setPhotoName]=useState('');
+ const [photoError,setPhotoError]=useState('');
+ const [savingPhoto,setSavingPhoto]=useState(false);
+ const readPhoto=async file=>{
+  setPhotoError('');
+  if(!file)return;
+  if(!file.type.startsWith('image/')){setPhotoError('Selecciona un archivo de imagen válido.');return;}
+  if(file.size>10*1024*1024){setPhotoError('La imagen supera 10 MB. Selecciona una fotografía más ligera.');return;}
+  setSavingPhoto(true);
+  try{
+   const bitmap=await createImageBitmap(file);
+   const scale=Math.min(1,1400/Math.max(bitmap.width,bitmap.height));
+   const canvas=document.createElement('canvas');
+   canvas.width=Math.max(1,Math.round(bitmap.width*scale));
+   canvas.height=Math.max(1,Math.round(bitmap.height*scale));
+   canvas.getContext('2d').drawImage(bitmap,0,0,canvas.width,canvas.height);
+   bitmap.close();
+   const dataUrl=canvas.toDataURL('image/webp',0.82);
+   setForm(old=>({...old,image:dataUrl}));
+   setPhotoName(file.name);
+  }catch{setPhotoError('No se pudo procesar la fotografía. Prueba con JPG, PNG o WebP.');}
+  finally{setSavingPhoto(false);}
+ };
+ const startEdit=item=>{setEditing(item.id);setForm({...item,price:String(item.price)});setPhotoName(item.image?.startsWith('data:image/')?'Fotografía guardada en este navegador':'Fotografía de muestra: sube una imagen propia para sustituirla.');setPhotoError('');};
+ const reset=()=>{setEditing(null);setForm(emptyForm);setPhotoName('');setPhotoError('');};
+ const save=()=>{
+  if(!form.name.trim()||form.price===''||!form.category)return;
+  if(!form.image?.startsWith('data:image/')){setPhotoError('Sube una fotografía desde tu dispositivo antes de guardar el plato.');return;}
+  const item={...form,id:editing||Date.now(),price:Number(form.price)};
+  try{
+   onMenuChange(old=>editing?old.map(x=>x.id===editing?item:x):[...old,item]);
+   reset();
+   setNotice('Fotografía incorporada a la carta de demostración en este navegador. El almacenamiento compartido del servidor aún está pendiente.');
+  }catch{setPhotoError('No se pudo guardar. La imagen puede superar el espacio disponible del navegador.');}
+ };
+ return <section className="panel menu-editor"><div className="panel-head"><div><h2>Editor de carta de ejemplo</h2><p>Modifica nombres, descripciones, precios, categorías y fotografías de muestra.</p></div><span className="tag">DATOS DE PRUEBA</span></div><div className="editor-form"><label>Categoría<select value={form.category} onChange={e=>setForm({...form,category:e.target.value})}>{['Entradas','Platos fuertes','Postres','Bebidas','Ofertas'].map(x=><option key={x}>{x}</option>)}</select></label><label>Nombre del plato<input value={form.name} onChange={e=>setForm({...form,name:e.target.value})} placeholder="Nombre del producto"/></label><label>Precio RD$<input type="number" min="0" value={form.price} onChange={e=>setForm({...form,price:e.target.value})} placeholder="450"/></label><label>Etiqueta opcional<input value={form.tag||''} onChange={e=>setForm({...form,tag:e.target.value})} placeholder="Favorito / Nuevo"/></label><label className="editor-wide">Descripción<textarea value={form.description} onChange={e=>setForm({...form,description:e.target.value})} placeholder="Ingredientes y detalles del plato"/></label><label className="editor-wide">Fotografía del plato · subir desde el dispositivo<input type="file" accept="image/jpeg,image/png,image/webp,image/gif" onChange={e=>readPhoto(e.target.files?.[0])}/><small>JPG, PNG, WebP o GIF · máximo 10 MB. La imagen se optimiza antes de guardarse.</small></label>{photoName&&<div className="editor-photo-preview editor-wide">{form.image?.startsWith('data:image/')&&<img src={form.image} alt="Vista previa de la fotografía seleccionada"/>}<span>{photoName}</span></div>}{savingPhoto&&<p className="editor-photo-status editor-wide">Procesando fotografía…</p>}{photoError&&<p className="editor-photo-error editor-wide" role="alert">{photoError}</p>}<div className="editor-actions"><button className="primary" onClick={save} disabled={savingPhoto}>{editing?'Guardar cambios':'Agregar a la carta'}</button>{editing&&<button onClick={reset}>Cancelar</button>}</div></div><div className="editor-list">{menuItems.map(item=><div className="editor-row" key={item.id}><img src={item.image} alt=""/><div><b>{item.name}</b><small>{item.category} · RD$ {Number(item.price).toLocaleString('es-DO')}</small></div><button onClick={()=>startEdit(item)}>Editar</button><button className="delete-menu" onClick={()=>onMenuChange(old=>old.filter(x=>x.id!==item.id))}>Eliminar</button></div>)}</div><p className="editor-footnote">Esta versión de demostración guarda las fotografías optimizadas en el almacenamiento local de este navegador. Todavía no se han subido al almacenamiento permanente del servidor ni se comparten entre dispositivos; esa conexión se realizará con el almacenamiento propio de ASIA GOURMET.</p></section>;
 }
 
 function App(){
