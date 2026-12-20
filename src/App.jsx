@@ -286,13 +286,13 @@ const initialTables = [
   {id:6,seats:8,status:'En limpieza',guests:0,server:''},
 ];
 const navByRole = {
- 'Administrador':['Resumen','Usuarios y permisos','Mesas','Pedidos','Menú QR','Editar menú','Caja','Inventario','Recursos Humanos','Reportes'],
- 'Gerencia':['Resumen','Mesas','Pedidos','Menú QR','Editar menú','Caja','Inventario','Personal','Reportes'],
+ 'Administrador':['Resumen','Punto de venta','Usuarios y permisos','Mesas','Pedidos','Menú QR','Editar menú','Caja','Inventario','Recursos Humanos','Reportes'],
+ 'Gerencia':['Resumen','Punto de venta','Mesas','Pedidos','Menú QR','Editar menú','Caja','Inventario','Personal','Reportes'],
  'Recursos Humanos':['Personal','Turnos','Asistencia'],
  'HOST / Anfitrión':['Mesas','Reservaciones','Lista de espera'],
  'Camarero':['Mis mesas','Nueva orden','Mis cuentas'],
  'Cocina':['Comandas','Preparación'],
- 'Caja':['Cuentas pendientes','Cobros','Cierre de caja'],
+ 'Caja':['Punto de venta','Cuentas pendientes','Cobros','Cierre de caja'],
  'Almacén':['Existencias','Entradas y salidas','Alertas de stock'],
  'Contabilidad':['Ingresos','Gastos','Reportes fiscales'],
  'Limpieza':['Mesas pendientes','En limpieza'],
@@ -331,7 +331,9 @@ function Dashboard({menuItems,onMenuChange,lang,setLang}){
  const [page,setPage]=useState('Resumen');
  const [tables,setTables]=useState(initialTables);
  const [guests,setGuests]=useState(2);
- const [notice,setNotice]=useState('Entorno de demostración: los cambios se mantienen en esta sesión y aún no se guardan en una base de datos.');
+ const [notice,setNotice]=useState('Entorno de demostración: las ventas se guardan en este navegador; falta conectar una base de datos compartida.');
+ const [sales,setSales]=useState(()=>{try{return JSON.parse(localStorage.getItem('asia_gourmet_pos_sales'))||[]}catch{return []}});
+ React.useEffect(()=>{localStorage.setItem('asia_gourmet_pos_sales',JSON.stringify(sales))},[sales]);
  const current=users.find(u=>u[0]===user)||users[0];
  const role=current[1];
  const nav=navByRole[role]||['Resumen'];
@@ -375,16 +377,70 @@ function Dashboard({menuItems,onMenuChange,lang,setLang}){
     {role==='Limpieza'&&t.status==='En limpieza'&&<button className="primary" onClick={()=>setStatus(t.id,'Disponible')}>Finalizar limpieza</button>}
     {role==='HOST / Anfitrión'&&t.status==='Ocupada'&&<button onClick={()=>setNotice(`Mesa ${t.id} ocupada: no se permite reasignar.`)}>Ver asignación</button>}
     </article>)}</div></section>}
+   {page==='Punto de venta'&&<PointOfSale menuItems={menuItems} sales={sales} onSale={sale=>{setSales(old=>[sale,...old]);setNotice(`Venta ${sale.number} registrada correctamente en este navegador.`)}}/>}
    {page==='Editar menú'&&<MenuEditor menuItems={menuItems} onMenuChange={onMenuChange} setNotice={setNotice} lang={lang}/>}
    {page==='Menú QR'&&<section className="panel qr-panel"><div><span className="eyebrow">{t('ACCESO DIRECTO AL MENÚ',lang)}</span><h2>{t('Escanea para ver nuestro menú',lang)}</h2><p>Consulta platos, fotografías y precios. El camarero toma tu orden en la mesa.</p><p className="muted">QR de muestra: debe sustituirse por el enlace público definitivo del menú antes de imprimirlo.</p></div><div className="fake-qr" aria-label="Marcador visual QR"><div className="qr-inner">ASIA<br/>MENU</div></div></section>}
    {page==='Usuarios y permisos'&&<section className="panel"><h2>{t('Usuarios de inspección',lang)}</h2><p>Perfiles de muestra; no son cuentas reales ni contraseñas activas.</p><div className="user-list">{users.map(u=><div key={u[0]}><b>{u[1]}</b><span>{u[0]}</span><small>{u[2]}</small></div>)}</div></section>}
-   {page!=='Resumen'&&!['Mesas','Mis mesas','Mesas pendientes','En limpieza','Menú QR','Usuarios y permisos'].includes(page)&&<section className="panel"><span className="tag">{t('PANEL DE DEMOSTRACIÓN',lang)}</span><h2>{page}</h2><p>La estructura de este departamento está preparada para inspección. Las funciones transaccionales, permisos persistentes y conexión con datos reales quedan pendientes de integración.</p><div className="placeholder"><b>{role}</b><span>Vista inicial del módulo {page.toLowerCase()}.</span><small>Se completará con los procesos, formularios y reportes correspondientes.</small></div></section>}
+   {page!=='Resumen'&&!['Mesas','Mis mesas','Mesas pendientes','En limpieza','Menú QR','Usuarios y permisos','Punto de venta'].includes(page)&&<section className="panel"><span className="tag">{t('PANEL DE DEMOSTRACIÓN',lang)}</span><h2>{page}</h2><p>La estructura de este departamento está preparada para inspección. Las funciones transaccionales, permisos persistentes y conexión con datos reales quedan pendientes de integración.</p><div className="placeholder"><b>{role}</b><span>Vista inicial del módulo {page.toLowerCase()}.</span><small>Se completará con los procesos, formularios y reportes correspondientes.</small></div></section>}
    <footer>Asia Gourmet · Plataforma de gestión · Prototipo de inspección</footer>
   </main>
  </div>
 }
 
 
+
+
+function PointOfSale({menuItems,sales,onSale}){
+ const [cart,setCart]=useState([]);
+ const [category,setCategory]=useState('Todos');
+ const [query,setQuery]=useState('');
+ const [service,setService]=useState('Para llevar');
+ const [table,setTable]=useState('');
+ const [customer,setCustomer]=useState('');
+ const [payment,setPayment]=useState('Efectivo');
+ const [received,setReceived]=useState('');
+ const [lastSale,setLastSale]=useState(null);
+ const [filter,setFilter]=useState('Hoy');
+ const products=menuItems.filter(p=>Number(p.price)>0&&(category==='Todos'||p.category===category)&&p.name.toLowerCase().includes(query.toLowerCase()));
+ const total=cart.reduce((n,p)=>n+p.price*p.qty,0);
+ const today=new Date().toLocaleDateString('en-CA');
+ const todaySales=sales.filter(s=>s.date===today);
+ const todayTotal=todaySales.reduce((n,s)=>n+s.total,0);
+ const change=Math.max(0,Number(received||0)-total);
+ const add=p=>setCart(old=>{const x=old.find(i=>i.id===p.id);return x?old.map(i=>i.id===p.id?{...i,qty:i.qty+1}:i):[...old,{...p,qty:1}]});
+ const qty=(id,d)=>setCart(old=>old.map(p=>p.id===id?{...p,qty:p.qty+d}:p).filter(p=>p.qty>0));
+ function finish(){
+  if(!cart.length)return;
+  if(payment==='Efectivo'&&Number(received)<total){alert('El efectivo recibido debe cubrir el total.');return}
+  if(service==='Mesa'&&!table.trim()){alert('Indica el número de mesa.');return}
+  const sale={number:'AG-'+Date.now().toString().slice(-8),date:today,time:new Date().toLocaleTimeString('es-DO'),items:cart.map(({id,name,price,qty})=>({id,name,price,qty})),total,service,table:service==='Mesa'?table:'',customer,payment,received:payment==='Efectivo'?Number(received):total,change:payment==='Efectivo'?change:0};
+  onSale(sale);setLastSale(sale);setCart([]);setReceived('');setCustomer('');
+ }
+ return <div className="pos-layout">
+  <section className="panel pos-products"><div className="panel-head"><div><span className="eyebrow">ASIA GOURMET · CAJA</span><h2>Punto de venta</h2><p>Selecciona los productos para crear una cuenta.</p></div><span className="tag">VENTA DIRECTA</span></div>
+   <input className="pos-search" value={query} onChange={e=>setQuery(e.target.value)} placeholder="Buscar producto..."/>
+   <div className="pos-categories">{['Todos','Entradas','Platos fuertes','Postres','Bebidas','Ofertas'].map(c=><button className={category===c?'selected':''} key={c} onClick={()=>setCategory(c)}>{c}</button>)}</div>
+   <div className="pos-product-grid">{products.map(p=><button className="pos-product" key={p.id} onClick={()=>add(p)}><img src={p.image} alt=""/><span>{p.name}</span><b>RD$ {Number(p.price).toLocaleString('es-DO')}</b></button>)}</div>
+   {!products.length&&<p className="muted">No hay productos con precio asignado en esta categoría.</p>}
+  </section>
+  <aside className="panel pos-ticket"><div className="panel-head"><div><h2>Cuenta actual</h2><p>{cart.reduce((n,p)=>n+p.qty,0)} artículo(s)</p></div><button onClick={()=>setCart([])}>Vaciar</button></div>
+   <label>Tipo de servicio<select value={service} onChange={e=>setService(e.target.value)}><option>Para llevar</option><option>Mesa</option></select></label>
+   {service==='Mesa'&&<label>Mesa<input value={table} onChange={e=>setTable(e.target.value)} placeholder="Ej. 4"/></label>}
+   <label>Cliente (opcional)<input value={customer} onChange={e=>setCustomer(e.target.value)} placeholder="Nombre del cliente"/></label>
+   <div className="pos-cart">{cart.map(p=><div className="pos-cart-row" key={p.id}><div><b>{p.name}</b><small>RD$ {p.price.toLocaleString('es-DO')} c/u</small></div><div className="pos-qty"><button onClick={()=>qty(p.id,-1)}>−</button><b>{p.qty}</b><button onClick={()=>qty(p.id,1)}>+</button></div><strong>RD$ {(p.price*p.qty).toLocaleString('es-DO')}</strong></div>)}</div>
+   <div className="pos-total"><span>Total</span><strong>RD$ {total.toLocaleString('es-DO')}</strong></div>
+   <label>Forma de pago<select value={payment} onChange={e=>setPayment(e.target.value)}><option>Efectivo</option><option>Tarjeta</option><option>Transferencia</option></select></label>
+   {payment==='Efectivo'&&<><label>Efectivo recibido (RD$)<input type="number" min="0" value={received} onChange={e=>setReceived(e.target.value)} placeholder={String(total)}/></label><div className="pos-change">Devuelta: <b>RD$ {change.toLocaleString('es-DO')}</b></div></>}
+   <button className="primary pos-charge" disabled={!cart.length} onClick={finish}>Registrar cobro y cerrar venta</button>
+   <small className="pos-disclaimer">Las ventas quedan guardadas localmente en este navegador. Aún no se sincronizan con otros dispositivos ni con una base de datos.</small>
+  </aside>
+  <section className="panel pos-history"><div className="panel-head"><div><h2>Resumen de caja</h2><p>Ventas registradas hoy: {todaySales.length}</p></div><strong>RD$ {todayTotal.toLocaleString('es-DO')}</strong></div>
+   {sales.slice(0,8).map(s=><div className="pos-sale-row" key={s.number}><div><b>{s.number}</b><small>{s.time} · {s.service}{s.table?' · Mesa '+s.table:''} · {s.payment}</small></div><strong>RD$ {s.total.toLocaleString('es-DO')}</strong><button onClick={()=>setLastSale(s)}>Ver recibo</button></div>)}
+   {!sales.length&&<p className="muted">Todavía no hay ventas registradas.</p>}
+  </section>
+  {lastSale&&<div className="pos-receipt-overlay"><div className="pos-receipt"><button className="close-order" onClick={()=>setLastSale(null)}>×</button><div className="receipt-brand">ASIA GOURMET</div><p>Calle Benito González #21 · Barrio Chino<br/>Santo Domingo · (809) 682-2861</p><hr/><b>COMPROBANTE DE VENTA</b><p>{lastSale.number}<br/>{lastSale.date} · {lastSale.time}<br/>{lastSale.service}{lastSale.table?' · Mesa '+lastSale.table:''}<br/>Cliente: {lastSale.customer||'Consumidor final'}</p><hr/>{lastSale.items.map((p,i)=><div className="receipt-line" key={i}><span>{p.qty} x {p.name}</span><b>RD$ {(p.qty*p.price).toLocaleString('es-DO')}</b></div>)}<hr/><div className="receipt-line"><b>TOTAL</b><b>RD$ {lastSale.total.toLocaleString('es-DO')}</b></div><p>Pago: {lastSale.payment}<br/>Recibido: RD$ {lastSale.received.toLocaleString('es-DO')}<br/>Devuelta: RD$ {lastSale.change.toLocaleString('es-DO')}</p><p className="receipt-thanks">¡Gracias por su visita!</p><button className="primary no-print" onClick={()=>window.print()}>Imprimir comprobante</button></div></div>}
+ </div>;
+}
 
 function MenuEditor({menuItems,onMenuChange,setNotice,lang}){
  const [editing,setEditing]=useState(null);
