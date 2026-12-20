@@ -1,0 +1,15 @@
+name = "asia-gourmet-api"
+main = "src/index.js"
+compatibility_date = "2026-12-19"
+
+[vars]
+ALLOWED_ORIGIN = "https://asia-gourmet.vercel.app"
+
+[[d1_databases]]
+binding = "DB"
+database_name = "asia-gourmet-db"
+database_id = "REEMPLAZAR_CON_ID_REAL_DE_D1"
+migrations_dir = "../migrations"
+
+# Configure BOOTSTRAP_SECRET with: wrangler secret put BOOTSTRAP_SECRET
+# Never place the bootstrap secret or user passwords in this file.
