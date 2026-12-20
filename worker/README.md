@@ -1,6 +1,6 @@
 # Base de integración Cloudflare — Asia Gourmet
 
-Esta rama añade una base inicial de backend para Cloudflare Workers + D1. **No cambia el lobby ni el frontend publicado**, y todavía no conecta la interfaz React con la API.
+Esta rama añade una base inicial de backend para Cloudflare Workers + D1. El frontend ya incluye el formulario de acceso conectado a las rutas iniciales de autenticación, pero todavía no se ha desplegado el Worker ni se ha configurado el dominio real de la API.
 
 ## Archivos
 - `migrations/0001_initial_schema.sql`: tablas iniciales para usuarios, sesiones, auditoría, mesas, menú, pedidos, caja, pagos, inventario y RR. HH.
@@ -31,3 +31,10 @@ Esta rama añade una base inicial de backend para Cloudflare Workers + D1. **No 
 Crear D1 y enlazarla al Worker con binding `DB`. Copiar el archivo de ejemplo y reemplazar el ID únicamente en el panel/configuración de Cloudflare, no con credenciales personales. Aplicar migración con Wrangler desde un entorno controlado.
 
 ## Rutas iniciales del Worker\n- `GET /health`: comprobación básica.\n- `POST /auth/bootstrap`: alta inicial única del administrador principal.\n- `POST /auth/login`, `GET /auth/me`, `POST /auth/logout`: autenticación.\n- `POST /auth/change-password`: cambio de contraseña del usuario autenticado; cierra sus sesiones anteriores.\n- `POST /admin/users/:id/password`: restablecimiento de contraseña de empleados por el administrador principal; invalida sesiones anteriores y no permite restablecer la cuenta principal desde esta ruta.\n- `GET /public/menu`: consulta pública del menú activo.\n- `GET /tables`: listado de mesas para usuarios autenticados.\n- `PATCH /tables/:id`: cambios de estado sujetos al rol (HOST, Camarero, Limpieza, Gerencia/Administrador).\n- `POST /admin/tables`: crear mesas; solo administrador principal.\n- `GET/POST /admin/users`: consultar y crear usuarios; solo administrador principal.\n\nLa validación automática añadida en `.github/workflows/validate.yml` comprueba la sintaxis del Worker y construye el frontend en cada PR/push configurado. El Worker devuelve errores genéricos en fallos internos para no filtrar detalles de base de datos. Configurar `ALLOWED_ORIGIN` con el dominio de producción y el dominio de staging separados por coma.
+
+
+## Conexión del frontend
+- En Vercel configurar `VITE_API_BASE_URL` con la URL real del Worker, tanto en Preview como en Production según corresponda.
+- En el Worker, configurar `ALLOWED_ORIGIN` con el dominio exacto del frontend; no conservar el dominio de ejemplo si no coincide con el dominio publicado.
+- El navegador utiliza el token de sesión en `sessionStorage` y lo envía mediante el encabezado Authorization. No guardar contraseñas ni secretos en variables `VITE_*`.
+- El acceso solo estará disponible después de desplegar el Worker, enlazar D1 y crear el administrador principal mediante bootstrap controlado.
