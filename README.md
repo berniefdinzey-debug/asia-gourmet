@@ -1,13 +1,24 @@
-# Asia Gourmet — prototipo de inspección
+# Asia Gourmet — plataforma de gestión
 
-Prototipo frontend en React + Vite para revisar los perfiles y flujos iniciales de Asia Gourmet.
+Frontend React + Vite y backend inicial Cloudflare Workers + D1.
 
-## Ejecutar
+## Acceso administrativo
+El formulario de acceso se comunica con el Worker mediante `VITE_API_BASE_URL`. Las credenciales se validan en el servidor; ya no existe selector de perfiles de demostración ni botón que permita entrar sin autenticación. El token de sesión se conserva en `sessionStorage` del navegador y se invalida al cerrar sesión o cuando vence.
+
+## Configuración local
 1. Instalar Node.js.
-2. En esta carpeta ejecutar `npm install`.
-3. Ejecutar `npm run dev`.
+2. Ejecutar `npm install`.
+3. Copiar `.env.example` a `.env.local` y reemplazar el valor por la URL real del Worker.
+4. Ejecutar `npm run dev`.
 
-## Usuarios de demostración
-El selector de perfiles permite recorrer los paneles: admin01, gerente01, rrhh01, host01, camarero01, cocina01, caja01, almacen01, contabilidad01, limpieza01 y delivery01.
+## Configuración de publicación
+Definir `VITE_API_BASE_URL` en el entorno de Vercel para Preview y Production, con la URL real del Worker. En Cloudflare Workers, configurar `ALLOWED_ORIGIN` con los dominios reales del frontend (producción y staging separados por coma). No publicar ni introducir contraseñas, tokens o secretos en variables `VITE_*`.
 
-**Importante:** no hay contraseñas reales ni autenticación en este prototipo. El selector de perfiles simula el cambio de usuario para inspección. Los cambios de mesas viven solo en la sesión del navegador. El QR es un marcador visual, no un código QR funcional. Antes de producción hay que implementar autenticación segura, persistencia en Cloudflare D1 mediante API/backend, permisos del lado del servidor, menú público y QR real, caja, inventario y la integración DGII/e-CF.
+## Estado funcional
+- Acceso administrativo, validación de credenciales, restauración de sesión, consulta de identidad y cierre de sesión: conectados al contrato inicial del Worker.
+- Menús por rol: utilizan el rol devuelto por el servidor; la opción de gestión de usuarios solo se muestra al administrador principal.
+- Mesas, pedidos, menú QR, caja, inventario y recursos humanos: continúan como pantallas de inspección/demostración y no deben utilizarse como registros reales.
+- La gestión visual de usuarios, el flujo de recuperación del administrador, la integración completa de módulos y el despliegue del Worker siguen pendientes.
+
+## Seguridad y despliegue
+Esta rama no aplica migraciones D1 ni despliega el Worker. Antes de probar el login real, completar la configuración de Worker/D1 en un entorno de staging, configurar `BOOTSTRAP_SECRET` como secreto del Worker y crear al administrador principal por el endpoint de bootstrap de forma controlada. No fusionar a producción hasta superar las pruebas de staging.
