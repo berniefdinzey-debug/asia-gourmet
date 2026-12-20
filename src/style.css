@@ -158,3 +158,31 @@ h1,h2{color:#fff}
 .notice{background:#155b43;color:#fff;border-left:3px solid #c9a451}
 .tag{background:#b51f24;color:#fff;border:1px solid #c9a451}
 .primary{background:#b51f24!important;border:1px solid #c9a451!important}
+
+/* Ajuste solicitado: sustituir fondos negros y superficies/botones rojos por verde jade */
+:root{--ag-jade:#176b4b;--ag-deep:#104632;--ag-red:#176b4b}
+.public-site,.main{background:#104632!important;color:#fff}
+.topline,.public-nav,.public-footer,.lobby-adminbar,.sidebar{background:#104632!important}
+.public-nav{border-bottom:2px solid #c9a451}
+.public-brand,.public-brand b,.public-links a{color:#fff!important}
+.public-mark,.admin-entry,.gold-button,.order-dock button,.primary,.add-to-order,.menu-tabs button.selected,.menu-tabs button:hover,.tag,.dish-tag{background:#176b4b!important;color:#fff!important;border:1px solid #c9a451!important}
+.admin-entry:hover,.gold-button:hover,.order-dock button:hover,.primary:hover,.add-to-order:hover{background:#104632!important;color:#f4d78e!important}
+.hero:before{background:linear-gradient(110deg,#104632e8 0%,#176b4bc9 70%,#10463277)!important}
+.welcome-section,.values-section,.qr-public-section{background:#104632!important;color:#fff}
+.welcome-section h2,.menu-section h2,.values-section h2,.qr-public-copy h2{color:#fff!important}
+.welcome-section p,.section-intro,.qr-public-copy p{color:#e8f2eb!important}
+.menu-section{background:linear-gradient(145deg,#104632 0%,#176b4b 55%,#104632 100%)!important;border-color:#c9a451!important}
+.menu-tabs button{background:#104632!important;color:#fff!important;border-color:#c9a451!important}
+.dish-card,.dish-info,.values-grid article,.contact-link,.stat,.panel,.quick,.table-card,.user-list>div{background:#176b4b!important;color:#fff!important;border:1px solid #c9a451!important}
+.dish-title-row h3,.values-grid h3,.contact-link b{color:#fff!important}
+.dish-title-row strong,.dish-info small,.contact-link small{color:#f4d78e!important}
+.dish-info p,.values-grid p,.contact-link span{color:#eff8f1!important}
+.contact-section{background:linear-gradient(120deg,#104632,#176b4b 75%,#104632)!important}
+.contact-section h2,.contact-section p{color:#fff!important}
+.public-qr{background:#176b4b!important;border-color:#c9a451!important}
+.order-dock,.order-dialog{background:#104632!important;color:#fff!important;border-color:#c9a451!important}
+.pickup-dialog input{background:#176b4b!important;color:#fff!important;border-color:#c9a451!important}
+.cart-lines>div,.order-confirmation{background:#176b4b!important;color:#fff!important;border-color:#c9a451!important}
+.notice{background:#176b4b!important;color:#fff!important;border-left-color:#c9a451!important}
+nav button.active,nav button:hover{background:#176b4b!important;color:#fff!important;border:1px solid #c9a451!important}
+.assign,.placeholder{background:#176b4b!important;color:#fff!important;border:1px solid #c9a451!important}
