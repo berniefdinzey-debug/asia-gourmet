@@ -34,7 +34,7 @@ const navByRole = {
  'Limpieza':['Mesas pendientes','En limpieza'],
  'Delivery':['Órdenes de entrega','Repartidores']
 };
-function App(){
+function Dashboard(){
  const [user,setUser]=useState(users[0][0]);
  const [page,setPage]=useState('Resumen');
  const [tables,setTables]=useState(initialTables);
@@ -88,6 +88,35 @@ function App(){
    {page!=='Resumen'&&!['Mesas','Mis mesas','Mesas pendientes','En limpieza','Menú QR','Usuarios y permisos'].includes(page)&&<section className="panel"><span className="tag">PANEL DE DEMOSTRACIÓN</span><h2>{page}</h2><p>La estructura de este departamento está preparada para inspección. Las funciones transaccionales, permisos persistentes y conexión con datos reales quedan pendientes de integración.</p><div className="placeholder"><b>{role}</b><span>Vista inicial del módulo {page.toLowerCase()}.</span><small>Se completará con los procesos, formularios y reportes correspondientes.</small></div></section>}
    <footer>Asia Gourmet · Plataforma de gestión · Prototipo de inspección</footer>
   </main>
+ </div>
+}
+
+
+
+function App(){
+ const [slide,setSlide]=useState(0);
+ const [showAdmin,setShowAdmin]=useState(false);
+ const [orderOpen,setOrderOpen]=useState(false);
+ const slides=[
+  {eyebrow:'SABORES QUE CONECTAN',title:'Una experiencia asiática para disfrutar',desc:'Descubre una propuesta gastronómica preparada para compartir, disfrutar y volver.',image:'https://images.unsplash.com/photo-1546069901-ba9599a7e63c?auto=format&fit=crop&w=1800&q=85'},
+  {eyebrow:'FRESCURA Y CALIDAD',title:'Cada plato cuenta una historia',desc:'Ingredientes, sabor y atención en cada visita a Asia Gourmet.',image:'https://images.unsplash.com/photo-1569718212165-3a8278d5f624?auto=format&fit=crop&w=1800&q=85'},
+  {eyebrow:'TU MOMENTO ASIA GOURMET',title:'Ven a disfrutar. Nosotros nos encargamos del sabor.',desc:'Conoce nuestra propuesta y mantente atento a nuestras novedades.',image:'https://images.unsplash.com/photo-1517248135467-4c7edcad34c4?auto=format&fit=crop&w=1800&q=85'}
+ ];
+ const slideData=slides[slide];
+ if(showAdmin) return <><div className="lobby-adminbar"><button onClick={()=>setShowAdmin(false)}>← Volver al lobby público</button></div><Dashboard/></>;
+ return <div className="public-site">
+  <div className="topline"><span>SABOR · CALIDAD · HOSPITALIDAD</span><span>ASIA GOURMET · SANTO DOMINGO</span></div>
+  <nav className="public-nav"><a className="public-brand" href="#inicio"><span className="public-mark">AG</span><span><b>ASIA GOURMET</b><small>COCINA ASIÁTICA</small></span></a><div className="public-links"><a href="#nosotros">Nosotros</a><a href="#menu">Menú</a><a href="#valores">Nuestra esencia</a><a href="#contacto">Contacto</a></div><button className="admin-entry" onClick={()=>setShowAdmin(true)}>Acceso administrativo</button></nav>
+  <section className="hero" id="inicio" style={{backgroundImage:'linear-gradient(90deg,rgba(7,35,32,.83),rgba(7,35,32,.28)),url('+slideData.image+')'}}>
+   <div className="hero-copy"><span className="hero-kicker">{slideData.eyebrow}</span><h1>{slideData.title}</h1><p>{slideData.desc}</p><div className="hero-actions"><a href="#menu" className="gold-button">Explorar menú</a><button className="outline-button" onClick={()=>setOrderOpen(true)}>Ordenar para recoger</button></div></div>
+   <div className="slide-controls"><button aria-label="Anterior" onClick={()=>setSlide((slide+slides.length-1)%slides.length)}>‹</button><span>0{slide+1} / 0{slides.length}</span><button aria-label="Siguiente" onClick={()=>setSlide((slide+1)%slides.length)}>›</button></div>
+  </section>
+  <section className="welcome-section" id="nosotros"><div className="section-kicker">BIENVENIDOS A ASIA GOURMET</div><h2>El placer de compartir buenos momentos</h2><p>Somos una propuesta gastronómica inspirada en los sabores de Asia. Queremos que cada visita se convierta en una experiencia agradable, con platos preparados con dedicación y un servicio cercano.</p></section>
+  <section className="menu-section" id="menu"><div className="section-kicker">DESCUBRE NUESTRA PROPUESTA</div><h2>Un menú para disfrutar</h2><p className="section-intro">Estamos preparando el catálogo oficial de platos, fotografías y precios de Asia Gourmet.</p><div className="menu-preview"><div><span>01</span><b>Entradas y aperitivos</b><small>Próximamente: selección oficial</small></div><div><span>02</span><b>Platos principales</b><small>Próximamente: selección oficial</small></div><div><span>03</span><b>Bebidas y acompañantes</b><small>Próximamente: selección oficial</small></div></div></section>
+  <section className="values-section" id="valores"><div className="section-kicker">LO QUE NOS DEFINE</div><h2>Nuestra esencia</h2><div className="values-grid"><article><span>01</span><h3>Misión</h3><p>Ofrecer una experiencia gastronómica asiática de calidad, con un servicio amable, rápido y atento.</p></article><article><span>02</span><h3>Visión</h3><p>Ser un referente gastronómico en Santo Domingo, reconocido por la calidad, el sabor y la atención.</p></article><article><span>03</span><h3>Valores</h3><p>Calidad, servicio, higiene, responsabilidad, trabajo en equipo y honestidad.</p></article></div></section>
+  <section className="contact-section" id="contacto"><div><div className="section-kicker">ASIA GOURMET</div><h2>Estamos preparando algo especial</h2><p>Muy pronto compartiremos nuestros canales oficiales, ubicación, horarios y menú actualizado.</p></div><button className="gold-button" onClick={()=>setOrderOpen(true)}>Consulta pedidos para recoger</button></section>
+  {orderOpen&&<div className="order-overlay" role="dialog" aria-modal="true"><div className="order-dialog"><button className="close-order" onClick={()=>setOrderOpen(false)}>×</button><div className="section-kicker">PEDIDOS PARA RECOGER</div><h2>Próximamente disponible</h2><p>El formulario de pedidos se habilitará cuando se conecte el servicio de órdenes y la carta oficial. Así podremos generar tu código de pedido y mostrar su seguimiento real.</p><button className="gold-button" onClick={()=>setOrderOpen(false)}>Entendido</button></div></div>}
+  <footer className="public-footer"><span>© {new Date().getFullYear()} Asia Gourmet</span><span>Una experiencia para disfrutar</span><button onClick={()=>setShowAdmin(true)}>Acceso administrativo</button></footer>
  </div>
 }
 export default App;
