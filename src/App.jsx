@@ -39,7 +39,45 @@ function Dashboard(){
  const [page,setPage]=useState('Resumen');
  const [tables,setTables]=useState(initialTables);
  const [guests,setGuests]=useState(2);
- const [notice,setNotice]=useState('Entorno de demostración: los cambios se mantienen en esta sesión y aún no se guardan en una base de datos.');
+ const [notice,setNotice]=useState('Paneles habilitados en modo de demostración: los registros se conservan solo durante esta sesión. Aún no hay conexión con la base de datos.');
+ const [records,setRecords]=useState({});
+ const [filter,setFilter]=useState('');
+ const moduleConfig={
+  'Pedidos':['Registro de pedidos','Cliente','Teléfono','Detalle del pedido','Estado'],
+  'Personal':['Personal y colaboradores','Nombre','Puesto','Teléfono','Estado'],
+  'Turnos':['Planificación de turnos','Colaborador','Fecha','Horario','Estado'],
+  'Asistencia':['Control de asistencia','Colaborador','Fecha','Hora','Estado'],
+  'Reservaciones':['Reservaciones','Nombre del cliente','Teléfono','Fecha y hora','Personas'],
+  'Lista de espera':['Lista de espera','Nombre','Teléfono','Personas','Hora de llegada'],
+  'Nueva orden':['Nueva orden de mesa','Mesa','Camarero','Detalle de la orden','Estado'],
+  'Mis cuentas':['Cuentas de mesas','Mesa','Cliente','Total','Estado'],
+  'Comandas':['Comandas de cocina','Número de orden','Mesa','Detalle','Prioridad'],
+  'Preparación':['Seguimiento de preparación','Número de orden','Plato','Responsable','Estado'],
+  'Cuentas pendientes':['Cuentas pendientes','Mesa / orden','Cliente','Monto','Estado'],
+  'Cobros':['Registro de cobros','Referencia','Cliente','Monto','Método de pago'],
+  'Cierre de caja':['Cierre de caja','Responsable','Fecha','Efectivo contado','Observación'],
+  'Existencias':['Inventario de productos','Producto','Categoría','Cantidad','Unidad'],
+  'Entradas y salidas':['Movimientos de almacén','Producto','Tipo de movimiento','Cantidad','Referencia'],
+  'Alertas de stock':['Alertas de inventario','Producto','Existencia actual','Mínimo requerido','Responsable'],
+  'Ingresos':['Registro de ingresos','Concepto','Fecha','Monto','Referencia'],
+  'Gastos':['Registro de gastos','Concepto','Proveedor','Monto','Fecha'],
+  'Reportes':['Centro de reportes','Nombre del reporte','Desde','Hasta','Responsable'],
+  'Reportes fiscales':['Reportes fiscales','Tipo de reporte','Periodo','Fecha','Observación'],
+  'Órdenes de entrega':['Órdenes de delivery','Número de orden','Cliente','Dirección','Estado'],
+  'Repartidores':['Gestión de repartidores','Nombre','Teléfono','Zona','Estado']
+ };
+ const fields=moduleConfig[page]||[page,'Nombre','Descripción','Fecha','Estado'];
+ const rows=records[page]||[];
+ function addRecord(e){
+  e.preventDefault();
+  const data=Object.fromEntries(new FormData(e.currentTarget).entries());
+  if(!Object.values(data).some(v=>String(v).trim())) return;
+  setRecords(old=>({...old,[page]:[{id:Date.now(),...data},...(old[page]||[])]}));
+  e.currentTarget.reset();
+  setNotice('Registro agregado a '+page+'. Recuerda: todavía es información temporal de esta sesión.');
+ }
+ function removeRecord(id){setRecords(old=>({...old,[page]:(old[page]||[]).filter(r=>r.id!==id)}));}
+
  const current=users.find(u=>u[0]===user)||users[0];
  const role=current[1];
  const nav=navByRole[role]||['Resumen'];
@@ -85,7 +123,12 @@ function Dashboard(){
     </article>)}</div></section>}
    {page==='Menú QR'&&<section className="panel qr-panel"><div><span className="eyebrow">ACCESO DIRECTO AL MENÚ</span><h2>Escanea para ver nuestro menú</h2><p>Consulta platos, fotografías y precios. El camarero toma tu orden en la mesa.</p><p className="muted">QR de muestra: debe sustituirse por el enlace público definitivo del menú antes de imprimirlo.</p></div><div className="fake-qr" aria-label="Marcador visual QR"><div className="qr-inner">ASIA<br/>MENU</div></div></section>}
    {page==='Usuarios y permisos'&&<section className="panel"><h2>Usuarios de inspección</h2><p>Perfiles de muestra; no son cuentas reales ni contraseñas activas.</p><div className="user-list">{users.map(u=><div key={u[0]}><b>{u[1]}</b><span>{u[0]}</span><small>{u[2]}</small></div>)}</div></section>}
-   {page!=='Resumen'&&!['Mesas','Mis mesas','Mesas pendientes','En limpieza','Menú QR','Usuarios y permisos'].includes(page)&&<section className="panel"><span className="tag">PANEL DE DEMOSTRACIÓN</span><h2>{page}</h2><p>La estructura de este departamento está preparada para inspección. Las funciones transaccionales, permisos persistentes y conexión con datos reales quedan pendientes de integración.</p><div className="placeholder"><b>{role}</b><span>Vista inicial del módulo {page.toLowerCase()}.</span><small>Se completará con los procesos, formularios y reportes correspondientes.</small></div></section>}
+   {page!=='Resumen'&&!['Mesas','Mis mesas','Mesas pendientes','En limpieza','Menú QR','Usuarios y permisos'].includes(page)&&<section className="panel module-panel"><div className="panel-head"><div><span className="tag">PANEL HABILITADO · MODO DEMO</span><h2>{moduleConfig[page]?.[0]||page}</h2><p>Herramientas iniciales para registrar, consultar y organizar información del módulo.</p></div><strong className="module-count">{rows.length} registros</strong></div>
+    <form className="module-form" onSubmit={addRecord}>{fields.slice(1).map((field,i)=><label key={field}>{field}{/fecha/i.test(field)?<input name={field} type="date"/>:/monto|cantidad|personas|efectivo|existencia|mínimo/i.test(field)?<input name={field} type="number" min="0" step="0.01" placeholder={field} required={i===0}/>:<input name={field} placeholder={'Escribe '+field.toLowerCase()} required={i===0}/>}</label>)}<button className="primary" type="submit">+ Agregar registro</button></form>
+    <div className="module-toolbar"><h3>Registros de {page.toLowerCase()}</h3><input aria-label="Buscar registros" value={filter} onChange={e=>setFilter(e.target.value)} placeholder="Buscar en este panel…"/></div>
+    {rows.filter(r=>Object.values(r).join(' ').toLowerCase().includes(filter.toLowerCase())).length===0?<div className="module-empty"><b>No hay registros todavía</b><span>Utiliza el formulario para agregar el primer registro de este panel.</span></div>:<div className="module-records">{rows.filter(r=>Object.values(r).join(' ').toLowerCase().includes(filter.toLowerCase())).map(r=><article key={r.id} className="module-record"><div>{fields.slice(1).map(k=>r[k]&&<span key={k}><small>{k}</small><b>{r[k]}</b></span>)}</div><button type="button" onClick={()=>removeRecord(r.id)}>Eliminar</button></article>)}</div>}
+    <p className="module-warning">Aviso: este panel ya permite trabajar en pantalla, pero los datos no se guardan permanentemente ni se comparten entre usuarios hasta conectar la API y la base de datos.</p>
+   </section>}
    <footer>Asia Gourmet · Plataforma de gestión · Prototipo de inspección</footer>
   </main>
  </div>
