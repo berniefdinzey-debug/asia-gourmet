@@ -1,19 +1,6 @@
 import React, { useEffect, useMemo, useState } from 'react';
 import { API_CONFIGURED, apiLogin, apiMe, apiLogout } from './lib/api.js';
 
-const users = [
-  ['admin01','Administrador','Control total de la demostración'],
-  ['gerente01','Gerencia','Operación general y reportes'],
-  ['rrhh01','Recursos Humanos','Personal, turnos y asistencia'],
-  ['host01','HOST / Anfitrión','Recepción y asignación de mesas'],
-  ['camarero01','Camarero','Mesas y órdenes asignadas'],
-  ['cocina01','Cocina','Cola y estado de preparación'],
-  ['caja01','Caja','Cuentas, cobros y cierres de caja'],
-  ['almacen01','Almacén','Existencias y movimientos'],
-  ['contabilidad01','Contabilidad','Ingresos, gastos y reportes'],
-  ['limpieza01','Limpieza','Mesas pendientes y liberación'],
-  ['delivery01','Delivery','Órdenes para entrega']
-];
 const initialTables = [
   {id:1,seats:2,status:'Disponible',guests:0,server:''},
   {id:2,seats:2,status:'Disponible',guests:0,server:''},
