@@ -24,7 +24,7 @@ function pool() {
   if (!process.env.DATABASE_URL) throw new Error('Database not configured');
   if (!globalThis.__asiaGourmetPool) globalThis.__asiaGourmetPool = new Pool({
     connectionString: process.env.DATABASE_URL, max: 3, idleTimeoutMillis: 10000,
-    connectionTimeoutMillis: 5000, ssl: process.env.DATABASE_URL.includes('localhost') ? undefined : { rejectUnauthorized: false }
+    connectionTimeoutMillis: 5000
   });
   return globalThis.__asiaGourmetPool;
 }
@@ -72,7 +72,7 @@ export default async function handler(req, res) {
     if (action === 'bootstrap' && req.method === 'POST') {
       const supplied = String(req.headers.authorization || '').replace(/^Bearer\s+/i,'');
       const configured = process.env.AUTH_BOOTSTRAP_TOKEN || '';
-      if (!configured || !supplied || supplied.length !== configured.length || !timingSafeEqual(Buffer.from(supplied),Buffer.from(configured))) return res.status(401).json({error:'Unauthorized'});
+      if (!configured || !supplied || Buffer.byteLength(supplied) !== Buffer.byteLength(configured) || !timingSafeEqual(Buffer.from(supplied),Buffer.from(configured))) return res.status(401).json({error:'Unauthorized'});
       const initialPassword = process.env.INITIAL_USER_PASSWORD || '';
       if (initialPassword.length < 8) return res.status(503).json({error:'Initial password is not configured.'});
       await db.query('BEGIN');
