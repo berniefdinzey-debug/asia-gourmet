@@ -8,9 +8,9 @@ const modulesByRole = {
   'Gerencia': ['Resumen','Punto de venta','Mesas','Pedidos','Reservaciones','Lista de espera','Comandas','Preparación','Cuentas pendientes','Cobros','Cierre de caja','Caja','Cuentas bancarias','Carta y precios','Menú QR','Inventario','Existencias','Entradas y salidas','Alertas de stock','Ingresos','Gastos','Reportes','Reportes fiscales','Personal','Turnos','Asistencia','Usuarios y permisos','Operaciones','Órdenes de entrega','Repartidores'],
   'Recursos Humanos': ['Personal','Turnos','Asistencia'],
   'HOST / Anfitrión': ['Mesas','Reservaciones','Lista de espera'],
-  'Camarero': ['Mesas','Mis mesas','Nueva orden','Mis cuentas','Pedidos'],
+  'Camarero': ['Mesas','Mis mesas','Punto de venta','Nueva orden','Mis cuentas','Pedidos'],
   'Cocina': ['Comandas','Preparación'],
-  'Caja': ['Caja','Cuentas pendientes','Cobros','Cierre de caja'],
+  'Caja': ['Caja','Cuentas pendientes','Cobros','Cierre de caja','Cuentas bancarias'],
   'Almacén': ['Inventario','Existencias','Entradas y salidas','Alertas de stock'],
   'Contabilidad': ['Ingresos','Gastos','Reportes','Reportes fiscales','Cobros','Cierre de caja'],
   'Limpieza': ['Mesas pendientes','En limpieza','Mesas'],
@@ -77,8 +77,8 @@ export default async function handler(req, res) {
     }
     const action = String(req.body?.action || '');
     const module = String(req.body?.module || '');
-    if (!module || !allowedModules.has(module) || !canAccess(user, module)) {
-      return res.status(403).json({ error: 'You do not have access to this module.' });
+    if (!module || !allowedModules.has(module) || !canWrite(user, module, action)) {
+      return res.status(403).json({ error: 'You do not have permission to change this module.' });
     }
     if (action === 'upsert') {
       const record = req.body?.record;
