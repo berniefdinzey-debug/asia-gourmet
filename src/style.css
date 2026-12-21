@@ -315,129 +315,38 @@
 .sidebar-logout{margin:10px 0 18px;padding:9px 12px;border:1px solid rgba(255,255,255,.24);border-radius:7px;background:transparent;color:inherit;font-weight:800;cursor:pointer}
 
 
-/* ASIA GOURMET — carta pública estilo oriental, cálida y legible */
-.ag-menu-intro{
-  position:relative;
-  isolation:isolate;
-  overflow:hidden;
-  padding:clamp(42px,6vw,76px) clamp(18px,5vw,76px);
-  color:#34251d;
-  background:
-    radial-gradient(ellipse at 8% 12%,rgba(166,35,42,.075),transparent 30%),
-    radial-gradient(ellipse at 92% 88%,rgba(184,143,65,.13),transparent 32%),
-    repeating-linear-gradient(45deg,rgba(120,77,43,.025) 0,rgba(120,77,43,.025) 1px,transparent 1px,transparent 12px),
-    linear-gradient(135deg,#fbf4e8 0%,#f4e8d5 52%,#fffaf1 100%);
-}
-.ag-menu-intro:before,.ag-menu-intro:after{
-  content:"";
-  position:absolute;
-  z-index:-1;
-  width:230px;height:230px;
-  border:1px solid rgba(153,35,42,.13);
-  border-radius:50%;
-  box-shadow:0 0 0 12px rgba(153,35,42,.025),0 0 0 26px rgba(153,35,42,.018);
-  pointer-events:none;
-}
-.ag-menu-intro:before{top:-125px;left:-105px}
-.ag-menu-intro:after{right:-120px;bottom:-130px}
-.ag-menu-intro>.ag-eyebrow{color:#9c2930;letter-spacing:3px;font-weight:800}
-.ag-menu-intro>h2{
-  color:#35251d;
-  font-family:Georgia,"Times New Roman",serif;
-  font-size:clamp(34px,4vw,52px);
-  letter-spacing:.3px;
-  margin:12px 0 10px;
-}
-.ag-menu-intro>p{color:#65564a;font-size:14px;line-height:1.8}
-.ag-menu-toolbar{
-  max-width:1160px;
-  margin:26px auto 30px;
-  padding:15px 19px;
-  border:1px solid #c9a96c;
-  border-left:5px solid #a32630;
-  border-radius:4px;
-  background:rgba(255,252,245,.88);
-  box-shadow:0 5px 18px rgba(77,49,27,.06);
-}
-.ag-menu-toolbar>span{color:#594638;font-size:12px;letter-spacing:.2px}
-.ag-menu-catalog{position:relative;max-width:1160px}
-.ag-menu-category{
-  padding:clamp(17px,2.5vw,28px);
-  margin:30px 0 38px;
-  border:1px solid #dfcba8;
-  border-radius:5px;
-  background:rgba(255,252,246,.82);
-  box-shadow:0 10px 28px rgba(83,53,31,.065);
-}
-.ag-menu-category-heading{
-  border-bottom:1px solid #d8bd8d;
-  margin-bottom:20px;
-  padding-bottom:14px;
-}
-.ag-menu-category-heading .ag-eyebrow{color:#a32a32;letter-spacing:2px}
-.ag-menu-category-heading h3{
-  color:#38271e;
-  font-family:Georgia,"Times New Roman",serif;
-  font-size:clamp(26px,3vw,34px);
-  margin:7px 0 4px;
-}
-.ag-menu-category-heading p{color:#756354;font-size:12px}
-.ag-menu-items{gap:14px}
-.ag-menu-item{
-  grid-template-columns:126px minmax(0,1fr) auto;
-  min-height:126px;
-  padding:12px;
-  gap:14px;
-  border:1px solid #e5d7bf;
-  border-left:4px solid #a52a32;
-  border-radius:4px;
-  background:linear-gradient(120deg,#fffdf8,#f8f0e3);
-  box-shadow:0 4px 12px rgba(72,47,29,.055);
-}
-.ag-menu-item-image{
-  width:126px;height:112px;
-  border:1px solid #d7c29e;
-  border-radius:3px;
-}
-.ag-menu-item-copy>span{color:#a12a32;font-size:9px;font-weight:800;letter-spacing:1.3px}
-.ag-menu-item-copy h3{
-  color:#35261e;
-  font-family:Georgia,"Times New Roman",serif;
-  font-size:19px;
-  line-height:1.25;
-  margin:6px 0;
-}
-.ag-menu-item-copy p{color:#6b5b4e;font-size:12px;line-height:1.55}
-.ag-menu-price{
-  align-self:center;
-  padding:8px 10px;
-  border:1px solid #d8bd8d;
-  border-radius:3px;
-  background:#fff8eb;
-}
-.ag-menu-price strong{color:#9d252e;font-size:15px}
-.ag-menu-intro .ag-text-link{
-  display:inline-block;
-  margin-top:18px;
-  padding:12px 19px;
-  border:1px solid #a52a32;
-  background:#a52a32;
-  color:#fff8ed;
-  text-decoration:none;
-  letter-spacing:.5px;
-}
-.ag-menu-intro .ag-text-link:hover{background:#7f1c25}
-@media(max-width:850px){
-  .ag-menu-item{grid-template-columns:112px minmax(0,1fr) auto}
-  .ag-menu-item-image{width:112px;height:108px}
-}
-@media(max-width:560px){
-  .ag-menu-intro{padding:42px 15px}
-  .ag-menu-category{padding:15px 12px;margin:23px 0 28px}
-  .ag-menu-item{grid-template-columns:88px minmax(0,1fr);gap:10px;padding:10px}
-  .ag-menu-item-image{width:88px;height:92px}
-  .ag-menu-item-copy h3{font-size:16px}
-  .ag-menu-item-copy p{font-size:11px}
-  .ag-menu-price{grid-column:2;justify-self:start;align-self:start;padding:6px 9px}
-  .ag-menu-price strong{font-size:14px}
-}
+
+/* ASIA GOURMET — libro abierto para la carta QR */
+.ag-book-page{min-height:100vh;padding:18px clamp(12px,3vw,42px) 40px;background:radial-gradient(circle at 15% 10%,#f4dfbd 0,transparent 35%),linear-gradient(135deg,#781f20,#2b1713 58%,#7c2521);color:#35251b}
+.ag-book-top{max-width:1180px;margin:0 auto 18px;display:flex;align-items:center;justify-content:space-between;gap:12px;color:#f9e9c9;font-size:12px}
+.ag-book-top>a{color:#ffe9bf;text-decoration:none;font-weight:800}
+.ag-book-top .ag-languages{display:flex;gap:5px}
+.ag-book-top .ag-languages button{border:1px solid #c9a45e;background:#3b211b;color:#f8e6c4;border-radius:4px;padding:6px 9px}
+.ag-book-top .ag-languages button.selected{background:#b58a3e;color:#241610}
+.ag-book-cover{max-width:1080px;margin:0 auto;padding:30px 18px 26px;text-align:center;color:#f8e8c7;border:1px solid #cba65d;background:linear-gradient(135deg,#3a1e18,#60231f);box-shadow:0 14px 35px #160b08aa}
+.ag-book-seal{display:grid;place-items:center;width:54px;height:54px;margin:0 auto 12px;border:2px solid #d5b56e;color:#e9c77b;font-family:serif;font-size:27px}
+.ag-book-cover>p{font-size:10px;letter-spacing:3px;color:#e5c77e}
+.ag-book-cover h1{margin:5px 0 8px;font-family:Georgia,serif;font-size:clamp(36px,5vw,58px);font-weight:500;color:#fff0cf}
+.ag-book-cover>span{font-size:11px;letter-spacing:2px;color:#e6c989}
+.ag-book-cover small{display:block;margin-top:17px;color:#e4d2b4;font-size:10px}
+.ag-book-index{max-width:1080px;margin:15px auto;display:flex;flex-wrap:wrap;justify-content:center;gap:7px}
+.ag-book-index a{padding:7px 11px;border:1px solid #d2b36d;background:#fff1d5;color:#6d2721;text-decoration:none;font-size:11px;font-weight:800}
+.ag-open-book{position:relative;max-width:1080px;margin:0 auto;display:grid;grid-template-columns:1fr 1fr;gap:0;background:#d9c39e;border:7px solid #6d3425;box-shadow:0 25px 55px #160b08aa}
+.ag-open-book:before{content:"";position:absolute;z-index:1;top:0;bottom:0;left:50%;width:24px;transform:translateX(-50%);background:linear-gradient(90deg,#b99b6e,#f2dfbd 42%,#8c6847 100%);box-shadow:0 0 13px #4c291e55;pointer-events:none}
+.ag-book-chapter{min-width:0;padding:clamp(20px,3vw,36px);background-color:#f7edda;background-image:repeating-linear-gradient(0deg,transparent 0 31px,#b69c7330 32px);box-shadow:inset 0 0 24px #96764a22}
+.ag-book-chapter.left-page{padding-right:clamp(27px,4vw,48px)}
+.ag-book-chapter.right-page{padding-left:clamp(27px,4vw,48px);background-color:#fbf2e2}
+.ag-book-chapter-head{padding-bottom:14px;margin-bottom:12px;border-bottom:1px solid #c6a66f}
+.ag-book-chapter-head span{font-size:9px;letter-spacing:2px;color:#a12b2d;font-weight:900}
+.ag-book-chapter-head h2{margin:6px 0;font:500 clamp(24px,3vw,32px) Georgia,serif;color:#672620}
+.ag-book-chapter-head p{margin:0;color:#78644e;font-size:11px;line-height:1.5}
+.ag-book-dish{display:grid;grid-template-columns:64px minmax(0,1fr) auto;gap:10px;align-items:center;padding:12px 0;border-bottom:1px dashed #c8b18b}
+.ag-book-dish img{width:64px;height:62px;object-fit:cover;border:2px solid #d1b77e;padding:2px;background:#fff}
+.ag-book-dish h3{margin:0 0 4px;color:#39251d;font:600 14px Georgia,serif}
+.ag-book-dish p{margin:0;color:#796955;font-size:10px;line-height:1.45}
+.ag-book-dish strong{white-space:nowrap;color:#9a282b;font-size:11px}
+.ag-book-empty{font-size:12px;color:#77634d;font-style:italic}
+.ag-book-footer{max-width:1080px;margin:17px auto 0;display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;color:#f7e5c2;font-size:12px}
+.ag-book-footer a{color:#f5d48a;text-decoration:none}
+.ag-book-footer small{opacity:.8}
+@media(max-width:720px){.ag-book-top{flex-wrap:wrap}.ag-book-top>span{display:none}.ag-book-cover{padding:22px 12px}.ag-open-book{grid-template-columns:1fr;border-width:5px}.ag-open-book:before{display:none}.ag-book-chapter.left-page,.ag-book-chapter.right-page{padding:20px 16px}.ag-book-dish{grid-template-columns:58px minmax(0,1fr) auto;gap:8px}.ag-book-dish img{width:58px;height:58px}.ag-book-dish h3{font-size:13px}.ag-book-dish p{font-size:10px}}
