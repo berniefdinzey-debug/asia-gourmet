@@ -523,7 +523,7 @@ function App(){
   {name:'Ofertas',desc:'Promociones especiales de la casa',image:'https://images.unsplash.com/photo-1617196034796-73dfa7b1fd56?auto=format&fit=crop&w=900&q=85'},
   {name:'Combos',desc:'Combinaciones para una persona o para compartir',image:'https://images.unsplash.com/photo-1617196034796-73dfa7b1fd56?auto=format&fit=crop&w=900&q=85'}
  ];
- const isMenuPage=window.location.pathname.replace(/\\/+$/,'')==='/menu';
+ const isMenuPage=window.location.pathname.replace(/\/+$/,'')==='/menu';
  if(isMenuPage) return <TranslateTree language={language}><div className="ag-book-page">
   <div className="ag-book-top"><a href="/">← Asia Gourmet</a><span>ASIA GOURMET · CARTA DIGITAL</span><div className="ag-languages"><button className={language==='es'?'selected':''} onClick={()=>setLanguage('es')}>ES</button><button className={language==='en'?'selected':''} onClick={()=>setLanguage('en')}>EN</button><button className={language==='zh'?'selected':''} onClick={()=>setLanguage('zh')}>中文</button></div></div>
   <header className="ag-book-cover"><span className="ag-book-seal">鳥居</span><p>ASIA GOURMET · SANTO DOMINGO</p><h1>Nuestra carta</h1><span>中餐 · SUSHI · SABORES DE ASIA</span><small>Precios de referencia en RD$. Confirmar disponibilidad y precios vigentes al ordenar.</small></header>
