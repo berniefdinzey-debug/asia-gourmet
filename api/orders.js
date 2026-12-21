@@ -9,8 +9,7 @@ function cookie(req){const p=String(req.headers.cookie||'').split(';').map(x=>x.
 async function getUser(req,db){const token=cookie(req);if(!token)return null;const q=await db.query('SELECT u.id,u.username,u.role FROM app_sessions s JOIN app_users u ON u.id=s.user_id WHERE s.token_hash=$1 AND s.expires_at>NOW() AND u.is_active=TRUE',[hash(token)]);return q.rows[0]||null;}
 function orderView(row){
  const items=Array.isArray(row.items)?row.items:[];
- const total=Number(row.total||0);
- return {id:String(row.id),'Número de orden':row.order_number,'Mesa':row.table_number||'Servicio','Cliente':row.customer_name||'Cliente','Platos':items.map(x=>Number(x.quantity)+' × '+x.product_name).join(' · '),'Modificaciones':row.kitchen_note||'Sin modificaciones','Hora':new Date(row.created_at).toLocaleTimeString('es-DO',{hour:'2-digit',minute:'2-digit'}),'Estado':statusOut[row.status]||row.status,'Total':total,'Monto':'RD$ '+total.toLocaleString('es-DO'),'Referencia':row.order_number,'Estado de pago':row.payment_status};
+ const total=Number(row.total||0),paid=(row.payments||[]).reduce((sum,p)=>sum+Number(p.amount||0),0),due=Math.max(0,total-paid);\n return {id:String(row.id),'Número de orden':row.order_number,'Mesa':row.table_number||'Servicio','Mesa / orden':(row.table_number?'Mesa '+row.table_number:'Servicio')+' / '+row.order_number,'Cliente':row.customer_name||'Cliente','Platos':items.map(x=>Number(x.quantity)+' × '+x.product_name).join(' · '),'Modificaciones':row.kitchen_note||'Sin modificaciones','Hora':new Date(row.created_at).toLocaleTimeString('es-DO',{hour:'2-digit',minute:'2-digit'}),'Estado':statusOut[row.status]||row.status,'Total':due,'Total original':total,'Monto pagado':paid,'Monto':'RD$ '+due.toLocaleString('es-DO'),'Referencia':row.order_number,'Estado de pago':row.payment_status};
 }
 export default async function handler(req,res){
  res.setHeader('Cache-Control','no-store');
@@ -41,13 +40,13 @@ export default async function handler(req,res){
    for(const item of items){
     const name=String(item.product_name||'').trim(),quantity=Number(item.quantity),price=Number(item.unit_price);
     if(!name||name.length>160||!Number.isFinite(quantity)||quantity<=0||quantity>999||!Number.isFinite(price)||price<0||price>1000000)return res.status(400).json({error:'Hay un artículo con cantidad o precio inválido.'});
-    const line=Number((quantity*price).toFixed(2));total+=line;normalized.push({name,quantity,price,line});
+    const line=Number((quantity*price).toFixed(2));total+=line;normalized.push({name,quantity,price,line,productId:String(item.menu_product_id||'').slice(0,100)});
    }
    const orderNo='AG-'+Date.now().toString().slice(-8);
    await db.query('BEGIN');
    try{
     const order=await db.query("INSERT INTO sales_orders(order_number,table_number,customer_name,kitchen_note,status,payment_status,subtotal,total) VALUES($1,$2,$3,$4,'PENDING','UNPAID',$5,$5) RETURNING *",[orderNo,String(req.body?.table_number||'').slice(0,40)||null,String(req.body?.customer_name||'').slice(0,120)||null,String(req.body?.kitchen_note||'').slice(0,1000)||null,total]);
-    for(const item of normalized)await db.query('INSERT INTO sales_order_items(sales_order_id,product_name,quantity,unit_price,line_total,menu_product_id) VALUES($1,$2,$3,$4,$5,$6)',[order.rows[0].id,item.name,item.quantity,item.price,item.line,String(item.id||'').slice(0,100)||null]);
+    for(const item of normalized)await db.query('INSERT INTO sales_order_items(sales_order_id,product_name,quantity,unit_price,line_total,menu_product_id) VALUES($1,$2,$3,$4,$5,$6)',[order.rows[0].id,item.name,item.quantity,item.price,item.line,item.productId||null]);
     await db.query('COMMIT');
     return res.status(201).json({ok:true,order:order.rows[0],order_number:orderNo});
    }catch(error){await db.query('ROLLBACK');throw error;}
