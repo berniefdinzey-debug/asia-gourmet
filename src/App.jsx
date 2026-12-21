@@ -104,7 +104,7 @@ const navByRole = {
 };
 function Dashboard({menuItems,updateMenuItem,addMenuItem,categories,language,setLanguage,authUser,onLogout}){
  const user=authUser.username;
- const [page,setPage]=useState('Resumen');
+ const [page,setPage]=useState(navByRole[authUser.role]?.[0]||'Resumen');
  const [tables,setTables]=useState(initialTables);
  const [guests,setGuests]=useState(2);
  const [notice,setNotice]=useState('Paneles habilitados en modo de demostración: los registros se conservan solo durante esta sesión. Aún no hay conexión con la base de datos.');
