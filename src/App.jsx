@@ -96,7 +96,7 @@ const navByRole = {
  'HOST / Anfitrión':['Mesas','Reservaciones','Lista de espera'],
  'Camarero':['Mis mesas','Punto de venta','Nueva orden','Mis cuentas'],
  'Cocina':['Comandas','Preparación'],
- 'Caja':['Cuentas pendientes','Cobros','Cuentas bancarias','Cierre de caja'],
+ 'Caja':['Caja','Cuentas pendientes','Cobros','Cuentas bancarias','Cierre de caja'],
  'Almacén':['Existencias','Entradas y salidas','Alertas de stock'],
  'Contabilidad':['Ingresos','Gastos','Reportes fiscales'],
  'Limpieza':['Mesas pendientes','En limpieza'],
