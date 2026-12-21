@@ -1,0 +1,37 @@
+name: Generate npm lockfile
+
+on:
+  push:
+    branches:
+      - feature/prisma-postgres-inventory
+    paths:
+      - package.json
+      - .github/workflows/generate-lockfile.yml
+
+permissions:
+  contents: write
+
+jobs:
+  lockfile:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: feature/prisma-postgres-inventory
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+      - name: Generate complete lockfile
+        run: npm install --package-lock-only --ignore-scripts --no-audit --no-fund
+      - name: Commit lockfile
+        run: |
+          if [ -f package-lock.json ] && ! git diff --quiet -- package-lock.json; then
+            git config user.name "github-actions[bot]"
+            git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+            git add package-lock.json
+            git commit -m "build: generate package lockfile"
+            git push origin HEAD:feature/prisma-postgres-inventory
+          else
+            echo "No lockfile changes to commit."
+          fi
