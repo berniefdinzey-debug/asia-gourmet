@@ -43,6 +43,12 @@ function canAccess(user, module) {
   const allowed = modulesByRole[user.role] || [];
   return allowed.includes('*') || allowed.includes(module);
 }
+function canWrite(user, module, action) {
+  if (canAccess(user, module)) return true;
+  // A waiter may submit a new order to the kitchen and cashier, but cannot read those queues.
+  return user.role === 'Camarero' && action === 'upsert' &&
+    ['Comandas','Cuentas pendientes'].includes(module);
+}
 export default async function handler(req, res) {
   res.setHeader('Cache-Control', 'no-store');
   if (!['GET','POST'].includes(req.method)) {
