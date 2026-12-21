@@ -49,8 +49,8 @@ function canWrite(user, module, action) {
   }
   if (canAccess(user, module)) return true;
   // A waiter may submit new tickets to the kitchen and cashier, but cannot edit existing records.
-  return user.role === 'Camarero' && action === 'upsert' &&
-    ['Comandas','Cuentas pendientes'].includes(module);
+  return (user.role === 'Camarero' && action === 'upsert' && ['Comandas','Cuentas pendientes'].includes(module)) ||
+    (user.role === 'Cocina' && action === 'upsert' && module === 'Cuentas pendientes');
 }
 export default async function handler(req, res) {
   res.setHeader('Cache-Control', 'no-store');
