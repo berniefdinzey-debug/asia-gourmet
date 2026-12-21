@@ -91,7 +91,7 @@ const initialTables = [
 ];
 const navByRole = {
  'Administrador':['Resumen','Punto de venta','Usuarios y permisos','Mesas','Cuentas bancarias','Pedidos','Menú QR','Carta y precios','Caja','Inventario','Órdenes de entrega','Recursos Humanos','Reportes'],
- 'Gerencia':['Resumen','Punto de venta','Mesas','Cuentas bancarias','Pedidos','Menú QR','Caja','Inventario','Personal','Reportes'],
+ 'Gerencia':['Resumen','Punto de venta','Mesas','Cuentas bancarias','Pedidos','Menú QR','Caja','Inventario','Órdenes de entrega','Personal','Reportes'],
  'Recursos Humanos':['Personal','Turnos','Asistencia'],
  'HOST / Anfitrión':['Mesas','Reservaciones','Lista de espera'],
  'Camarero':['Mis mesas','Punto de venta','Nueva orden','Mis cuentas'],
