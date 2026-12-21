@@ -124,13 +124,16 @@ function Dashboard({menuItems,updateMenuItem,addMenuItem,categories,language,set
  useEffect(()=>{
   let active=true;
   setRecordsLoading(true);
-  fetch('/api/records?module='+encodeURIComponent(page),{credentials:'include'})
-   .then(async response=>({response,data:await response.json().catch(()=>({}))}))
-   .then(({response,data})=>{
+  const modules=page==='Caja'?['Cuentas pendientes','Cobros']:(['Comandas','Preparación'].includes(page)?['Comandas']:[page]);
+  Promise.all(modules.map(module=>fetch('/api/records?module='+encodeURIComponent(module),{credentials:'include'}).then(async response=>({module,response,data:await response.json().catch(()=>({}))}))))
+   .then(results=>{
     if(!active)return;
-    if(!response.ok) throw new Error(data.error||'No se pudieron cargar los registros.');
-    setRecords(old=>({...old,[page]:data.records||[]}));
-    if(page==='Cuentas bancarias')setBankAccounts(data.records||[]);
+    for(const {module,response,data} of results){
+     if(!response.ok)throw new Error(data.error||'No se pudieron cargar los registros.');
+     const targetPage=page==='Caja'?module:(page==='Preparación'?'Preparación':page);
+     setRecords(old=>({...old,[targetPage]:data.records||[]}));
+     if(module==='Cuentas bancarias')setBankAccounts(data.records||[]);
+    }
    })
    .catch(error=>{if(active)setNotice(error.message);})
    .finally(()=>{if(active)setRecordsLoading(false);});
@@ -247,14 +250,14 @@ function Dashboard({menuItems,updateMenuItem,addMenuItem,categories,language,set
   if(!current)return;
   const updated={...current,'Estado':status};
   try{
-   await persistRecord(page,updated);
+   await persistRecord('Comandas',updated);
    setRecords(old=>{
     const nextRows=(old[page]||[]).map(r=>String(r.id)===String(id)?updated:r);
     let next={...old,[page]:nextRows};
     if(status==='Listo' && page==='Comandas' && !(old['Cuentas pendientes']||[]).some(r=>r['Referencia']===(updated['Número de orden']||''))){
      const account={id:String(Date.now()),'Mesa / orden':`${updated.Mesa||'Servicio'} / ${updated['Número de orden']||''}`,'Cliente':'Por identificar','Monto':'Por calcular','Estado':'Pendiente de cobro','Referencia':updated['Número de orden']||''};
      next['Cuentas pendientes']=[account,...(old['Cuentas pendientes']||[])];
-     persistRecord('Cuentas pendientes',account).catch(error=>setNotice(error.message));
+     persistRecord('Cuentas pendientes',account).then(()=>setRecords(current=>({...current,'Cuentas pendientes':[account,...(current['Cuentas pendientes']||[])]}))).catch(error=>setNotice(error.message));
     }
     return next;
    });
