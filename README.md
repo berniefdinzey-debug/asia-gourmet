@@ -1,13 +1,33 @@
-# Asia Gourmet — prototipo de inspección
+# ASIA GOURMET
 
-Prototipo frontend en React + Vite para revisar los perfiles y flujos iniciales de Asia Gourmet.
+React + Vite restaurant management interface.
 
-## Ejecutar
-1. Instalar Node.js.
-2. En esta carpeta ejecutar `npm install`.
-3. Ejecutar `npm run dev`.
+## Development
+```bash
+npm install
+npm run dev
+```
 
-## Usuarios de demostración
-El selector de perfiles permite recorrer los paneles: admin01, gerente01, rrhh01, host01, camarero01, cocina01, caja01, almacen01, contabilidad01, limpieza01 y delivery01.
+## Prisma Postgres backend foundation
 
-**Importante:** no hay contraseñas reales ni autenticación en este prototipo. El selector de perfiles simula el cambio de usuario para inspección. Los cambios de mesas viven solo en la sesión del navegador. El QR es un marcador visual, no un código QR funcional. Antes de producción hay que implementar autenticación segura, persistencia en Cloudflare D1 mediante API/backend, permisos del lado del servidor, menú público y QR real, caja, inventario y la integración DGII/e-CF.
+The `feature/prisma-postgres-inventory` branch introduces a server-side PostgreSQL
+health endpoint and the first additive inventory/sales schema.
+
+- API health check: `GET /api/health`
+- Server-only connection variable: `DATABASE_URL`
+- SQL migration: `database/migrations/001_inventory.sql`
+
+The migration creates inventory items with optional stock tracking, stock movement
+history, sales orders, order lines, and payment records. It does not alter the
+existing menu or seed/change any menu products, photos, or prices.
+
+## Important rollout safeguards
+
+1. Configure `DATABASE_URL` as a server-side environment variable in the Vercel
+   project; never put it in a `VITE_*` variable or commit it to Git.
+2. Apply the SQL migration only after the connection has been verified.
+3. Keep the existing production deployment and Cloudflare D1 database untouched
+   until the new API has passed verification.
+4. The current UI still contains demonstration profiles and temporary in-memory
+   records. Do not expose inventory write endpoints until real server-side
+   authentication and role checks are implemented.
