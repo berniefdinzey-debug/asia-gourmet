@@ -9,7 +9,8 @@ function cookie(req){const p=String(req.headers.cookie||'').split(';').map(x=>x.
 async function getUser(req,db){const token=cookie(req);if(!token)return null;const q=await db.query('SELECT u.id,u.username,u.role FROM app_sessions s JOIN app_users u ON u.id=s.user_id WHERE s.token_hash=$1 AND s.expires_at>NOW() AND u.is_active=TRUE',[hash(token)]);return q.rows[0]||null;}
 function orderView(row){
  const items=Array.isArray(row.items)?row.items:[];
- const total=Number(row.total||0),paid=(row.payments||[]).reduce((sum,p)=>sum+Number(p.amount||0),0),due=Math.max(0,total-paid);\n return {id:String(row.id),'Número de orden':row.order_number,'Mesa':row.table_number||'Servicio','Mesa / orden':(row.table_number?'Mesa '+row.table_number:'Servicio')+' / '+row.order_number,'Cliente':row.customer_name||'Cliente','Platos':items.map(x=>Number(x.quantity)+' × '+x.product_name).join(' · '),'Modificaciones':row.kitchen_note||'Sin modificaciones','Hora':new Date(row.created_at).toLocaleTimeString('es-DO',{hour:'2-digit',minute:'2-digit'}),'Estado':statusOut[row.status]||row.status,'Total':due,'Total original':total,'Monto pagado':paid,'Monto':'RD$ '+due.toLocaleString('es-DO'),'Referencia':row.order_number,'Estado de pago':row.payment_status};
+ const total=Number(row.total||0),paid=(row.payments||[]).reduce((sum,p)=>sum+Number(p.amount||0),0),due=Math.max(0,total-paid);
+ return {id:String(row.id),'Número de orden':row.order_number,'Mesa':row.table_number||'Servicio','Mesa / orden':(row.table_number?'Mesa '+row.table_number:'Servicio')+' / '+row.order_number,'Cliente':row.customer_name||'Cliente','Platos':items.map(x=>Number(x.quantity)+' × '+x.product_name).join(' · '),'Modificaciones':row.kitchen_note||'Sin modificaciones','Hora':new Date(row.created_at).toLocaleTimeString('es-DO',{hour:'2-digit',minute:'2-digit'}),'Estado':statusOut[row.status]||row.status,'Total':due,'Total original':total,'Monto pagado':paid,'Monto':'RD$ '+due.toLocaleString('es-DO'),'Referencia':row.order_number,'Estado de pago':row.payment_status};
 }
 export default async function handler(req,res){
  res.setHeader('Cache-Control','no-store');
@@ -20,12 +21,13 @@ export default async function handler(req,res){
   const role=user.role;
   if(req.method==='GET'){
    if(!['Administrador','Gerencia','Camarero','Cocina','Caja','Contabilidad'].includes(role))return res.status(403).json({error:'No tienes permiso para consultar pedidos.'});
+   const ownership=role==='Camarero'?'WHERE o.created_by=$1':'';
    const q=await db.query(`
     SELECT o.*,COALESCE(json_agg(json_build_object('product_name',i.product_name,'quantity',i.quantity,'unit_price',i.unit_price,'line_total',i.line_total)) FILTER(WHERE i.id IS NOT NULL),'[]'::json) AS items,
      COALESCE((SELECT json_agg(json_build_object('id',p.id,'amount',p.amount,'payment_method',p.payment_method,'reference',p.reference,'created_at',p.created_at) ORDER BY p.created_at DESC) FROM sales_payments p WHERE p.sales_order_id=o.id),'[]'::json) AS payments
     FROM sales_orders o LEFT JOIN sales_order_items i ON i.sales_order_id=o.id
-    GROUP BY o.id ORDER BY o.created_at DESC LIMIT 500
-   `);
+    ${ownership} GROUP BY o.id ORDER BY o.created_at DESC LIMIT 500
+   `,role==='Camarero'?[user.id]:[]);
    const orders=q.rows.map(orderView);
    const payments=q.rows.flatMap(row=>(row.payments||[]).map(p=>({id:String(p.id),Referencia:p.reference||row.order_number,Cliente:row.customer_name||'Cliente',Monto:'RD$ '+Number(p.amount).toLocaleString('es-DO'),'Método de pago':({CASH:'Efectivo',CARD:'Tarjeta',TRANSFER:'Transferencia',DEPOSIT:'Depósito'})[p.payment_method]||p.payment_method,created_at:p.created_at})));
    return res.status(200).json({orders,accounts:orders.filter(o=>!['PAID','VOID'].includes(o['Estado de pago'])),payments});
@@ -45,7 +47,7 @@ export default async function handler(req,res){
    const orderNo='AG-'+Date.now().toString().slice(-8);
    await db.query('BEGIN');
    try{
-    const order=await db.query("INSERT INTO sales_orders(order_number,table_number,customer_name,kitchen_note,status,payment_status,subtotal,total) VALUES($1,$2,$3,$4,'PENDING','UNPAID',$5,$5) RETURNING *",[orderNo,String(req.body?.table_number||'').slice(0,40)||null,String(req.body?.customer_name||'').slice(0,120)||null,String(req.body?.kitchen_note||'').slice(0,1000)||null,total]);
+    const order=await db.query("INSERT INTO sales_orders(order_number,table_number,customer_name,kitchen_note,status,payment_status,subtotal,total,created_by) VALUES($1,$2,$3,$4,'PENDING','UNPAID',$5,$5,$6) RETURNING *",[orderNo,String(req.body?.table_number||'').slice(0,40)||null,String(req.body?.customer_name||'').slice(0,120)||null,String(req.body?.kitchen_note||'').slice(0,1000)||null,total,user.id]);
     for(const item of normalized)await db.query('INSERT INTO sales_order_items(sales_order_id,product_name,quantity,unit_price,line_total,menu_product_id) VALUES($1,$2,$3,$4,$5,$6)',[order.rows[0].id,item.name,item.quantity,item.price,item.line,item.productId||null]);
     await db.query('COMMIT');
     return res.status(201).json({ok:true,order:order.rows[0],order_number:orderNo});
