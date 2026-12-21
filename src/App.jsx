@@ -242,7 +242,8 @@ function Dashboard({menuItems,updateMenuItem,addMenuItem,deleteMenuItem,categori
  const [staffForm,setStaffForm]=useState({username:'',displayName:'',role:'Camarero',password:''});
  const [resetPasswords,setResetPasswords]=useState({});
  const [inventoryItems,setInventoryItems]=useState([]);
- const [stockMovements,setStockMovements]=useState([]);\n const [cashCloseData,setCashCloseData]=useState(null);
+ const [stockMovements,setStockMovements]=useState([]);
+ const [cashCloseData,setCashCloseData]=useState(null);
  const [reportData,setReportData]=useState(null);
  const [accountForm,setAccountForm]=useState({bank:'',holder:'',account:'',type:'Ahorro',currency:'DOP'});
  const [cashMethod,setCashMethod]=useState('Efectivo');
