@@ -121,27 +121,36 @@ function Dashboard({menuItems,updateMenuItem,addMenuItem,deleteMenuItem,categori
   const data=await response.json().catch(()=>({}));
   if(!response.ok) throw new Error(data.error||'No se pudo eliminar el registro.');
  }
+ async function refreshOrders(){
+  const response=await fetch('/api/orders',{credentials:'include',cache:'no-store'});
+  const data=await response.json().catch(()=>({}));
+  if(!response.ok)throw new Error(data.error||'No se pudieron actualizar los pedidos.');
+  setRecords(old=>({...old,'Comandas':data.orders||[],'Preparación':data.orders||[],'Cuentas pendientes':data.accounts||[],'Cobros':data.payments||[]}));
+  return data;
+ }
  useEffect(()=>{
   let active=true;
-  const modules=page==='Caja'?['Cuentas pendientes','Cobros']:(page==='Resumen'?['Comandas','Cuentas pendientes','Cobros']:(['Comandas','Preparación'].includes(page)?['Comandas']:[page]));
-  const load=()=>{
-   setRecordsLoading(true);
-   Promise.all(modules.map(module=>fetch('/api/records?module='+encodeURIComponent(module),{credentials:'include'}).then(async response=>({module,response,data:await response.json().catch(()=>({}))}))))
-    .then(results=>{
-     if(!active)return;
-     for(const {module,response,data} of results){
-      if(!response.ok)throw new Error(data.error||'No se pudieron cargar los registros.');
-      const targetPage=(page==='Caja'||page==='Resumen')?module:(page==='Preparación'?'Preparación':page);
-      setRecords(old=>({...old,[targetPage]:data.records||[]}));
-      if(module==='Cuentas bancarias')setBankAccounts(data.records||[]);
-     }
-    })
-    .catch(error=>{if(active)setNotice(error.message);})
-    .finally(()=>{if(active)setRecordsLoading(false);});
-  };
-  load();
-  const timer=window.setInterval(load,8000);
-  return()=>{active=false;window.clearInterval(timer);};
+  const orderPages=['Caja','Comandas','Preparación','Resumen','Cuentas pendientes','Cobros'];
+  if(orderPages.includes(page)){
+   const load=()=>refreshOrders().catch(error=>{if(active)setNotice(error.message);});
+   load();const timer=window.setInterval(load,8000);
+   return()=>{active=false;window.clearInterval(timer);};
+  }
+  setRecordsLoading(true);
+  const modules=page==='Caja'?['Cuentas pendientes','Cobros']:(['Comandas','Preparación'].includes(page)?['Comandas']:[page]);
+  Promise.all(modules.map(module=>fetch('/api/records?module='+encodeURIComponent(module),{credentials:'include'}).then(async response=>({module,response,data:await response.json().catch(()=>({}))}))))
+   .then(results=>{
+    if(!active)return;
+    for(const {module,response,data} of results){
+     if(!response.ok)throw new Error(data.error||'No se pudieron cargar los registros.');
+     const targetPage=page==='Preparación'?'Preparación':page;
+     setRecords(old=>({...old,[targetPage]:data.records||[]}));
+     if(module==='Cuentas bancarias')setBankAccounts(data.records||[]);
+    }
+   })
+   .catch(error=>{if(active)setNotice(error.message);})
+   .finally(()=>{if(active)setRecordsLoading(false);});
+  return()=>{active=false;};
  },[page,authUser.username]);
  useEffect(()=>{
   if(!['Reportes','Reportes fiscales'].includes(page))return;
@@ -205,11 +214,13 @@ function Dashboard({menuItems,updateMenuItem,addMenuItem,deleteMenuItem,categori
   const account={id:String(stamp+1),'Mesa / orden':tableLabel+' / '+orderNo,'Cliente':posCustomer.trim()||'Cliente de '+tableLabel,'Monto':amount,'Estado':'Pendiente','Referencia':orderNo,'Total':posTotal};
   const myCheck={id:String(stamp+2),'Mesa':tableLabel,'Cliente':posCustomer.trim()||'Cliente de '+tableLabel,'Total':amount,'Estado':'Abierta','Referencia':orderNo};
   try{
-   await Promise.all([persistRecord('Comandas',newOrder),persistRecord('Cuentas pendientes',account),persistRecord('Mis cuentas',myCheck)]);
-   setRecords(old=>({...old,'Comandas':[newOrder,...(old['Comandas']||[])],'Cuentas pendientes':[account,...(old['Cuentas pendientes']||[])],'Mis cuentas':[myCheck,...(old['Mis cuentas']||[])]}));
+   const response=await fetch('/api/orders',{method:'POST',credentials:'include',headers:{'Content-Type':'application/json'},body:JSON.stringify({action:'create',table_number:posTable,customer_name:posCustomer.trim(),kitchen_note:posNote,items:posCart.map(x=>({product_name:x.name,quantity:x.qty,unit_price:x.price,menu_product_id:x.id}))})});
+   const data=await response.json().catch(()=>({}));
+   if(!response.ok)throw new Error(data.error||'No se pudo guardar el pedido.');
    const occupiedTable=tables.find(t=>t.id===Number(posTable));
    if(occupiedTable){const updatedTable={...occupiedTable,status:'Ocupada',guests:Math.max(occupiedTable.guests,1),server:user};await persistRecord('Mesas',updatedTable);setTables(old=>old.map(t=>t.id===Number(posTable)?updatedTable:t));}
-   setNotice('Orden '+orderNo+' guardada y enviada a cocina y Caja por '+amount+'.');
+   await refreshOrders();
+   setNotice('Pedido '+data.order_number+' guardado y enviado a Cocina y Caja por '+amount+'.');
    setPosCart([]);setPosNote('');setPosCustomer('');
   }catch(error){setNotice(error.message);}
  }
@@ -226,13 +237,12 @@ function Dashboard({menuItems,updateMenuItem,addMenuItem,deleteMenuItem,categori
  async function registerCashPayment(account){
   const amount=Number(account.Total)||Number(String(account.Monto||'').replace(/[^0-9.]/g,''))||0;
   if(!amount){setNotice('Esta cuenta no tiene un total calculado. Verifica el pedido antes de cobrar.');return;}
-  const reference='REC-'+String(Date.now()).slice(-6);
-  const updated={...account,Estado:'Pagada','Método de pago':cashMethod,Referencia:reference};
-  const payment={id:String(Date.now()),Referencia:reference,Cliente:account.Cliente||'Cliente',Monto:'RD$ '+amount.toLocaleString('es-DO'),'Método de pago':cashMethod};
   try{
-   await Promise.all([persistRecord('Cuentas pendientes',updated),persistRecord('Cobros',payment)]);
-   setRecords(old=>({...old,'Cuentas pendientes':(old['Cuentas pendientes']||[]).map(x=>x.id===account.id?updated:x),'Cobros':[payment,...(old['Cobros']||[])]}));
-   setNotice('Pago guardado correctamente: '+reference+'.');
+   const response=await fetch('/api/orders',{method:'POST',credentials:'include',headers:{'Content-Type':'application/json'},body:JSON.stringify({action:'pay',id:Number(account.id),amount,payment_method:cashMethod})});
+   const data=await response.json().catch(()=>({}));
+   if(!response.ok)throw new Error(data.error||'No se pudo registrar el cobro.');
+   await refreshOrders();
+   setNotice('Pago guardado correctamente: '+data.reference+'.');
   }catch(error){setNotice(error.message);}
  }
  const moduleConfig={
@@ -283,15 +293,11 @@ function Dashboard({menuItems,updateMenuItem,addMenuItem,deleteMenuItem,categori
  async function updateKitchenStatus(id,status){
   const current=(records[page]||[]).find(r=>String(r.id)===String(id));
   if(!current)return;
-  const updated={...current,'Estado':status};
   try{
-   await persistRecord('Comandas',updated);
-   setRecords(old=>({...old,[page]:(old[page]||[]).map(r=>String(r.id)===String(id)?updated:r)}));
-   if(status==='Listo' && page==='Comandas' && !(records['Cuentas pendientes']||[]).some(r=>r['Referencia']===(updated['Número de orden']||''))){
-    const account={id:String(Date.now()),'Mesa / orden':`${updated.Mesa||'Servicio'} / ${updated['Número de orden']||''}`,'Cliente':'Por identificar','Monto':'Por calcular','Estado':'Pendiente de cobro','Referencia':updated['Número de orden']||''};
-    await persistRecord('Cuentas pendientes',account);
-    setRecords(old=>({...old,'Cuentas pendientes':[account,...(old['Cuentas pendientes']||[])]}));
-   }
+   const response=await fetch('/api/orders',{method:'POST',credentials:'include',headers:{'Content-Type':'application/json'},body:JSON.stringify({action:'update-status',id:Number(id),status})});
+   const data=await response.json().catch(()=>({}));
+   if(!response.ok)throw new Error(data.error||'No se pudo actualizar el pedido.');
+   await refreshOrders();
    setNotice('Estado de cocina guardado: '+status+'.');
   }catch(error){setNotice(error.message);}
  }
