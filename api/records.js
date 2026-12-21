@@ -44,8 +44,11 @@ function canAccess(user, module) {
   return allowed.includes('*') || allowed.includes(module);
 }
 function canWrite(user, module, action) {
+  if (['Cuentas bancarias','Carta y precios','Usuarios y permisos'].includes(module)) {
+    return user.role === 'Administrador';
+  }
   if (canAccess(user, module)) return true;
-  // A waiter may submit a new order to the kitchen and cashier, but cannot read those queues.
+  // A waiter may submit new tickets to the kitchen and cashier, but cannot edit existing records.
   return user.role === 'Camarero' && action === 'upsert' &&
     ['Comandas','Cuentas pendientes'].includes(module);
 }
@@ -82,6 +85,10 @@ export default async function handler(req, res) {
       if (!record || typeof record !== 'object' || Array.isArray(record)) return res.status(400).json({ error: 'Invalid record.' });
       const key = String(record.id || '');
       if (!key || key.length > 100) return res.status(400).json({ error: 'Invalid record ID.' });
+      if (user.role === 'Camarero' && ['Comandas','Cuentas pendientes'].includes(module)) {
+        const existing = await db.query('SELECT 1 FROM app_records WHERE module=$1 AND record_key=$2',[module,key]);
+        if (existing.rowCount) return res.status(403).json({ error: 'A waiter can only submit new orders.' });
+      }
       const payload = { ...record, id: key };
       delete payload._createdAt;
       delete payload._updatedAt;
