@@ -251,16 +251,12 @@ function Dashboard({menuItems,updateMenuItem,addMenuItem,categories,language,set
   const updated={...current,'Estado':status};
   try{
    await persistRecord('Comandas',updated);
-   setRecords(old=>{
-    const nextRows=(old[page]||[]).map(r=>String(r.id)===String(id)?updated:r);
-    let next={...old,[page]:nextRows};
-    if(status==='Listo' && page==='Comandas' && !(old['Cuentas pendientes']||[]).some(r=>r['Referencia']===(updated['Número de orden']||''))){
-     const account={id:String(Date.now()),'Mesa / orden':`${updated.Mesa||'Servicio'} / ${updated['Número de orden']||''}`,'Cliente':'Por identificar','Monto':'Por calcular','Estado':'Pendiente de cobro','Referencia':updated['Número de orden']||''};
-     next['Cuentas pendientes']=[account,...(old['Cuentas pendientes']||[])];
-     persistRecord('Cuentas pendientes',account).then(()=>setRecords(current=>({...current,'Cuentas pendientes':[account,...(current['Cuentas pendientes']||[])]}))).catch(error=>setNotice(error.message));
-    }
-    return next;
-   });
+   setRecords(old=>({...old,[page]:(old[page]||[]).map(r=>String(r.id)===String(id)?updated:r)}));
+   if(status==='Listo' && page==='Comandas' && !(records['Cuentas pendientes']||[]).some(r=>r['Referencia']===(updated['Número de orden']||''))){
+    const account={id:String(Date.now()),'Mesa / orden':`${updated.Mesa||'Servicio'} / ${updated['Número de orden']||''}`,'Cliente':'Por identificar','Monto':'Por calcular','Estado':'Pendiente de cobro','Referencia':updated['Número de orden']||''};
+    await persistRecord('Cuentas pendientes',account);
+    setRecords(old=>({...old,'Cuentas pendientes':[account,...(old['Cuentas pendientes']||[])]}));
+   }
    setNotice('Estado de cocina guardado: '+status+'.');
   }catch(error){setNotice(error.message);}
  }
