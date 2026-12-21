@@ -80,7 +80,7 @@ export default async function handler(req, res) {
         for (const [username,displayName,role] of accounts) {
           const exists = await db.query('SELECT id FROM app_users WHERE username=$1',[username]);
           if (!exists.rowCount) await db.query(
-            'INSERT INTO app_users(username,display_name,role,password_hash,must_change_password) VALUES($1,$2,$3,$4,TRUE)',
+            'INSERT INTO app_users(username,display_name,role,password_hash,must_change_password) VALUES($1,$2,$3,$4,FALSE)',
             [username,displayName,role,await passwordHash(initialPassword)]
           );
         }
