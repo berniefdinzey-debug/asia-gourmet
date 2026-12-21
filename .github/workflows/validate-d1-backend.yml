@@ -1,0 +1,56 @@
+name: Validate Asia Gourmet D1 backend
+
+on:
+  push:
+    branches:
+      - integration/d1-safe-backend
+  pull_request:
+    branches:
+      - main
+
+jobs:
+  validate:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Check Worker JavaScript syntax
+        run: node --check worker/src/index.js
+      - name: Verify additive D1 migration against existing attendance table
+        run: |
+          python3 - <<'PY'
+          import sqlite3
+          from pathlib import Path
+
+          db = sqlite3.connect(":memory:")
+          db.execute("PRAGMA foreign_keys = ON")
+          db.executescript("""
+          CREATE TABLE attendance (
+            id TEXT PRIMARY KEY,
+            employee_id TEXT NOT NULL REFERENCES employees(id),
+            check_in TEXT,
+            check_out TEXT,
+            notes TEXT,
+            recorded_by TEXT REFERENCES app_users(id),
+            work_date TEXT NOT NULL
+          );
+          """)
+          before = db.execute("SELECT sql FROM sqlite_master WHERE type='table' AND name='attendance'").fetchone()[0]
+          migration = Path("migrations/0001_initial_schema.sql").read_text()
+          db.executescript(migration)
+          after = db.execute("SELECT sql FROM sqlite_master WHERE type='table' AND name='attendance'").fetchone()[0]
+          assert before == after, "Existing attendance definition changed"
+          names = {r[0] for r in db.execute("SELECT name FROM sqlite_master WHERE type='table'")}
+          required = {
+            "app_users", "auth_sessions", "login_attempts", "audit_log",
+            "dining_tables", "menu_categories", "menu_items", "restaurant_orders",
+            "order_items", "cash_sessions", "payments", "inventory_items",
+            "inventory_movements", "employees", "employee_shifts", "attendance"
+          }
+          missing = required - names
+          assert not missing, f"Missing tables: {sorted(missing)}"
+          assert db.execute("SELECT COUNT(*) FROM attendance").fetchone()[0] == 0
+          print(f"Migration OK: {len(required)} required tables; attendance preserved.")
+          PY

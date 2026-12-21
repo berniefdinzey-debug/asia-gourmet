@@ -1,0 +1,16 @@
+name = "asia-gourmet-api"
+main = "src/index.js"
+compatibility_date = "2026-12-19"
+
+[vars]
+ALLOWED_ORIGIN = "https://asia-gourmet-pruebas.vercel.app"
+
+[[d1_databases]]
+binding = "DB"
+database_name = "asia-gourmet-db"
+database_id = "fe67cd14-68de-4a9e-b1fe-56099df1b66f"
+migrations_dir = "../migrations"
+
+# Configure BOOTSTRAP_SECRET in the Cloudflare Worker dashboard or with:
+# wrangler secret put BOOTSTRAP_SECRET
+# Never store bootstrap secrets or passwords in this file.
