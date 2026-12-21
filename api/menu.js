@@ -6,7 +6,7 @@ export default async function handler(req,res){
  if(req.method!=='GET'){res.setHeader('Allow','GET');return res.status(405).json({error:'Method not allowed'});}
  try{
   const q=await pool().query("SELECT payload FROM app_records WHERE module='Carta y precios' ORDER BY updated_at DESC LIMIT 500");
-  const items=q.rows.map(x=>x.payload).filter(x=>x&&x.active!==false);
+  const items=q.rows.map(x=>x.payload).filter(Boolean);
   return res.status(200).json({items});
  }catch(error){console.error('Asia Gourmet public menu error:',error?.message||'unknown');return res.status(503).json({error:'El menú no está disponible temporalmente.'});}
 }
