@@ -5,7 +5,7 @@ const { Pool } = pg;
 const hash = value => createHash('sha256').update(value).digest('hex');
 const modulesByRole = {
   'Administrador': ['*'],
-  'Gerencia': ['Resumen','Punto de venta','Mesas','Pedidos','Reservaciones','Lista de espera','Comandas','Preparación','Cuentas pendientes','Cobros','Cierre de caja','Caja','Cuentas bancarias','Carta y precios','Menú QR','Inventario','Existencias','Entradas y salidas','Alertas de stock','Ingresos','Gastos','Reportes','Reportes fiscales','Personal','Turnos','Asistencia','Usuarios y permisos','Operaciones','Órdenes de entrega','Repartidores'],
+  'Gerencia': ['Resumen','Punto de venta','Mesas','Pedidos','Reservaciones','Lista de espera','Comandas','Preparación','Cuentas pendientes','Cobros','Cierre de caja','Caja','Cuentas bancarias','Carta y precios','Mis cuentas','Menú QR','Inventario','Existencias','Entradas y salidas','Alertas de stock','Ingresos','Gastos','Reportes','Reportes fiscales','Personal','Turnos','Asistencia','Usuarios y permisos','Operaciones','Órdenes de entrega','Repartidores'],
   'Recursos Humanos': ['Personal','Turnos','Asistencia'],
   'HOST / Anfitrión': ['Mesas','Reservaciones','Lista de espera'],
   'Camarero': ['Mesas','Mis mesas','Punto de venta','Nueva orden','Mis cuentas','Pedidos'],
