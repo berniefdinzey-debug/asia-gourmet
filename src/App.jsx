@@ -207,7 +207,9 @@ function Dashboard({menuItems,updateMenuItem,addMenuItem,deleteMenuItem,categori
  const [filter,setFilter]=useState('');
  const posProducts=menuItems.map(item=>({id:item.id,name:item.name,price:Number(item.price)||0}));
  const [posCart,setPosCart]=useState([]);
- const [posTable,setPosTable]=useState('1');\n const [posServiceType,setPosServiceType]=useState('SALON');\n const [posDeliveryAddress,setPosDeliveryAddress]=useState('');
+ const [posTable,setPosTable]=useState('1');
+ const [posServiceType,setPosServiceType]=useState('SALON');
+ const [posDeliveryAddress,setPosDeliveryAddress]=useState('');
  const [posCustomer,setPosCustomer]=useState('');
  const [posNote,setPosNote]=useState('');
  const posTotal=posCart.reduce((sum,item)=>sum+item.price*item.qty,0);
