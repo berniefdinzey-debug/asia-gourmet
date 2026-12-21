@@ -1,0 +1,84 @@
+import pg from 'pg';
+import {createHash} from 'node:crypto';
+const {Pool}=pg,hash=v=>createHash('sha256').update(v).digest('hex');
+const statusIn={Pendiente:'PENDING','En preparación':'IN_PREPARATION',Listo:'READY',Entregado:'DELIVERED',Cancelado:'CANCELLED'};
+const statusOut={PENDING:'Pendiente',IN_PREPARATION:'En preparación',READY:'Listo',DELIVERED:'Entregado',CANCELLED:'Cancelado'};
+const methodIn={Efectivo:'CASH',Tarjeta:'CARD',Transferencia:'TRANSFER',Depósito:'DEPOSIT',CASH:'CASH',CARD:'CARD',TRANSFER:'TRANSFER',DEPOSIT:'DEPOSIT'};
+function pool(){if(!process.env.DATABASE_URL)throw new Error('Database not configured');if(!globalThis.__asiaGourmetPool)globalThis.__asiaGourmetPool=new Pool({connectionString:process.env.DATABASE_URL,max:3,idleTimeoutMillis:10000,connectionTimeoutMillis:5000});return globalThis.__asiaGourmetPool;}
+function cookie(req){const p=String(req.headers.cookie||'').split(';').map(x=>x.trim()).find(x=>x.startsWith('ag_session='));if(!p)return '';try{return decodeURIComponent(p.slice(10));}catch{return '';}}
+async function getUser(req,db){const token=cookie(req);if(!token)return null;const q=await db.query('SELECT u.id,u.username,u.role FROM app_sessions s JOIN app_users u ON u.id=s.user_id WHERE s.token_hash=$1 AND s.expires_at>NOW() AND u.is_active=TRUE',[hash(token)]);return q.rows[0]||null;}
+function orderView(row){
+ const items=Array.isArray(row.items)?row.items:[];
+ const total=Number(row.total||0);
+ return {id:String(row.id),'Número de orden':row.order_number,'Mesa':row.table_number||'Servicio','Cliente':row.customer_name||'Cliente','Platos':items.map(x=>Number(x.quantity)+' × '+x.product_name).join(' · '),'Modificaciones':row.kitchen_note||'Sin modificaciones','Hora':new Date(row.created_at).toLocaleTimeString('es-DO',{hour:'2-digit',minute:'2-digit'}),'Estado':statusOut[row.status]||row.status,'Total':total,'Monto':'RD$ '+total.toLocaleString('es-DO'),'Referencia':row.order_number,'Estado de pago':row.payment_status};
+}
+export default async function handler(req,res){
+ res.setHeader('Cache-Control','no-store');
+ if(!['GET','POST'].includes(req.method)){res.setHeader('Allow','GET, POST');return res.status(405).json({error:'Method not allowed'});}
+ const db=pool();
+ try{
+  const user=await getUser(req,db);if(!user)return res.status(401).json({error:'Session expired.'});
+  const role=user.role;
+  if(req.method==='GET'){
+   if(!['Administrador','Gerencia','Camarero','Cocina','Caja','Contabilidad'].includes(role))return res.status(403).json({error:'No tienes permiso para consultar pedidos.'});
+   const q=await db.query(`
+    SELECT o.*,COALESCE(json_agg(json_build_object('product_name',i.product_name,'quantity',i.quantity,'unit_price',i.unit_price,'line_total',i.line_total)) FILTER(WHERE i.id IS NOT NULL),'[]'::json) AS items,
+     COALESCE((SELECT json_agg(json_build_object('id',p.id,'amount',p.amount,'payment_method',p.payment_method,'reference',p.reference,'created_at',p.created_at) ORDER BY p.created_at DESC) FROM sales_payments p WHERE p.sales_order_id=o.id),'[]'::json) AS payments
+    FROM sales_orders o LEFT JOIN sales_order_items i ON i.sales_order_id=o.id
+    GROUP BY o.id ORDER BY o.created_at DESC LIMIT 500
+   `);
+   const orders=q.rows.map(orderView);
+   const payments=q.rows.flatMap(row=>(row.payments||[]).map(p=>({id:String(p.id),Referencia:p.reference||row.order_number,Cliente:row.customer_name||'Cliente',Monto:'RD$ '+Number(p.amount).toLocaleString('es-DO'),'Método de pago':({CASH:'Efectivo',CARD:'Tarjeta',TRANSFER:'Transferencia',DEPOSIT:'Depósito'})[p.payment_method]||p.payment_method,created_at:p.created_at})));
+   return res.status(200).json({orders,accounts:orders.filter(o=>!['PAID','VOID'].includes(o['Estado de pago'])),payments});
+  }
+  const action=String(req.body?.action||'');
+  if(action==='create'){
+   if(!['Administrador','Gerencia','Camarero'].includes(role))return res.status(403).json({error:'No puedes crear pedidos.'});
+   const items=Array.isArray(req.body?.items)?req.body.items:[];
+   if(!items.length||items.length>60)return res.status(400).json({error:'Agrega al menos un producto.'});
+   let total=0;
+   const normalized=[];
+   for(const item of items){
+    const name=String(item.product_name||'').trim(),quantity=Number(item.quantity),price=Number(item.unit_price);
+    if(!name||name.length>160||!Number.isFinite(quantity)||quantity<=0||quantity>999||!Number.isFinite(price)||price<0||price>1000000)return res.status(400).json({error:'Hay un artículo con cantidad o precio inválido.'});
+    const line=Number((quantity*price).toFixed(2));total+=line;normalized.push({name,quantity,price,line});
+   }
+   const orderNo='AG-'+Date.now().toString().slice(-8);
+   await db.query('BEGIN');
+   try{
+    const order=await db.query("INSERT INTO sales_orders(order_number,table_number,customer_name,kitchen_note,status,payment_status,subtotal,total) VALUES($1,$2,$3,$4,'PENDING','UNPAID',$5,$5) RETURNING *",[orderNo,String(req.body?.table_number||'').slice(0,40)||null,String(req.body?.customer_name||'').slice(0,120)||null,String(req.body?.kitchen_note||'').slice(0,1000)||null,total]);
+    for(const item of normalized)await db.query('INSERT INTO sales_order_items(sales_order_id,product_name,quantity,unit_price,line_total,menu_product_id) VALUES($1,$2,$3,$4,$5,$6)',[order.rows[0].id,item.name,item.quantity,item.price,item.line,String(item.id||'').slice(0,100)||null]);
+    await db.query('COMMIT');
+    return res.status(201).json({ok:true,order:order.rows[0],order_number:orderNo});
+   }catch(error){await db.query('ROLLBACK');throw error;}
+  }
+  if(action==='update-status'){
+   if(!['Administrador','Gerencia','Cocina'].includes(role))return res.status(403).json({error:'No puedes cambiar el estado de cocina.'});
+   const id=Number(req.body?.id),status=statusIn[String(req.body?.status||'')];
+   if(!Number.isSafeInteger(id)||id<=0||!status)return res.status(400).json({error:'Pedido o estado inválido.'});
+   const q=await db.query('UPDATE sales_orders SET status=$1,updated_at=NOW() WHERE id=$2 RETURNING id,order_number,status',[status,id]);
+   if(!q.rowCount)return res.status(404).json({error:'Pedido no encontrado.'});
+   return res.status(200).json({ok:true});
+  }
+  if(action==='pay'){
+   if(!['Administrador','Gerencia','Caja'].includes(role))return res.status(403).json({error:'No puedes registrar cobros.'});
+   const id=Number(req.body?.id),amount=Number(req.body?.amount),method=methodIn[String(req.body?.payment_method||'')];
+   if(!Number.isSafeInteger(id)||id<=0||!Number.isFinite(amount)||amount<=0||!method)return res.status(400).json({error:'Revisa monto y método de pago.'});
+   await db.query('BEGIN');
+   try{
+    const order=await db.query('SELECT id,total,payment_status FROM sales_orders WHERE id=$1 FOR UPDATE',[id]);
+    if(!order.rowCount||order.rows[0].payment_status==='VOID')throw new Error('La cuenta no está disponible para cobro.');
+    const paid=await db.query('SELECT COALESCE(SUM(amount),0)::numeric AS amount FROM sales_payments WHERE sales_order_id=$1',[id]);
+    const due=Number(order.rows[0].total)-Number(paid.rows[0].amount);
+    if(amount>due+0.009)throw new Error('El monto supera el balance pendiente.');
+    const reference='REC-'+Date.now().toString().slice(-8);
+    await db.query('INSERT INTO sales_payments(sales_order_id,amount,payment_method,reference,recorded_by) VALUES($1,$2,$3,$4,$5)',[id,amount,method,reference,user.username]);
+    const newPaid=Number(paid.rows[0].amount)+amount;
+    await db.query('UPDATE sales_orders SET payment_status=$1,updated_at=NOW() WHERE id=$2',[newPaid>=Number(order.rows[0].total)-0.009?'PAID':'PARTIAL',id]);
+    await db.query('COMMIT');
+    return res.status(200).json({ok:true,reference});
+   }catch(error){await db.query('ROLLBACK');return res.status(400).json({error:error.message||'No se pudo registrar el cobro.'});}
+  }
+  return res.status(400).json({error:'Acción no válida.'});
+ }catch(error){console.error('Asia Gourmet orders error:',error?.message||'unknown');return res.status(503).json({error:'No se pudo completar la operación del pedido.'});}
+}
