@@ -185,7 +185,11 @@ function Dashboard({menuItems,updateMenuItem,addMenuItem,categories,language,set
    setPosCart([]);setPosNote('');setPosCustomer('');
   }catch(error){setNotice(error.message);}
  }
- const [bankAccounts,setBankAccounts]=useState([]);\n const [staffUsers,setStaffUsers]=useState([]);\n const [staffLoading,setStaffLoading]=useState(false);\n const [staffForm,setStaffForm]=useState({username:'',displayName:'',role:'Camarero',password:''});\n const [resetPasswords,setResetPasswords]=useState({});
+ const [bankAccounts,setBankAccounts]=useState([]);
+ const [staffUsers,setStaffUsers]=useState([]);
+ const [staffLoading,setStaffLoading]=useState(false);
+ const [staffForm,setStaffForm]=useState({username:'',displayName:'',role:'Camarero',password:''});
+ const [resetPasswords,setResetPasswords]=useState({});
  const [accountForm,setAccountForm]=useState({bank:'',holder:'',account:'',type:'Ahorro',currency:'DOP'});
  const [cashMethod,setCashMethod]=useState('Efectivo');
  async function registerCashPayment(account){
