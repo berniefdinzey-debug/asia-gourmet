@@ -36,6 +36,14 @@ export default async function handler(req,res){
    if(!q.rowCount)return res.status(400).json({error:'No se puede desactivar la cuenta administrativa protegida.'});
    return res.status(200).json({user:q.rows[0]});
   }
+  if(action==='update-role'){
+   const role=String(req.body?.role||'');
+   if(!roles.includes(role))return res.status(400).json({error:'Puesto no válido.'});
+   if(id===actor.id)return res.status(400).json({error:'No puedes cambiar tu propio puesto administrativo.'});
+   const q=await db.query('UPDATE app_users SET role=$1,updated_at=NOW() WHERE id=$2 RETURNING id,username,display_name,role,is_active,must_change_password,last_login_at',[role,id]);
+   if(!q.rowCount)return res.status(404).json({error:'Usuario no encontrado.'});
+   return res.status(200).json({user:q.rows[0]});
+  }
   if(action==='reset-password'){
    const password=String(req.body?.password||'');
    if(password.length<8||password.length>256)return res.status(400).json({error:'La contraseña debe tener al menos 8 caracteres.'});
