@@ -44,7 +44,10 @@ export default async function handler(req,res){
     if(!name||name.length>160||!Number.isFinite(quantity)||quantity<=0||quantity>999||!Number.isFinite(price)||price<0||price>1000000)return res.status(400).json({error:'Hay un artículo con cantidad o precio inválido.'});
     const line=Number((quantity*price).toFixed(2));total+=line;normalized.push({name,quantity,price,line,productId:String(item.menu_product_id||'').slice(0,100)});
    }
-   const serviceType=['SALON','TAKEAWAY','DELIVERY'].includes(String(req.body?.service_type||''))?String(req.body.service_type):'SALON';\n   const deliveryAddress=String(req.body?.delivery_address||'').trim();\n   if(serviceType==='DELIVERY'&&!deliveryAddress)return res.status(400).json({error:'La dirección de entrega es obligatoria.'});\n   const orderNo='AG-'+Date.now().toString().slice(-8);
+   const serviceType=['SALON','TAKEAWAY','DELIVERY'].includes(String(req.body?.service_type||''))?String(req.body.service_type):'SALON';
+   const deliveryAddress=String(req.body?.delivery_address||'').trim();
+   if(serviceType==='DELIVERY'&&!deliveryAddress)return res.status(400).json({error:'La dirección de entrega es obligatoria.'});
+   const orderNo='AG-'+Date.now().toString().slice(-8);
    await db.query('BEGIN');
    try{
     const order=await db.query("INSERT INTO sales_orders(order_number,table_number,customer_name,kitchen_note,status,payment_status,subtotal,total,created_by,service_type,delivery_address,delivery_status) VALUES($1,$2,$3,$4,'PENDING','UNPAID',$5,$5,$6,$7,$8,$9) RETURNING *",[orderNo,serviceType==='SALON'?String(req.body?.table_number||'').slice(0,40)||null:null,String(req.body?.customer_name||'').slice(0,120)||null,String(req.body?.kitchen_note||'').slice(0,1000)||null,total,user.id,serviceType,serviceType==='DELIVERY'?deliveryAddress.slice(0,500):null,serviceType==='DELIVERY'?'PENDING':'NONE']);
