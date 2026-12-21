@@ -125,12 +125,12 @@ function Dashboard({menuItems,updateMenuItem,addMenuItem,deleteMenuItem,categori
   const response=await fetch('/api/orders',{credentials:'include',cache:'no-store'});
   const data=await response.json().catch(()=>({}));
   if(!response.ok)throw new Error(data.error||'No se pudieron actualizar los pedidos.');
-  setRecords(old=>({...old,'Comandas':data.orders||[],'Preparación':data.orders||[],'Cuentas pendientes':data.accounts||[],'Cobros':data.payments||[]}));
+  setRecords(old=>({...old,'Comandas':data.orders||[],'Preparación':data.orders||[],'Mis cuentas':data.orders||[],'Cuentas pendientes':data.accounts||[],'Cobros':data.payments||[]}));
   return data;
  }
  useEffect(()=>{
   let active=true;
-  const orderPages=['Caja','Comandas','Preparación','Resumen','Cuentas pendientes','Cobros'];
+  const orderPages=['Caja','Comandas','Preparación','Resumen','Cuentas pendientes','Cobros','Mis cuentas'];
   if(orderPages.includes(page)){
    const load=()=>refreshOrders().catch(error=>{if(active)setNotice(error.message);});
    load();const timer=window.setInterval(load,8000);
