@@ -210,7 +210,9 @@ function Dashboard({menuItems,updateMenuItem,addMenuItem,deleteMenuItem,categori
  const [staffUsers,setStaffUsers]=useState([]);
  const [staffLoading,setStaffLoading]=useState(false);
  const [staffForm,setStaffForm]=useState({username:'',displayName:'',role:'Camarero',password:''});
- const [resetPasswords,setResetPasswords]=useState({});\n const [inventoryItems,setInventoryItems]=useState([]);\n const [stockMovements,setStockMovements]=useState([]);
+ const [resetPasswords,setResetPasswords]=useState({});
+ const [inventoryItems,setInventoryItems]=useState([]);
+ const [stockMovements,setStockMovements]=useState([]);
  const [accountForm,setAccountForm]=useState({bank:'',holder:'',account:'',type:'Ahorro',currency:'DOP'});
  const [cashMethod,setCashMethod]=useState('Efectivo');
  async function registerCashPayment(account){
