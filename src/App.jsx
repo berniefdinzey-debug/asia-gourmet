@@ -123,21 +123,25 @@ function Dashboard({menuItems,updateMenuItem,addMenuItem,deleteMenuItem,categori
  }
  useEffect(()=>{
   let active=true;
-  setRecordsLoading(true);
   const modules=page==='Caja'?['Cuentas pendientes','Cobros']:(['Comandas','Preparación'].includes(page)?['Comandas']:[page]);
-  Promise.all(modules.map(module=>fetch('/api/records?module='+encodeURIComponent(module),{credentials:'include'}).then(async response=>({module,response,data:await response.json().catch(()=>({}))}))))
-   .then(results=>{
-    if(!active)return;
-    for(const {module,response,data} of results){
-     if(!response.ok)throw new Error(data.error||'No se pudieron cargar los registros.');
-     const targetPage=page==='Caja'?module:(page==='Preparación'?'Preparación':page);
-     setRecords(old=>({...old,[targetPage]:data.records||[]}));
-     if(module==='Cuentas bancarias')setBankAccounts(data.records||[]);
-    }
-   })
-   .catch(error=>{if(active)setNotice(error.message);})
-   .finally(()=>{if(active)setRecordsLoading(false);});
-  return()=>{active=false;};
+  const load=()=>{
+   setRecordsLoading(true);
+   Promise.all(modules.map(module=>fetch('/api/records?module='+encodeURIComponent(module),{credentials:'include'}).then(async response=>({module,response,data:await response.json().catch(()=>({}))}))))
+    .then(results=>{
+     if(!active)return;
+     for(const {module,response,data} of results){
+      if(!response.ok)throw new Error(data.error||'No se pudieron cargar los registros.');
+      const targetPage=page==='Caja'?module:(page==='Preparación'?'Preparación':page);
+      setRecords(old=>({...old,[targetPage]:data.records||[]}));
+      if(module==='Cuentas bancarias')setBankAccounts(data.records||[]);
+     }
+    })
+    .catch(error=>{if(active)setNotice(error.message);})
+    .finally(()=>{if(active)setRecordsLoading(false);});
+  };
+  load();
+  const timer=window.setInterval(load,8000);
+  return()=>{active=false;window.clearInterval(timer);};
  },[page,authUser.username]);
  useEffect(()=>{
   if(page!=='Usuarios y permisos'||role!=='Administrador')return;
