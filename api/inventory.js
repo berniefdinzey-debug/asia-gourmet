@@ -14,8 +14,8 @@ export default async function handler(req,res){
   if(!['Administrador','Gerencia','Almacén','Contabilidad'].includes(user.role))return res.status(403).json({error:'No tienes permiso para consultar inventario.'});
   if(req.method==='GET'){
    const [items,movements]=await Promise.all([
-    db.query('SELECT id,name,category,unit,sku,current_stock,minimum_stock,track_inventory,active,notes,created_at,updated_at FROM inventory_items WHERE active=TRUE ORDER BY name'),
-    db.query('SELECT m.id,m.inventory_item_id,i.name AS item_name,m.movement_type,m.quantity,m.unit_cost,m.reference,m.notes,m.recorded_by,m.created_at FROM stock_movements m JOIN inventory_items i ON i.id=m.inventory_item_id ORDER BY m.created_at DESC LIMIT 300')
+    db.query('SELECT id,name,category,unit,sku,current_stock,minimum_stock,track_inventory,active,notes,is_demo,created_at,updated_at FROM inventory_items WHERE active=TRUE ORDER BY name'),
+    db.query('SELECT m.id,m.inventory_item_id,i.name AS item_name,m.movement_type,m.quantity,m.unit_cost,m.reference,m.notes,m.recorded_by,m.is_demo,m.created_at FROM stock_movements m JOIN inventory_items i ON i.id=m.inventory_item_id ORDER BY m.created_at DESC LIMIT 300')
    ]);
    return res.status(200).json({items:items.rows,movements:movements.rows});
   }
