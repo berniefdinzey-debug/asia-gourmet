@@ -13,8 +13,8 @@ export default async function handler(req,res){
   if(!['Administrador','Gerencia','Caja'].includes(user.role))return res.status(403).json({error:'No tienes permiso para cerrar caja.'});
   if(req.method==='GET'){
    const [payments,orders,closures]=await Promise.all([
-    db.query("SELECT payment_method,COUNT(*)::int AS transactions,COALESCE(SUM(amount),0)::numeric(14,2) AS amount FROM sales_payments WHERE created_at>=date_trunc('day',NOW()) GROUP BY payment_method ORDER BY payment_method"),
-    db.query("SELECT COUNT(*)::int AS orders,COALESCE(SUM(o.total-COALESCE(p.paid,0)),0)::numeric(14,2) AS pending FROM sales_orders o LEFT JOIN (SELECT sales_order_id,SUM(amount) paid FROM sales_payments GROUP BY sales_order_id) p ON p.sales_order_id=o.id WHERE o.created_at>=date_trunc('day',NOW())"),
+    db.query("SELECT payment_method,COUNT(*)::int AS transactions,COALESCE(SUM(amount),0)::numeric(14,2) AS amount FROM sales_payments WHERE is_demo=FALSE AND created_at>=date_trunc('day',NOW()) GROUP BY payment_method ORDER BY payment_method"),
+    db.query("SELECT COUNT(*)::int AS orders,COALESCE(SUM(o.total-COALESCE(p.paid,0)),0)::numeric(14,2) AS pending FROM sales_orders o LEFT JOIN (SELECT sales_order_id,SUM(amount) paid FROM sales_payments GROUP BY sales_order_id) p ON p.sales_order_id=o.id WHERE o.is_demo=FALSE AND o.created_at>=date_trunc('day',NOW())"),
     db.query("SELECT record_key,payload,created_at FROM app_records WHERE module='Cierre de caja' AND created_at>=date_trunc('day',NOW()) ORDER BY created_at DESC")
    ]);
    return res.status(200).json({payments:payments.rows,orders:orders.rows[0],closures:closures.rows.map(x=>({...x.payload,id:x.record_key,created_at:x.created_at}))});
@@ -22,8 +22,8 @@ export default async function handler(req,res){
   if(String(req.body?.action||'')!=='close')return res.status(400).json({error:'Acción no válida.'});
   const counted=Number(req.body?.counted_cash);
   if(!Number.isFinite(counted)||counted<0||counted>100000000)return res.status(400).json({error:'El efectivo contado no es válido.'});
-  const expected=await db.query("SELECT COALESCE(SUM(amount),0)::numeric(14,2) AS amount FROM sales_payments WHERE payment_method='CASH' AND created_at>=date_trunc('day',NOW())");
-  const totals=await db.query("SELECT COUNT(*)::int AS transactions,COALESCE(SUM(amount),0)::numeric(14,2) AS amount FROM sales_payments WHERE created_at>=date_trunc('day',NOW())");
+  const expected=await db.query("SELECT COALESCE(SUM(amount),0)::numeric(14,2) AS amount FROM sales_payments WHERE is_demo=FALSE AND payment_method='CASH' AND created_at>=date_trunc('day',NOW())");
+  const totals=await db.query("SELECT COUNT(*)::int AS transactions,COALESCE(SUM(amount),0)::numeric(14,2) AS amount FROM sales_payments WHERE is_demo=FALSE AND created_at>=date_trunc('day',NOW())");
   const cashExpected=Number(expected.rows[0].amount),totalPayments=Number(totals.rows[0].amount);
   const record={id:String(Date.now()),Responsable:user.username,Fecha:new Date().toISOString(),'Efectivo esperado':cashExpected,'Efectivo contado':counted,Diferencia:Number((counted-cashExpected).toFixed(2)),'Total cobrado':totalPayments,'Cantidad de cobros':Number(totals.rows[0].transactions),Observación:String(req.body?.notes||'').slice(0,500)};
   await db.query("INSERT INTO app_records(module,record_key,payload,created_by) VALUES('Cierre de caja',$1,$2::jsonb,$3)",[record.id,JSON.stringify(record),user.id]);
