@@ -5,16 +5,16 @@ const { Pool } = pg;
 
 const modulesByRole = {
   'Administrador': ['*'],
-  'Gerencia': ['Resumen','Punto de venta','Mesas','Pedidos','Reservaciones','Lista de espera','Comandas','Preparación','Cuentas pendientes','Cobros','Cierre de caja','Caja','Cuentas bancarias','Carta y precios','Mis cuentas','Menú QR','Inventario','Existencias','Entradas y salidas','Alertas de stock','Ingresos','Gastos','Reportes','Reportes fiscales','Personal','Turnos','Asistencia','Usuarios y permisos','Operaciones','Órdenes de entrega','Repartidores'],
-  'Recursos Humanos': ['Personal','Turnos','Asistencia'],
-  'HOST / Anfitrión': ['Mesas','Reservaciones','Lista de espera'],
-  'Camarero': ['Mesas','Mis mesas','Punto de venta','Nueva orden','Mis cuentas','Pedidos'],
-  'Cocina': ['Comandas','Preparación'],
-  'Caja': ['Caja','Cuentas pendientes','Cobros','Cierre de caja','Cuentas bancarias'],
-  'Almacén': ['Inventario','Existencias','Entradas y salidas','Alertas de stock'],
-  'Contabilidad': ['Ingresos','Gastos','Reportes','Reportes fiscales','Cobros','Cierre de caja'],
-  'Limpieza': ['Mesas pendientes','En limpieza','Mesas'],
-  'Delivery': ['Órdenes de entrega','Repartidores']
+  'Gerencia': ['Resumen','Punto de venta','Mesas','Pedidos','Reservaciones','Lista de espera','Comandas','Preparación','Cuentas pendientes','Cobros','Cierre de caja','Caja','Cuentas bancarias','Carta y precios','Mis cuentas','Menú QR','Inventario','Existencias','Entradas y salidas','Alertas de stock','Ingresos','Gastos','Reportes','Reportes fiscales','Personal','Turnos','Asistencia','Usuarios y permisos','Operaciones','Órdenes de entrega','Repartidores','Pase y alertas'],
+  'Recursos Humanos': ['Personal','Turnos','Asistencia','Pase y alertas'],
+  'HOST / Anfitrión': ['Mesas','Reservaciones','Lista de espera','Pase y alertas'],
+  'Camarero': ['Mesas','Mis mesas','Punto de venta','Nueva orden','Mis cuentas','Pedidos','Pase y alertas'],
+  'Cocina': ['Comandas','Preparación','Pase y alertas'],
+  'Caja': ['Caja','Cuentas pendientes','Cobros','Cierre de caja','Cuentas bancarias','Pase y alertas'],
+  'Almacén': ['Inventario','Existencias','Entradas y salidas','Alertas de stock','Pase y alertas'],
+  'Contabilidad': ['Ingresos','Gastos','Reportes','Reportes fiscales','Cobros','Cierre de caja','Pase y alertas'],
+  'Limpieza': ['Mesas pendientes','En limpieza','Mesas','Pase y alertas'],
+  'Delivery': ['Órdenes de entrega','Repartidores','Pase y alertas']
 };
 const allowedModules = new Set([...Object.values(modulesByRole).flat().filter(x => x !== '*'), 'Contenido del lobby', 'Administración de imágenes']);
 function pool() {
@@ -53,7 +53,7 @@ export default async function handler(req, res) {
     if (!user) return res.status(401).json({ error: 'Session expired.' });
     if (req.method === 'GET') {
       const module = String(req.query?.module || '');
-      if (!module || !allowedModules.has(module) || !canAccess(user, module)) {
+      if (!module || (user.role !== 'Administrador' && (!allowedModules.has(module) || !canAccess(user, module)))) {
         return res.status(403).json({ error: 'You do not have access to this module.' });
       }
       const result = await db.query(
@@ -66,7 +66,7 @@ export default async function handler(req, res) {
     }
     const action = String(req.body?.action || '');
     const module = String(req.body?.module || '');
-    if (!module || !allowedModules.has(module) || !canWrite(user, module, action)) {
+    if (!module || (user.role !== 'Administrador' && !allowedModules.has(module)) || !canWrite(user, module, action)) {
       return res.status(403).json({ error: 'You do not have permission to change this module.' });
     }
     if (action === 'upsert') {
