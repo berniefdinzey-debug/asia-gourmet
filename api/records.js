@@ -1,8 +1,8 @@
 import pg from 'pg';
-import { createHash } from 'node:crypto';
+import {getSessionUser} from '../server/session.js';
 
 const { Pool } = pg;
-const hash = value => createHash('sha256').update(value).digest('hex');
+
 const modulesByRole = {
   'Administrador': ['*'],
   'Gerencia': ['Resumen','Punto de venta','Mesas','Pedidos','Reservaciones','Lista de espera','Comandas','Preparación','Cuentas pendientes','Cobros','Cierre de caja','Caja','Cuentas bancarias','Carta y precios','Mis cuentas','Menú QR','Inventario','Existencias','Entradas y salidas','Alertas de stock','Ingresos','Gastos','Reportes','Reportes fiscales','Personal','Turnos','Asistencia','Usuarios y permisos','Operaciones','Órdenes de entrega','Repartidores'],
@@ -25,19 +25,8 @@ function pool() {
   });
   return globalThis.__asiaGourmetPool;
 }
-function getCookie(req) {
-  const part = String(req.headers.cookie || '').split(';').map(x => x.trim()).find(x => x.startsWith('ag_session='));
-  if (!part) return '';
-  try { return decodeURIComponent(part.slice('ag_session='.length)); } catch { return ''; }
-}
-async function getUser(req, db) {
-  const token = getCookie(req);
-  if (!token) return null;
-  const result = await db.query(
-    'SELECT u.id,u.username,u.role FROM app_sessions s JOIN app_users u ON u.id=s.user_id WHERE s.token_hash=$1 AND s.expires_at>NOW() AND u.is_active=TRUE',
-    [hash(token)]
-  );
-  return result.rows[0] || null;
+async function getUser(req,res,db) {
+  return getSessionUser(req,res,db);
 }
 function canAccess(user, module) {
   const allowed = modulesByRole[user.role] || [];
@@ -60,7 +49,7 @@ export default async function handler(req, res) {
   }
   try {
     const db = pool();
-    const user = await getUser(req, db);
+    const user = await getUser(req, res, db);
     if (!user) return res.status(401).json({ error: 'Session expired.' });
     if (req.method === 'GET') {
       const module = String(req.query?.module || '');
