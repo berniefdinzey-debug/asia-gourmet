@@ -64,10 +64,11 @@ const demoRecords={
 };
 const demoOrders=[
  {number:'AG-DEMO-001',table:'08',customer:'Cliente DEMO · Mesa 08',note:'Ejemplo de orden nueva.',status:'PENDING',total:650,payment:'UNPAID',items:[['Ramen miso',2,250],['Té frío de jazmín',1,150]]},
- {number:'AG-DEMO-002',table:'12',customer:'Cliente DEMO · Mesa 12',note:'Ejemplo de preparación en curso.',status:'IN_PREPARATION',total:1395,payment:'PAID',items:[['Combo Asia para compartir',1,1395]]},
- {number:'AG-DEMO-003',table:'04',customer:'Cliente DEMO · Mesa 04',note:'Ejemplo listo para que lo recoja el camarero.',status:'READY',total:875,payment:'PAID',items:[['Pollo teriyaki',1,575],['Arroz jazmín',2,150]]},
- {number:'AG-DEMO-004',table:'05',customer:'Cliente DEMO · Mesa 05',note:'Ejemplo de recogida ya confirmada.',status:'READY',total:480,payment:'PAID',picked:true,items:[['Roll tempura',1,480]]},
- {number:'AG-DEMO-005',table:null,customer:'Cliente DEMO · Delivery',note:'Ejemplo de pedido para entrega.',status:'PENDING',total:525,payment:'UNPAID',service:'DELIVERY',address:'Dirección de muestra · Gazcue',items:[['Pollo agridulce',1,525]]}
+ {number:'AG-DEMO-002',table:'12',customer:'Cliente DEMO · Mesa 12',note:'Ejemplo de preparación en curso.',status:'IN_PREPARATION',total:1395,payment:'PAID',paymentMethod:'TRANSFER',paymentAmount:1395,items:[['Combo Asia para compartir',1,1395]]},
+ {number:'AG-DEMO-003',table:'04',customer:'Cliente DEMO · Mesa 04',note:'Ejemplo listo para que lo recoja el camarero.',status:'READY',total:875,payment:'PAID',paymentMethod:'CARD',paymentAmount:875,items:[['Pollo teriyaki',1,575],['Arroz jazmín',2,150]]},
+ {number:'AG-DEMO-004',table:'05',customer:'Cliente DEMO · Mesa 05',note:'Ejemplo de recogida ya confirmada.',status:'READY',total:480,payment:'PAID',paymentMethod:'CASH',paymentAmount:480,picked:true,items:[['Roll tempura',1,480]]},
+ {number:'AG-DEMO-005',table:null,customer:'Cliente DEMO · Delivery',note:'Ejemplo de pedido para entrega.',status:'PENDING',total:525,payment:'UNPAID',service:'DELIVERY',address:'Dirección de muestra · Gazcue',items:[['Pollo agridulce',1,525]]},
+ {number:'AG-DEMO-006',table:'06',customer:'Cliente DEMO · Mesa 06',note:'Ejemplo de cuenta con abono parcial.',status:'READY',total:920,payment:'PARTIAL',paymentMethod:'DEPOSIT',paymentAmount:300,items:[['Tempura de vegetales',1,420],['Arroz especial',1,500]]}
 ];
 export default async function handler(req,res){
  res.setHeader('Cache-Control','no-store');
@@ -104,9 +105,16 @@ export default async function handler(req,res){
      orderId=created.rows[0].id;
      for(const item of sample.items)await db.query('INSERT INTO sales_order_items(sales_order_id,product_name,quantity,unit_price,line_total) VALUES($1,$2,$3,$4,$5)',[orderId,item[0],item[1],item[2],Number((item[1]*item[2]).toFixed(2))]);
     }
-    if(sample.payment==='PAID'){
-     const existing=await db.query('SELECT 1 FROM sales_payments WHERE sales_order_id=$1 AND is_demo=TRUE LIMIT 1',[orderId]);
-     if(!existing.rowCount)await db.query('INSERT INTO sales_payments(sales_order_id,amount,payment_method,reference,recorded_by,is_demo) VALUES($1,$2,$3,$4,$5,TRUE)',[orderId,sample.total,'CASH','DEMO-PAY-'+sample.number,'DEMO']);
+    if(sample.paymentMethod&&sample.paymentAmount>0){
+     const method=sample.paymentMethod;
+     const reference='DEMO-PAY-'+sample.number;
+     const existing=await db.query('SELECT id FROM sales_payments WHERE sales_order_id=$1 AND is_demo=TRUE ORDER BY id LIMIT 1',[orderId]);
+     if(existing.rowCount){
+      await db.query('UPDATE sales_payments SET amount=$1,payment_method=$2,reference=$3,recorded_by=$4 WHERE id=$5',[sample.paymentAmount,method,reference,'DEMO',existing.rows[0].id]);
+     }else{
+      await db.query('INSERT INTO sales_payments(sales_order_id,amount,payment_method,reference,recorded_by,is_demo) VALUES($1,$2,$3,$4,$5,TRUE)',[orderId,sample.paymentAmount,method,reference,'DEMO']);
+     }
+     await db.query('UPDATE sales_orders SET payment_status=$1,is_demo=TRUE WHERE id=$2',[sample.payment,orderId]);
     }
    }
    const item=await db.query("INSERT INTO inventory_items(name,category,unit,sku,current_stock,minimum_stock,track_inventory,active,notes,is_demo) VALUES('DEMO · Refresco en lata','Bebidas','unidad','ASIA-DEMO-001',2,5,TRUE,TRUE,'Producto de demostración. No corresponde a existencias reales.',TRUE) ON CONFLICT(sku) DO NOTHING RETURNING id");
