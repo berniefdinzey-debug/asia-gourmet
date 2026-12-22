@@ -122,6 +122,10 @@ function Dashboard({menuItems,updateMenuItem,addMenuItem,deleteMenuItem,categori
  const [recordsLoading,setRecordsLoading]=useState(false);
  const lastKnownOrderStatuses=useRef(null);
  const [readyAlerts,setReadyAlerts]=useState([]);
+ const [expoOrders,setExpoOrders]=useState(null);
+ const [expoLoading,setExpoLoading]=useState(false);
+ const [expoLoadError,setExpoLoadError]=useState('');
+ const [expoSyncAt,setExpoSyncAt]=useState(null);
  const [staffAlerts,setStaffAlerts]=useState([]);
  const seenStaffAlertIds=useRef(new Set());
  const demoSeedStarted=useRef(false);
@@ -155,6 +159,9 @@ function Dashboard({menuItems,updateMenuItem,addMenuItem,deleteMenuItem,categori
     }
    }
    lastKnownOrderStatuses.current=new Map(orders.map(order=>[String(order.id),order.Estado]));
+   setExpoOrders(orders);
+   setExpoSyncAt(new Date().toISOString());
+   setExpoLoadError('');
    setRecords(old=>({...old,'Pase y alertas':orders}));
   }else{
    setRecords(old=>({...old,'Comandas':orders,'Preparación':orders,'Mis cuentas':orders,'Órdenes de entrega':orders,'Cuentas pendientes':data.accounts||[],'Cobros':data.payments||[]}));
@@ -163,9 +170,19 @@ function Dashboard({menuItems,updateMenuItem,addMenuItem,deleteMenuItem,categori
  }
  useEffect(()=>{
   let active=true;
-  const orderPages=['Caja','Comandas','Preparación','Resumen','Cuentas pendientes','Cobros','Mis cuentas','Órdenes de entrega','Pase y alertas'];
+  if(page==='Pase y alertas'){
+   const load=async()=>{
+    if(active)setExpoLoading(true);
+    try{await refreshOrders(true);}
+    catch(error){if(active){setExpoLoadError(error.message);setNotice(error.message);}}
+    finally{if(active)setExpoLoading(false);}
+   };
+   load();const timer=window.setInterval(load,8000);
+   return()=>{active=false;window.clearInterval(timer);};
+  }
+  const orderPages=['Caja','Comandas','Preparación','Resumen','Cuentas pendientes','Cobros','Mis cuentas','Órdenes de entrega'];
   if(orderPages.includes(page)){
-   const load=()=>refreshOrders().catch(error=>{if(active)setNotice(error.message);});
+   const load=()=>refreshOrders(false).catch(error=>{if(active)setNotice(error.message);});
    load();const timer=window.setInterval(load,8000);
    return()=>{active=false;window.clearInterval(timer);};
   }
@@ -431,7 +448,7 @@ function Dashboard({menuItems,updateMenuItem,addMenuItem,deleteMenuItem,categori
    catch(error){setNotice(error.message);}
  }
  const count=s=>tables.filter(t=>t.status===s).length;
- const activeExpoOrders=(rows||[]).filter(order=>!['Entregado','Cancelado'].includes(order.Estado));
+ const activeExpoOrders=(expoOrders??rows??[]).filter(order=>!['Entregado','Cancelado'].includes(order.Estado));
  const expoGroups=[{status:'Pendiente',title:'Órdenes nuevas'},{status:'En preparación',title:'En preparación'},{status:'Listo',title:'Listas para recoger'},{status:'Recogida',title:'Recogidas confirmadas'}];
  const cashPendingRows=(records['Cuentas pendientes']||[]).filter(x=>!String(x.Estado||'').toLowerCase().includes('pagad'));
  const realCashPendingRows=cashPendingRows.filter(x=>!x.DEMO);
@@ -498,8 +515,10 @@ function Dashboard({menuItems,updateMenuItem,addMenuItem,deleteMenuItem,categori
    {page==='Punto de venta'&&<section className="panel pos-panel"><div className="panel-head"><div><span className="tag">VENTA · COMANDAS · CAJA</span><h2>Tomar pedido</h2><p>Selecciona la mesa, agrega productos y envía la orden directamente a cocina y a cuentas pendientes.</p></div><strong className="module-count">{posCart.reduce((n,x)=>n+x.qty,0)} artículos</strong></div><div className="pos-top-fields"><label>Tipo de servicio<select value={posServiceType} onChange={e=>setPosServiceType(e.target.value)}><option value="SALON">Consumo en salón</option><option value="TAKEAWAY">Para llevar</option><option value="DELIVERY">Delivery</option></select></label>{posServiceType==='SALON'&&<label>Mesa<select value={posTable} onChange={e=>setPosTable(e.target.value)}>{tables.map(t=><option value={t.id} key={t.id}>Mesa {t.id} · {t.status}</option>)}</select></label>}<label>Nombre del cliente<input value={posCustomer} onChange={e=>setPosCustomer(e.target.value)} placeholder="Opcional"/></label>{posServiceType==='DELIVERY'&&<label>Dirección de entrega<input value={posDeliveryAddress} onChange={e=>setPosDeliveryAddress(e.target.value)} placeholder="Dirección completa y referencia" required/></label>}</div><div className="pos-layout"><div className="pos-products"><h3>Productos del menú</h3><div className="pos-product-grid">{posProducts.map(p=><article className="pos-product" key={p.id}><div><b>{p.name}</b><strong>RD$ {p.price.toLocaleString('es-DO')}</strong></div><button type="button" className="primary" onClick={()=>addToCart(p)}>＋ Agregar</button></article>)}</div></div><aside className="pos-cart"><h3>Orden actual</h3>{posCart.length===0?<p className="pos-empty">Todavía no has agregado productos.</p>:posCart.map(item=><div className="pos-cart-row" key={item.id}><div><b>{tr(item.name,language)}</b><small>RD$ {item.price.toLocaleString('es-DO')} c/u</small></div><div className="pos-qty"><button type="button" onClick={()=>changeCartQty(item.id,-1)}>−</button><b>{item.qty}</b><button type="button" onClick={()=>changeCartQty(item.id,1)}>＋</button></div><strong>RD$ {(item.price*item.qty).toLocaleString('es-DO')}</strong></div>)}<label>Nota para cocina<textarea value={posNote} onChange={e=>setPosNote(e.target.value)} placeholder="Ej. sin cebolla, salsa aparte…"/></label><div className="pos-total"><span>Total de la cuenta</span><b>RD$ {posTotal.toLocaleString('es-DO')}</b></div><button type="button" className="primary pos-send" disabled={!posCart.length} onClick={sendPosOrder}>Enviar a cocina y Caja</button></aside></div><p className="module-warning">La orden se guarda en la base de datos y se envía a Cocina y Caja.</p></section>}
    {['Comandas','Preparación'].includes(page)&&<section className="panel kitchen-panel kitchen-screen"><div className="kitchen-screen-top"><div><span className="tag">MONITOR DE PRODUCCIÓN · ASIA GOURMET</span><h2>{tr(page==='Comandas'?'Pantalla de cocina':'Estación de preparación',language)}</h2><p>{tr("Órdenes recibidas",language)} · {tr("En preparación",language)} · {tr("Listas para entregar",language)}</p></div><div className="kitchen-live"><i/> COCINA ACTIVA</div></div><div className="kitchen-summary"><article><small>{tr("Órdenes recibidas",language)}</small><strong>{rows.length}</strong></article><article><small>{tr("En preparación",language)}</small><strong>{rows.filter(x=>x.Estado==='En preparación').length}</strong></article><article><small>{tr("Listas para entregar",language)}</small><strong>{rows.filter(x=>x.Estado==='Listo').length}</strong></article></div><div className="kitchen-orders">{rows.map(r=><article className="kitchen-order kitchen-ticket" key={r.id}><div className="kitchen-order-head"><div><small>ORDEN</small><b>{r['Número de orden']}</b></div><span>{r['Mesa']||'Preparación interna'} · {r['Servicio']||'Cocina'}</span><em className={'kitchen-status '+String(r['Estado']||'').toLowerCase().replaceAll(' ','-')}>{r['Estado']}</em></div><div className="kitchen-order-body">{page==='Comandas'?<><h3>{r['Platos']||r['Detalle']}</h3><p><b>Observaciones:</b> {r['Modificaciones']||'Sin modificaciones'}</p><small>Hora de entrada: {r['Hora']||'No registrada'}</small></>:<><h3>{r['Platos']||r['Plato']}</h3><p><b>Nota de cocina:</b> {r['Modificaciones']||'Sin modificaciones'}</p></>}</div><div className="kitchen-actions">{r['Estado']!=='En preparación'&&r['Estado']!=='Listo'&&<button className="primary" onClick={()=>updateKitchenStatus(r.id,'En preparación')}>{tr("Iniciar preparación",language)}</button>}{r['Estado']!=='Listo'&&<button className="kitchen-ready" onClick={()=>updateKitchenStatus(r.id,'Listo')}>{tr("Marcar listo",language)}</button>}{r['Estado']==='Listo'&&<span className="kitchen-complete">✓ {tr("LISTA PARA ENTREGAR",language)}</span>}</div></article>)}</div><p className="module-warning">Al marcar una comanda como lista se genera una cuenta pendiente sin marcarla como pagada. El total queda pendiente de cálculo si la orden no procede del punto de venta.</p></section>}
    {page==='Pase y alertas'&&<section className="panel kitchen-panel kitchen-screen expo-panel expo-kitchen-pass">
-    <div className="kitchen-screen-top"><div><span className="tag">MONITOR DE PRODUCCIÓN · ASIA GOURMET</span><h2>{tr('Pase de cocina y alertas',language)}</h2><p>Órdenes recibidas · En preparación · Listas para recoger · <span className="expo-live"><i/> EN VIVO</span></p></div><div className="expo-header-actions"><div className="kitchen-live"><i/> PASE ACTIVO</div><button type="button" className={desktopNotificationsEnabled?'expo-notify enabled':'expo-notify'} onClick={enableDesktopNotifications}>{desktopNotificationsEnabled?'✓ '+tr('Notificaciones activadas',language):tr('Activar notificaciones',language)}</button></div></div>
+    <div className="kitchen-screen-top"><div><span className="tag">MONITOR DE PRODUCCIÓN · ASIA GOURMET</span><h2>{tr('Pase de cocina y alertas',language)}</h2><p>Órdenes recibidas · En preparación · Listas para recoger · <span className="expo-live"><i/> EN VIVO</span></p><small className="expo-sync-status">{expoLoading?'Actualizando órdenes…':expoSyncAt?'Última actualización: '+new Date(expoSyncAt).toLocaleTimeString('es-DO'):'Esperando conexión con pedidos'}</small></div><div className="expo-header-actions"><div className="kitchen-live"><i/> PASE ACTIVO · {activeExpoOrders.length} ÓRDENES</div><button type="button" className="expo-manual-refresh" onClick={()=>{setExpoLoading(true);refreshOrders(true).catch(error=>{setExpoLoadError(error.message);setNotice(error.message);}).finally(()=>setExpoLoading(false));}}>↻ Actualizar ahora</button><button type="button" className={desktopNotificationsEnabled?'expo-notify enabled':'expo-notify'} onClick={enableDesktopNotifications}>{desktopNotificationsEnabled?'✓ '+tr('Notificaciones activadas',language):tr('Activar notificaciones',language)}</button></div></div>
     <p className="expo-help">La pantalla se actualiza automáticamente cada 8 segundos. Los pedidos de demostración están marcados como DEMO.</p>
+    {expoLoadError&&<div className="expo-load-error"><b>No se pudieron cargar las órdenes.</b><span>{expoLoadError}</span><button type="button" onClick={()=>{setExpoLoadError('');setExpoLoading(true);refreshOrders(true).catch(error=>setExpoLoadError(error.message)).finally(()=>setExpoLoading(false));}}>Reintentar conexión</button></div>}
+    {!expoLoadError&&expoSyncAt&&expoOrders?.length===0&&<div className="expo-load-error"><b>El servidor respondió, pero no devolvió órdenes para el pase.</b><span>Revisa que los pedidos estén guardados en este mismo restaurante y actualiza nuevamente.</span></div>}
     {readyAlerts.length>0&&<div className="expo-alert-banner"><div><b>🔔 Órdenes listas para recoger</b><span>{readyAlerts.map(order=>order['Número de orden']+' · '+(order.Mesa||'')).join('  |  ')}</span></div><button type="button" onClick={()=>setReadyAlerts([])}>×</button></div>}
     <div className="kitchen-summary expo-summary">
      <article><small>Órdenes nuevas</small><strong>{activeExpoOrders.filter(order=>order.Estado==='Pendiente').length}</strong></article>
