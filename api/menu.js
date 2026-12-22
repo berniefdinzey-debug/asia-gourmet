@@ -8,7 +8,7 @@ export default async function handler(req,res){
   const db=pool();
   const [menu,lobby]=await Promise.all([
    db.query("SELECT payload FROM app_records WHERE module='Carta y precios' ORDER BY updated_at DESC LIMIT 500"),
-   db.query("SELECT record_key,payload FROM app_records WHERE module='Contenido del lobby' ORDER BY updated_at DESC LIMIT 100")
+   db.query("SELECT record_key,payload FROM app_records WHERE module='Administración de imágenes' ORDER BY updated_at DESC LIMIT 100")
   ]);
   const items=menu.rows.map(x=>x.payload).filter(Boolean);
   const lobbyAssets={};
