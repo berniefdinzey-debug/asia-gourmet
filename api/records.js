@@ -16,7 +16,7 @@ const modulesByRole = {
   'Limpieza': ['Mesas pendientes','En limpieza','Mesas'],
   'Delivery': ['Órdenes de entrega','Repartidores']
 };
-const allowedModules = new Set(Object.values(modulesByRole).flat().filter(x => x !== '*'));
+const allowedModules = new Set([...Object.values(modulesByRole).flat().filter(x => x !== '*'), 'Contenido del lobby']);
 function pool() {
   if (!process.env.DATABASE_URL) throw new Error('Database not configured');
   if (!globalThis.__asiaGourmetPool) globalThis.__asiaGourmetPool = new Pool({
@@ -33,7 +33,7 @@ function canAccess(user, module) {
   return allowed.includes('*') || allowed.includes(module);
 }
 function canWrite(user, module, action) {
-  if (['Cuentas bancarias','Carta y precios','Usuarios y permisos'].includes(module)) {
+  if (['Cuentas bancarias','Carta y precios','Usuarios y permisos','Contenido del lobby'].includes(module)) {
     return user.role === 'Administrador';
   }
   if (canAccess(user, module)) return true;
