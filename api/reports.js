@@ -30,7 +30,7 @@ export default async function handler(req,res){
   `;
   const q=await db.query(buildReportQuery('month'));
   const today=await db.query(buildReportQuery('day'));
-  const examples=await db.query("SELECT module,record_key,payload FROM app_records WHERE COALESCE((payload->>'DEMO')::boolean,FALSE)=TRUE AND module IN ('Ingresos','Gastos') ORDER BY module,record_key LIMIT 20");
+  const examples=await db.query("SELECT module,record_key,payload FROM app_records WHERE COALESCE((payload->>'DEMO')::boolean,FALSE)=TRUE AND module IN ('Ingresos','Gastos','Reportes fiscales') ORDER BY module,record_key LIMIT 20");
   return res.status(200).json({month:q.rows,today:today.rows,examples:examples.rows.map(row=>({module:row.module,...row.payload})),generatedAt:new Date().toISOString(),currency:'DOP'});
  }catch(error){console.error('Asia Gourmet reports error:',error?.message||'unknown');return res.status(503).json({error:'No se pudieron generar los reportes.'});}
 }
