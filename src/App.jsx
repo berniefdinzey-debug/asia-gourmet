@@ -692,9 +692,9 @@ function App(){
   {name:'Combos',desc:'Combinaciones para una persona o para compartir',image:(lobbyAssets['category:Combos']||'https://images.unsplash.com/photo-1617196034796-73dfa7b1fd56?auto=format&fit=crop&w=900&q=85')}
  ];
  const isMenuPage=window.location.pathname.replace(/\/+$/,'')==='/menu';
- if(isMenuPage) return <TranslateTree language={language}><div className="ag-book-page">
+ if(isMenuPage) return <TranslateTree language={language}><div className="ag-book-page" style={lobbyAssets['menu-background']?{'--ag-menu-background':"url("+lobbyAssets['menu-background']+")"}:undefined}>
   <div className="ag-book-top"><a href="/">← Asia Gourmet</a><span>ASIA GOURMET · CARTA DIGITAL</span><div className="ag-languages"><button className={language==='es'?'selected':''} onClick={()=>setLanguage('es')}>ES</button><button className={language==='en'?'selected':''} onClick={()=>setLanguage('en')}>EN</button><button className={language==='zh'?'selected':''} onClick={()=>setLanguage('zh')}>中文</button></div></div>
-  <header className="ag-book-cover"><span className="ag-book-seal">鳥居</span><p>ASIA GOURMET · SANTO DOMINGO</p><h1>Nuestra carta</h1><span>中餐 · SUSHI · SABORES DE ASIA</span><small>Precios de referencia en RD$. Confirmar disponibilidad y precios vigentes al ordenar.</small></header>
+  <header className="ag-book-cover" style={lobbyAssets['menu-cover-background']?{'--ag-menu-cover-background':"url("+lobbyAssets['menu-cover-background']+")"}:undefined}><span className="ag-book-seal">鳥居</span><p>ASIA GOURMET · SANTO DOMINGO</p><h1>Nuestra carta</h1><span>中餐 · SUSHI · SABORES DE ASIA</span><small>Precios de referencia en RD$. Confirmar disponibilidad y precios vigentes al ordenar.</small></header>
   <nav className="ag-book-index" aria-label="Categorías de la carta">{categories.map((cat,index)=><button type="button" key={cat.name} className={menuCategoryIndex===index?'active':''} onClick={()=>setMenuCategoryIndex(index)}>{cat.name}</button>)}</nav>
   <main className="ag-single-page">
    <div className="ag-single-page-head"><span>篇章 {String(menuCategoryIndex+1).padStart(2,'0')} · ASIA GOURMET</span><h2>{categories[menuCategoryIndex].name}</h2><p>{categories[menuCategoryIndex].desc}</p></div>
@@ -713,7 +713,7 @@ function App(){
    <div className="ag-header-actions"><div className="ag-languages" aria-label="Seleccionar idioma"><button className={language==='es'?'selected':''} onClick={()=>setLanguage('es')}>🇪🇸 Español</button><button className={language==='en'?'selected':''} onClick={()=>setLanguage('en')}>🇺🇸 English</button><button className={language==='zh'?'selected':''} onClick={()=>setLanguage('zh')}>🇨🇳 中文</button></div><button className="ag-admin-button" onClick={()=>setShowAdmin(true)}>{copy.admin}</button></div>
   </header>
   <main>
-   <section className="ag-hero" id="inicio">
+   <section className="ag-hero" id="inicio" style={lobbyAssets['lobby-background']?{backgroundImage:"linear-gradient(90deg,rgba(5,13,8,.96) 0%,rgba(8,24,15,.88) 43%,rgba(8,18,12,.48) 100%),url("+lobbyAssets['lobby-background']+")"}:undefined}>
     <div className="ag-hero-copy"><span className="ag-eyebrow">{slides[slide].eyebrow[language]}</span><p className="ag-welcome">{copy.welcome}</p><h1>{slides[slide].title[language]}</h1><p className="ag-hero-description">{slides[slide].desc[language]}</p><a className="ag-gold-button" href="/menu">{copy.seeMenu} <span>→</span></a></div>
     <div className="ag-hero-visual"><img className="ag-hero-photo" src={slides[slide].photo} alt="Especialidades asiáticas de Asia Gourmet" onError={handleImageError} fetchPriority="high"/><div className="ag-hero-photo-shade"></div><div className="ag-hero-photo-caption"><span>ASIA GOURMET</span><b>Una experiencia de sabor</b></div></div>
     <div className="ag-slide-controls"><button aria-label="Imagen anterior" onClick={()=>setSlide((slide+slides.length-1)%slides.length)}>‹</button><div>{slides.map((s,i)=><button key={s.image} aria-label={'Mostrar imagen '+(i+1)} className={slide===i?'active':''} onClick={()=>setSlide(i)}></button>)}</div><button aria-label="Imagen siguiente" onClick={()=>setSlide((slide+1)%slides.length)}>›</button></div>
