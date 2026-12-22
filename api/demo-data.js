@@ -12,6 +12,7 @@ function cookie(req){
  try{return decodeURIComponent(p.slice(10));}catch{return '';}
 }
 const demoRecords={
+ 'Mesas':Array.from({length:20},(_,index)=>{const id=index+1,occupied=[4,8,12].includes(id),cleaning=id===5;const seats=({1:2,2:2,3:4,4:4,5:6,6:2,7:4,8:4,9:2,10:6,11:4,12:8,13:2,14:4,15:4,16:6,17:2,18:4,19:6,20:8})[id];return {id,seats,status:cleaning?'Pendiente de limpieza':occupied?'Ocupada':'Disponible',guests:occupied?({4:2,8:3,12:5})[id]:0,server:occupied?'camarero01':'',DEMO:true};}),
  'Personal':[
   {id:'DEMO-STAFF-001',Nombre:'Carlos Pérez',Puesto:'Camarero',Teléfono:'809-555-0101',Estado:'Activo',DEMO:true},
   {id:'DEMO-STAFF-002',Nombre:'María Santos',Puesto:'Camarera',Teléfono:'809-555-0102',Estado:'Activo',DEMO:true},
