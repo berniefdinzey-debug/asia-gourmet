@@ -117,12 +117,29 @@ export default async function handler(req,res){
      await db.query('UPDATE sales_orders SET payment_status=$1,is_demo=TRUE WHERE id=$2',[sample.payment,orderId]);
     }
    }
-   const item=await db.query("INSERT INTO inventory_items(name,category,unit,sku,current_stock,minimum_stock,track_inventory,active,notes,is_demo) VALUES('DEMO · Refresco en lata','Bebidas','unidad','ASIA-DEMO-001',2,5,TRUE,TRUE,'Producto de demostración. No corresponde a existencias reales.',TRUE) ON CONFLICT(sku) DO NOTHING RETURNING id");
-   let inventoryId=item.rows[0]?.id;
-   if(!inventoryId){const existing=await db.query("SELECT id FROM inventory_items WHERE sku='ASIA-DEMO-001' AND is_demo=TRUE LIMIT 1");inventoryId=existing.rows[0]?.id;}
-   if(inventoryId){
-    const movement=await db.query("SELECT 1 FROM stock_movements WHERE inventory_item_id=$1 AND reference='DEMO-STOCK-001' AND is_demo=TRUE LIMIT 1",[inventoryId]);
-    if(!movement.rowCount)await db.query("INSERT INTO stock_movements(inventory_item_id,movement_type,quantity,unit_cost,reference,notes,recorded_by,is_demo) VALUES($1,'PURCHASE',2,45,'DEMO-STOCK-001','Entrada de ejemplo DEMO; no modifica inventario real.','DEMO',TRUE)",[inventoryId]);
+   const demoInventory=[
+    {name:'DEMO · Refresco en lata',category:'Bebidas',unit:'unidad',sku:'ASIA-DEMO-001',stock:2,minimum:5,moves:[['PURCHASE',2,45,'DEMO-STOCK-001','Entrada de ejemplo']]},
+    {name:'DEMO · Arroz jazmín',category:'Secos',unit:'kg',sku:'ASIA-DEMO-002',stock:20,minimum:5,moves:[['PURCHASE',20,55,'DEMO-STOCK-002','Compra de ejemplo']]},
+    {name:'DEMO · Pollo fresco',category:'Proteínas',unit:'kg',sku:'ASIA-DEMO-003',stock:3,minimum:5,moves:[['PURCHASE',10,180,'DEMO-STOCK-003','Compra de ejemplo'],['SALE',7,180,'DEMO-STOCK-004','Consumo de cocina de ejemplo']]},
+    {name:'DEMO · Vegetales mixtos',category:'Vegetales',unit:'kg',sku:'ASIA-DEMO-004',stock:6,minimum:4,moves:[['PURCHASE',8,95,'DEMO-STOCK-005','Compra de ejemplo'],['LOSS',2,95,'DEMO-STOCK-006','Merma de ejemplo']]}
+   ];
+   for(const sample of demoInventory){
+    const inserted=await db.query(
+     'INSERT INTO inventory_items(name,category,unit,sku,current_stock,minimum_stock,track_inventory,active,notes,is_demo) VALUES($1,$2,$3,$4,$5,$6,TRUE,TRUE,$7,TRUE) ON CONFLICT(sku) DO NOTHING RETURNING id',
+     [sample.name,sample.category,sample.unit,sample.sku,sample.stock,sample.minimum,'Producto de demostración; no corresponde a existencias reales.']
+    );
+    const existing=await db.query('SELECT id FROM inventory_items WHERE sku=$1 AND is_demo=TRUE LIMIT 1',[sample.sku]);
+    const inventoryId=inserted.rows[0]?.id||existing.rows[0]?.id;
+    if(inventoryId){
+     for(const move of sample.moves){
+      const [type,quantity,cost,reference,note]=move;
+      const prior=await db.query('SELECT 1 FROM stock_movements WHERE inventory_item_id=$1 AND reference=$2 AND is_demo=TRUE LIMIT 1',[inventoryId,reference]);
+      if(!prior.rowCount)await db.query(
+       'INSERT INTO stock_movements(inventory_item_id,movement_type,quantity,unit_cost,reference,notes,recorded_by,is_demo) VALUES($1,$2,$3,$4,$5,$6,$7,TRUE)',
+       [inventoryId,type,quantity,cost,reference,note+' DEMO; no modifica existencias reales.','DEMO']
+      );
+     }
+    }
    }
    await db.query('COMMIT');
    return res.status(200).json({ok:true,message:'Datos de demostración listos. Los ejemplos están identificados como DEMO y excluidos de los totales financieros reales.',records:recordCount,employees:demoRecords.Personal.length,sales:demoOrders.length,inventoryItems:item.rowCount});
