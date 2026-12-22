@@ -1,7 +1,7 @@
 import pg from 'pg';
 import { randomBytes, createHash, scrypt as scryptCallback, timingSafeEqual } from 'node:crypto';
 import { promisify } from 'node:util';
-import {getSessionUser} from '../server/session.js';
+import {getSessionUser,normalizeRole} from '../server/session.js';
 
 const { Pool } = pg;
 const scrypt = promisify(scryptCallback);
@@ -52,7 +52,7 @@ function setSessionCookie(res, token, maxAge) {
     '; Path=/; HttpOnly; Secure; SameSite=Strict; Max-Age=' + maxAge);
 }
 function safeUser(row) {
-  return { username: row.username, displayName: row.display_name, role: row.role, mustChangePassword: row.must_change_password };
+  return { username: row.username, displayName: row.display_name, role: normalizeRole(row.role), mustChangePassword: row.must_change_password };
 }
 async function currentUser(req, db, res) {
   return getSessionUser(req, res, db);
