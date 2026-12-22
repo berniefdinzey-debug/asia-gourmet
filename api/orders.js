@@ -77,6 +77,7 @@ export default async function handler(req,res){
    if(!Number.isSafeInteger(id)||id<=0)return res.status(400).json({error:'Pedido inválido.'});
    const q=await db.query("UPDATE sales_orders SET picked_up_at=NOW(),picked_up_by=$2,updated_at=NOW() WHERE id=$1 AND status='READY' AND picked_up_at IS NULL AND service_type IN ('SALON','TAKEAWAY') RETURNING id,order_number",[id,user.id]);
    if(!q.rowCount)return res.status(409).json({error:'La orden ya no está lista para recoger o ya fue recogida.'});
+   await db.query('UPDATE app_notifications SET read_at=NOW() WHERE order_id=$1 AND read_at IS NULL',[id]);
    return res.status(200).json({ok:true,order_number:q.rows[0].order_number});
   }
   if(action==='update-delivery'){
