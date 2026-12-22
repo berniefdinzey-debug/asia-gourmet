@@ -1,16 +1,12 @@
 import pg from 'pg';
-import {createHash} from 'node:crypto';
-const {Pool}=pg,hash=v=>createHash('sha256').update(v).digest('hex');
+import {getSessionUser} from '../server/session.js';
+const {Pool}=pg;
 function pool(){
  if(!process.env.DATABASE_URL)throw new Error('Database not configured');
  if(!globalThis.__asiaGourmetPool)globalThis.__asiaGourmetPool=new Pool({connectionString:process.env.DATABASE_URL,max:3,idleTimeoutMillis:10000,connectionTimeoutMillis:5000});
  return globalThis.__asiaGourmetPool;
 }
-function cookie(req){
- const p=String(req.headers.cookie||'').split(';').map(x=>x.trim()).find(x=>x.startsWith('ag_session='));
- if(!p)return '';
- try{return decodeURIComponent(p.slice(10));}catch{return '';}
-}
+
 const demoRecords={
  'Mesas':Array.from({length:20},(_,index)=>{const id=index+1,occupied=[4,8,12].includes(id),cleaning=id===5;const seats=({1:2,2:2,3:4,4:4,5:6,6:2,7:4,8:4,9:2,10:6,11:4,12:8,13:2,14:4,15:4,16:6,17:2,18:4,19:6,20:8})[id];return {id,seats,status:cleaning?'Pendiente de limpieza':occupied?'Ocupada':'Disponible',guests:occupied?({4:2,8:3,12:5})[id]:0,server:occupied?'camarero01':'',DEMO:true};}),
  'Personal':[
@@ -75,10 +71,7 @@ export default async function handler(req,res){
  if(req.method!=='POST'){res.setHeader('Allow','POST');return res.status(405).json({error:'Method not allowed'});}
  const db=pool();
  try{
-  const token=cookie(req);
-  if(!token)return res.status(401).json({error:'Session expired.'});
-  const auth=await db.query('SELECT u.id,u.role FROM app_sessions s JOIN app_users u ON u.id=s.user_id WHERE s.token_hash=$1 AND s.expires_at>NOW() AND u.is_active=TRUE',[hash(token)]);
-  const actor=auth.rows[0];
+  const actor=await getSessionUser(req,res,db);
   if(!actor)return res.status(401).json({error:'Session expired.'});
   if(actor.role!=='Administrador')return res.status(403).json({error:'Solo el administrador puede preparar los datos de demostración.'});
   await db.query('BEGIN');
