@@ -1,6 +1,7 @@
 import pg from 'pg';
 import { randomBytes, createHash, scrypt as scryptCallback, timingSafeEqual } from 'node:crypto';
 import { promisify } from 'node:util';
+import {getSessionUser} from '../server/session.js';
 
 const { Pool } = pg;
 const scrypt = promisify(scryptCallback);
@@ -53,14 +54,8 @@ function setSessionCookie(res, token, maxAge) {
 function safeUser(row) {
   return { username: row.username, displayName: row.display_name, role: row.role, mustChangePassword: row.must_change_password };
 }
-async function currentUser(req, db) {
-  const token = cookies(req)[SESSION_COOKIE];
-  if (!token) return null;
-  const result = await db.query(
-    'SELECT u.id,u.username,u.display_name,u.role,u.must_change_password FROM app_sessions s JOIN app_users u ON u.id=s.user_id WHERE s.token_hash=$1 AND s.expires_at>NOW() AND u.is_active=TRUE',
-    [hash(token)]
-  );
-  return result.rows[0] || null;
+async function currentUser(req, db, res) {
+  return getSessionUser(req, res, db);
 }
 export default async function handler(req, res) {
   res.setHeader('Cache-Control', 'no-store');
@@ -102,7 +97,7 @@ export default async function handler(req, res) {
       return res.status(200).json({ok:true,user:safeUser(user)});
     }
     if (action === 'me' && req.method === 'GET') {
-      const user = await currentUser(req,db);
+      const user = await currentUser(req,db,res);
       if (!user) return res.status(401).json({authenticated:false});
       return res.status(200).json({authenticated:true,user:safeUser(user)});
     }
