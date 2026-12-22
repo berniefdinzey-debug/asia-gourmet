@@ -1,15 +1,14 @@
 import pg from 'pg';
-import {createHash} from 'node:crypto';
-const {Pool}=pg,hash=v=>createHash('sha256').update(v).digest('hex');
+import {getSessionUser} from '../server/session.js';
+const {Pool}=pg;
 function pool(){if(!process.env.DATABASE_URL)throw new Error('Database not configured');if(!globalThis.__asiaGourmetPool)globalThis.__asiaGourmetPool=new Pool({connectionString:process.env.DATABASE_URL,max:3,idleTimeoutMillis:10000,connectionTimeoutMillis:5000});return globalThis.__asiaGourmetPool;}
-function cookie(req){const p=String(req.headers.cookie||'').split(';').map(x=>x.trim()).find(x=>x.startsWith('ag_session='));if(!p)return '';try{return decodeURIComponent(p.slice(10));}catch{return '';}}
+
 export default async function handler(req,res){
  res.setHeader('Cache-Control','no-store');
  if(req.method!=='GET'){res.setHeader('Allow','GET');return res.status(405).json({error:'Method not allowed'});}
  try{
-  const db=pool(),token=cookie(req);if(!token)return res.status(401).json({error:'Session expired.'});
-  const auth=await db.query('SELECT u.role FROM app_sessions s JOIN app_users u ON u.id=s.user_id WHERE s.token_hash=$1 AND s.expires_at>NOW() AND u.is_active=TRUE',[hash(token)]);
-  const role=auth.rows[0]?.role;if(!['Administrador','Gerencia','Contabilidad'].includes(role))return res.status(403).json({error:'No tienes permiso para consultar reportes.'});
+  const db=pool(),actor=await getSessionUser(req,res,db);if(!actor)return res.status(401).json({error:'Session expired.'});
+  const role=actor.role;if(!['Administrador','Gerencia','Contabilidad'].includes(role))return res.status(403).json({error:'No tienes permiso para consultar reportes.'});
   const buildReportQuery=period=>`
    SELECT module,COUNT(*)::int AS records,COALESCE(SUM(amount),0)::numeric(14,2) AS amount
    FROM (
