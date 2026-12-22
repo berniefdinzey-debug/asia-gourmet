@@ -419,7 +419,8 @@ function Dashboard({menuItems,updateMenuItem,addMenuItem,deleteMenuItem,categori
 function App(){
  const [slide,setSlide]=useState(0);
  const [showAdmin,setShowAdmin]=useState(false);
- const [language,setLanguageState]=useState(()=>{try{const saved=window.localStorage.getItem('asia-gourmet-language');return ['es','en','zh'].includes(saved)?saved:'es';}catch{return 'es';}});\n const setLanguage=next=>{setLanguageState(next);try{window.localStorage.setItem('asia-gourmet-language',next);}catch{}};
+ const [language,setLanguageState]=useState(()=>{try{const saved=window.localStorage.getItem('asia-gourmet-language');return ['es','en','zh'].includes(saved)?saved:'es';}catch{return 'es';}});
+ const setLanguage=next=>{setLanguageState(next);try{window.localStorage.setItem('asia-gourmet-language',next);}catch{}};
  const [menuCategoryIndex,setMenuCategoryIndex]=useState(0);
  const [authUser,setAuthUser]=useState(null);
  const [authChecked,setAuthChecked]=useState(false);
