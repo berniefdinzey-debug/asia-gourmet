@@ -10,7 +10,7 @@ async function getUser(req,db){const token=cookie(req);if(!token)return null;con
 function orderView(row){
  const items=Array.isArray(row.items)?row.items:[];
  const total=Number(row.total||0),paid=(row.payments||[]).reduce((sum,p)=>sum+Number(p.amount||0),0),due=Math.max(0,total-paid);
- return {id:String(row.id),'Número de orden':row.order_number,'Servicio':({SALON:'Salón',TAKEAWAY:'Para llevar',DELIVERY:'Delivery'})[row.service_type]||'Salón','Dirección':row.delivery_address||'','Estado de entrega':row.delivery_status||'NONE','Mesa':row.table_number||'Servicio','Mesa / orden':(row.table_number?'Mesa '+row.table_number:'Servicio')+' / '+row.order_number,'Cliente':row.customer_name||'Cliente','Camarero':row.waiter_name||'—','Platos':items.map(x=>Number(x.quantity)+' × '+x.product_name).join(' · '),'Modificaciones':row.kitchen_note||'Sin modificaciones','Hora':new Date(row.created_at).toLocaleTimeString('es-DO',{hour:'2-digit',minute:'2-digit'}),'Estado':statusOut[row.status]||row.status,'Total':due,'Total original':total,'Monto pagado':paid,'Monto':'RD$ '+due.toLocaleString('es-DO'),'Referencia':row.order_number,'Estado de pago':row.payment_status};
+ return {id:String(row.id),'Número de orden':row.order_number,'Servicio':({SALON:'Salón',TAKEAWAY:'Para llevar',DELIVERY:'Delivery'})[row.service_type]||'Salón','Dirección':row.delivery_address||'','Estado de entrega':row.delivery_status||'NONE','Mesa':row.table_number?'Mesa '+row.table_number:(row.service_type==='DELIVERY'?'Delivery':'Para llevar'),'Mesa / orden':(row.table_number?'Mesa '+row.table_number:'Servicio')+' / '+row.order_number,'Cliente':row.customer_name||'Cliente','Camarero':row.waiter_name||'Sin asignar','Platos':items.map(x=>Number(x.quantity)+' × '+x.product_name).join(' · '),'Modificaciones':row.kitchen_note||'Sin modificaciones','Hora':new Date(row.created_at).toLocaleTimeString('es-DO',{hour:'2-digit',minute:'2-digit'}),'Estado':row.picked_up_at?'Recogida':(statusOut[row.status]||row.status),'Hora de recogida':row.picked_up_at?new Date(row.picked_up_at).toLocaleTimeString('es-DO',{hour:'2-digit',minute:'2-digit'}):'','Total':due,'Total original':total,'Monto pagado':paid,'Monto':'RD$ '+due.toLocaleString('es-DO'),'Referencia':row.order_number,'Estado de pago':row.payment_status};
 }
 export default async function handler(req,res){
  res.setHeader('Cache-Control','no-store');
@@ -34,7 +34,7 @@ export default async function handler(req,res){
     FROM sales_orders o LEFT JOIN sales_order_items i ON i.sales_order_id=o.id LEFT JOIN app_users u ON u.id=o.created_by
     ${ownership} GROUP BY o.id,u.display_name ORDER BY o.created_at DESC LIMIT 500
    `,params);
-   const orders=q.rows.map(orderView);
+   const orders=q.rows.map(row=>({...orderView(row),'Asignado a mí':String(row.created_by||'')===String(user.id)}));
    const payments=q.rows.flatMap(row=>(row.payments||[]).map(p=>({id:String(p.id),Referencia:p.reference||row.order_number,Cliente:row.customer_name||'Cliente',Monto:'RD$ '+Number(p.amount).toLocaleString('es-DO'),'Método de pago':({CASH:'Efectivo',CARD:'Tarjeta',TRANSFER:'Transferencia',DEPOSIT:'Depósito'})[p.payment_method]||p.payment_method,created_at:p.created_at})));
    return res.status(200).json({orders,accounts:orders.filter(o=>!['PAID','VOID'].includes(o['Estado de pago'])),payments});
   }
@@ -74,8 +74,8 @@ export default async function handler(req,res){
    if(!['Administrador','Gerencia','Camarero'].includes(role))return res.status(403).json({error:'Solo el camarero asignado, gerencia o administración puede confirmar la recogida.'});
    const id=Number(req.body?.id);
    if(!Number.isSafeInteger(id)||id<=0)return res.status(400).json({error:'Pedido inválido.'});
-   const q=await db.query("UPDATE sales_orders SET status='DELIVERED',updated_at=NOW() WHERE id=$1 AND status='READY' AND service_type IN ('SALON','TAKEAWAY') RETURNING id,order_number",[id]);
-   if(!q.rowCount)return res.status(409).json({error:'La orden ya no está lista para recoger o no corresponde a un pedido de salón.'});
+   const q=await db.query("UPDATE sales_orders SET picked_up_at=NOW(),picked_up_by=$2,updated_at=NOW() WHERE id=$1 AND status='READY' AND picked_up_at IS NULL AND service_type IN ('SALON','TAKEAWAY') AND ($3 <> 'Camarero' OR created_by=$2) RETURNING id,order_number",[id,user.id,role]);
+   if(!q.rowCount)return res.status(409).json({error:role==='Camarero'?'Esta orden no está asignada a tu usuario o ya fue recogida.':'La orden ya no está lista para recoger o no corresponde a un pedido de salón.'});
    return res.status(200).json({ok:true,order_number:q.rows[0].order_number});
   }
   if(action==='update-delivery'){
