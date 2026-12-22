@@ -517,3 +517,17 @@
 .expo-order .demo-chip{background:#362b18;border-color:#b58a3e;color:#f6d88d}
 @media(max-width:900px){.expo-lanes{grid-template-columns:1fr}.expo-header-actions{justify-content:flex-start}}
 @media(max-width:650px){.expo-kitchen-pass .kitchen-screen-top{align-items:flex-start}.expo-header-actions{width:100%;justify-content:flex-start}.expo-header-actions .expo-notify{width:100%}.expo-order-bottom button{flex:1 1 100%}.expo-summary{grid-template-columns:1fr}}
+
+/* Persistent waiter notifications appear across every staff workspace */
+.staff-alerts-global{margin:0 0 16px;padding:12px 14px;border:1px solid #c59a42;border-left:5px solid #d6a83c;border-radius:9px;background:linear-gradient(120deg,#fff7df,#fffdf6);color:#523918;box-shadow:0 6px 18px #5b3b1010}
+.staff-alerts-title{display:flex;align-items:center;gap:8px;font-size:11px;font-weight:900;letter-spacing:.7px;color:#704b17;margin-bottom:8px}
+.staff-alerts-title b{display:grid;place-items:center;min-width:21px;height:21px;border-radius:20px;background:#d8a947;color:#fff}
+.staff-alert-item{display:flex;align-items:center;justify-content:space-between;gap:14px;padding:9px 0;border-top:1px solid #ead9ad}
+.staff-alert-item:first-of-type{border-top:0}
+.staff-alert-item>div{display:grid;gap:3px;min-width:0}
+.staff-alert-item strong{font-size:13px;color:#503719}
+.staff-alert-item span{font-size:12px;color:#6b5534;line-height:1.4}
+.staff-alert-item small{font-size:10px;color:#9a8058}
+.staff-alert-item button{flex:0 0 auto;border:1px solid #b98b35;border-radius:6px;background:#fff;color:#684818;padding:7px 10px;font-size:10px;font-weight:900;cursor:pointer}
+.staff-alert-item button:hover{background:#fff0c9}
+@media(max-width:620px){.staff-alert-item{align-items:flex-start;flex-direction:column}.staff-alert-item button{width:100%}}
