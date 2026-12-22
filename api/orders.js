@@ -10,7 +10,7 @@ async function getUser(req,db){const token=cookie(req);if(!token)return null;con
 function orderView(row){
  const items=Array.isArray(row.items)?row.items:[];
  const total=Number(row.total||0),paid=(row.payments||[]).reduce((sum,p)=>sum+Number(p.amount||0),0),due=Math.max(0,total-paid);
- return {id:String(row.id),'Número de orden':row.order_number,'Servicio':({SALON:'Salón',TAKEAWAY:'Para llevar',DELIVERY:'Delivery'})[row.service_type]||'Salón','Dirección':row.delivery_address||'','Estado de entrega':row.delivery_status||'NONE','Mesa':row.table_number?'Mesa '+row.table_number:(row.service_type==='DELIVERY'?'Delivery':'Para llevar'),'Mesa / orden':(row.table_number?'Mesa '+row.table_number:'Servicio')+' / '+row.order_number,'Cliente':row.customer_name||'Cliente','Camarero':row.waiter_name||'Sin asignar','Platos':items.map(x=>Number(x.quantity)+' × '+x.product_name).join(' · '),'Modificaciones':row.kitchen_note||'Sin modificaciones','Hora':new Date(row.created_at).toLocaleTimeString('es-DO',{hour:'2-digit',minute:'2-digit'}),'Estado':row.picked_up_at?'Recogida':(statusOut[row.status]||row.status),'Hora de recogida':row.picked_up_at?new Date(row.picked_up_at).toLocaleTimeString('es-DO',{hour:'2-digit',minute:'2-digit'}):'','Total':due,'Total original':total,'Monto pagado':paid,'Monto':'RD$ '+due.toLocaleString('es-DO'),'Referencia':row.order_number,'Estado de pago':row.payment_status};
+ return {id:String(row.id),DEMO:Boolean(row.is_demo),'Número de orden':row.order_number,'Servicio':({SALON:'Salón',TAKEAWAY:'Para llevar',DELIVERY:'Delivery'})[row.service_type]||'Salón','Dirección':row.delivery_address||'','Estado de entrega':row.delivery_status||'NONE','Mesa':row.table_number?'Mesa '+row.table_number:(row.service_type==='DELIVERY'?'Delivery':'Para llevar'),'Mesa / orden':(row.table_number?'Mesa '+row.table_number:'Servicio')+' / '+row.order_number,'Cliente':row.customer_name||'Cliente','Camarero':row.is_demo?'Carlos Pérez (DEMO)':(row.waiter_name||'Sin asignar'),'Recogida por':row.picked_up_by_name||'','Platos':items.map(x=>Number(x.quantity)+' × '+x.product_name).join(' · '),'Modificaciones':row.kitchen_note||'Sin modificaciones','Hora':new Date(row.created_at).toLocaleTimeString('es-DO',{hour:'2-digit',minute:'2-digit'}),'Estado':row.picked_up_at?'Recogida':(statusOut[row.status]||row.status),'Hora de recogida':row.picked_up_at?new Date(row.picked_up_at).toLocaleTimeString('es-DO',{hour:'2-digit',minute:'2-digit'}):'','Total':due,'Total original':total,'Monto pagado':paid,'Monto':'RD$ '+due.toLocaleString('es-DO'),'Referencia':row.order_number,'Estado de pago':row.payment_status};
 }
 export default async function handler(req,res){
  res.setHeader('Cache-Control','no-store');
@@ -30,12 +30,13 @@ export default async function handler(req,res){
    const q=await db.query(`
     SELECT o.*,u.display_name AS waiter_name,
      COALESCE(json_agg(json_build_object('product_name',i.product_name,'quantity',i.quantity,'unit_price',i.unit_price,'line_total',i.line_total)) FILTER(WHERE i.id IS NOT NULL),'[]'::json) AS items,
-     COALESCE((SELECT json_agg(json_build_object('id',p.id,'amount',p.amount,'payment_method',p.payment_method,'reference',p.reference,'created_at',p.created_at) ORDER BY p.created_at DESC) FROM sales_payments p WHERE p.sales_order_id=o.id),'[]'::json) AS payments
-    FROM sales_orders o LEFT JOIN sales_order_items i ON i.sales_order_id=o.id LEFT JOIN app_users u ON u.id=o.created_by
-    ${ownership} GROUP BY o.id,u.display_name ORDER BY o.created_at DESC LIMIT 500
+     COALESCE((SELECT json_agg(json_build_object('id',p.id,'amount',p.amount,'payment_method',p.payment_method,'reference',p.reference,'created_at',p.created_at,'is_demo',p.is_demo) ORDER BY p.created_at DESC) FROM sales_payments p WHERE p.sales_order_id=o.id),'[]'::json) AS payments,
+     pu.display_name AS picked_up_by_name
+    FROM sales_orders o LEFT JOIN sales_order_items i ON i.sales_order_id=o.id LEFT JOIN app_users u ON u.id=o.created_by LEFT JOIN app_users pu ON pu.id=o.picked_up_by
+    ${ownership} GROUP BY o.id,u.display_name,pu.display_name ORDER BY o.created_at DESC LIMIT 500
    `,params);
    const orders=q.rows.map(row=>({...orderView(row),'Asignado a mí':String(row.created_by||'')===String(user.id)}));
-   const payments=q.rows.flatMap(row=>(row.payments||[]).map(p=>({id:String(p.id),Referencia:p.reference||row.order_number,Cliente:row.customer_name||'Cliente',Monto:'RD$ '+Number(p.amount).toLocaleString('es-DO'),'Método de pago':({CASH:'Efectivo',CARD:'Tarjeta',TRANSFER:'Transferencia',DEPOSIT:'Depósito'})[p.payment_method]||p.payment_method,created_at:p.created_at})));
+   const payments=q.rows.flatMap(row=>(row.payments||[]).map(p=>({id:String(p.id),DEMO:Boolean(p.is_demo||row.is_demo),Referencia:p.reference||row.order_number,Cliente:row.customer_name||'Cliente',Monto:'RD$ '+Number(p.amount).toLocaleString('es-DO'),'Método de pago':({CASH:'Efectivo',CARD:'Tarjeta',TRANSFER:'Transferencia',DEPOSIT:'Depósito'})[p.payment_method]||p.payment_method,created_at:p.created_at})));
    return res.status(200).json({orders,accounts:orders.filter(o=>!['PAID','VOID'].includes(o['Estado de pago'])),payments});
   }
   const action=String(req.body?.action||'');
@@ -74,8 +75,8 @@ export default async function handler(req,res){
    if(!['Administrador','Gerencia','Camarero'].includes(role))return res.status(403).json({error:'Solo el camarero asignado, gerencia o administración puede confirmar la recogida.'});
    const id=Number(req.body?.id);
    if(!Number.isSafeInteger(id)||id<=0)return res.status(400).json({error:'Pedido inválido.'});
-   const q=await db.query("UPDATE sales_orders SET picked_up_at=NOW(),picked_up_by=$2,updated_at=NOW() WHERE id=$1 AND status='READY' AND picked_up_at IS NULL AND service_type IN ('SALON','TAKEAWAY') AND ($3 <> 'Camarero' OR created_by=$2) RETURNING id,order_number",[id,user.id,role]);
-   if(!q.rowCount)return res.status(409).json({error:role==='Camarero'?'Esta orden no está asignada a tu usuario o ya fue recogida.':'La orden ya no está lista para recoger o no corresponde a un pedido de salón.'});
+   const q=await db.query("UPDATE sales_orders SET picked_up_at=NOW(),picked_up_by=$2,updated_at=NOW() WHERE id=$1 AND status='READY' AND picked_up_at IS NULL AND service_type IN ('SALON','TAKEAWAY') RETURNING id,order_number",[id,user.id]);
+   if(!q.rowCount)return res.status(409).json({error:'La orden ya no está lista para recoger o ya fue recogida.'});
    return res.status(200).json({ok:true,order_number:q.rows[0].order_number});
   }
   if(action==='update-delivery'){
@@ -93,8 +94,9 @@ export default async function handler(req,res){
    if(!Number.isSafeInteger(id)||id<=0||!Number.isFinite(amount)||amount<=0||!method)return res.status(400).json({error:'Revisa monto y método de pago.'});
    await db.query('BEGIN');
    try{
-    const order=await db.query('SELECT id,total,payment_status FROM sales_orders WHERE id=$1 FOR UPDATE',[id]);
+    const order=await db.query('SELECT id,total,payment_status,is_demo FROM sales_orders WHERE id=$1 FOR UPDATE',[id]);
     if(!order.rowCount||order.rows[0].payment_status==='VOID')throw new Error('La cuenta no está disponible para cobro.');
+    if(order.rows[0].is_demo)throw new Error('Esta cuenta es de demostración; no se permiten cobros reales.');
     const paid=await db.query('SELECT COALESCE(SUM(amount),0)::numeric AS amount FROM sales_payments WHERE sales_order_id=$1',[id]);
     const due=Number(order.rows[0].total)-Number(paid.rows[0].amount);
     if(amount>due+0.009)throw new Error('El monto supera el balance pendiente.');
