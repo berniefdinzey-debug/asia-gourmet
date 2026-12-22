@@ -137,7 +137,7 @@ function Dashboard({menuItems,updateMenuItem,addMenuItem,deleteMenuItem,categori
  const [desktopNotificationsEnabled,setDesktopNotificationsEnabled]=useState(()=>typeof window!=='undefined'&&'Notification'in window&&window.Notification.permission==='granted');
  async function uploadImageFile(file){
   if(!file)return '';
-  if(!/^image\\/(jpeg|png|webp)$/i.test(file.type||''))throw new Error('Selecciona una imagen JPG, PNG o WEBP.');
+  if(!/^image\/(jpeg|png|webp)$/i.test(file.type||''))throw new Error('Selecciona una imagen JPG, PNG o WEBP.');
   const bitmap=await createImageBitmap(file);
   const scale=Math.min(1,1200/Math.max(bitmap.width,bitmap.height));
   const canvas=document.createElement('canvas');canvas.width=Math.max(1,Math.round(bitmap.width*scale));canvas.height=Math.max(1,Math.round(bitmap.height*scale));
