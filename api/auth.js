@@ -102,7 +102,7 @@ export default async function handler(req, res) {
       return res.status(200).json({authenticated:true,user:safeUser(user)});
     }
     if (action === 'change-password' && req.method === 'POST') {
-      const user = await currentUser(req,db);
+      const user = await currentUser(req,db,res);
       if (!user) return res.status(401).json({error:'Session expired.'});
       const password = String(req.body?.newPassword || '');
       if (password.length < 10 || password.length > 256) return res.status(400).json({error:'La nueva contraseña debe tener al menos 10 caracteres.'});
