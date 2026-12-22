@@ -50,3 +50,5 @@ export async function getSessionUser(req,res,db){
   res.setHeader('Set-Cookie','ag_session='+encodeURIComponent(token)+'; Path=/; HttpOnly; Secure; SameSite=Strict; Max-Age='+Math.floor(SESSION_MS/1000));
   return {...user,role:normalizeRole(user.role)};
 }
+
+// Role normalization is shared by API authorization and the authenticated client profile.
