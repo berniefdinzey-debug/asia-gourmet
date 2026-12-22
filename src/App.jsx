@@ -122,6 +122,8 @@ function Dashboard({menuItems,updateMenuItem,addMenuItem,deleteMenuItem,categori
  const [recordsLoading,setRecordsLoading]=useState(false);
  const lastKnownOrderStatuses=useRef(null);
  const [readyAlerts,setReadyAlerts]=useState([]);
+ const [staffAlerts,setStaffAlerts]=useState([]);
+ const seenStaffAlertIds=useRef(new Set());
  const demoSeedStarted=useRef(false);
  const [desktopNotificationsEnabled,setDesktopNotificationsEnabled]=useState(()=>typeof window!=='undefined'&&'Notification'in window&&window.Notification.permission==='granted');
  async function persistRecord(module,record){
@@ -368,13 +370,20 @@ function Dashboard({menuItems,updateMenuItem,addMenuItem,deleteMenuItem,categori
   catch(error){setNotice('No se pudo activar las notificaciones del navegador.');}
  }
  async function notifyAssignedWaiter(order){
-  const waiter=order.Camarero||'Camarero sin asignar';
-  const message='Aviso para '+waiter+': la orden '+order['Número de orden']+' de '+(order.Mesa||'la mesa')+' está lista para recoger.';
-  setNotice(message);
-  if('Notification'in window){
-   try{let permission=window.Notification.permission;if(permission==='default')permission=await window.Notification.requestPermission();if(permission==='granted')new window.Notification('ASIA GOURMET · '+waiter,{body:message});}
-   catch(error){}
-  }
+  try{
+   const response=await fetch('/api/notifications',{method:'POST',credentials:'include',headers:{'Content-Type':'application/json'},body:JSON.stringify({action:'notify-order',order_id:Number(order.id)})});
+   const data=await response.json().catch(()=>({}));
+   if(!response.ok)throw new Error(data.error||'No se pudo avisar al camarero.');
+   setNotice(data.message||'Aviso enviado al camarero asignado.');
+  }catch(error){setNotice(error.message);}
+ }
+ async function markStaffAlertRead(id){
+  try{
+   const response=await fetch('/api/notifications',{method:'POST',credentials:'include',headers:{'Content-Type':'application/json'},body:JSON.stringify({action:'mark-read',id:Number(id)})});
+   const data=await response.json().catch(()=>({}));
+   if(!response.ok)throw new Error(data.error||'No se pudo marcar el aviso.');
+   setStaffAlerts(current=>current.filter(item=>String(item.id)!==String(id)));
+  }catch(error){setNotice(error.message);}
  }
 
  const role=authUser.role;
@@ -387,6 +396,26 @@ function Dashboard({menuItems,updateMenuItem,addMenuItem,deleteMenuItem,categori
    .then(data=>{setNotice('Datos de demostración listos: '+data.employees+' empleados, '+data.sales+' ventas y ejemplos en los módulos.');return fetch('/api/records?module=Mesas',{credentials:'include'});}).then(async response=>{const result=await response.json().catch(()=>({}));if(response.ok&&result.records?.length)setTables(result.records);})
    .catch(error=>{demoSeedStarted.current=false;setNotice(error.message);});
  },[authUser.username,role]);
+ useEffect(()=>{
+  let active=true;
+  const load=()=>fetch('/api/notifications',{credentials:'include',cache:'no-store'}).then(async response=>({response,data:await response.json().catch(()=>({}))})).then(({response,data})=>{
+   if(!active)return;
+   if(!response.ok)throw new Error(data.error||'No se pudieron consultar los avisos.');
+   const notifications=data.notifications||[];
+   setStaffAlerts(notifications);
+   for(const alert of notifications){
+    const key=String(alert.id);
+    if(seenStaffAlertIds.current.has(key))continue;
+    seenStaffAlertIds.current.add(key);
+    setNotice('🔔 '+alert.body);
+    if(typeof window!=='undefined'&&'Notification'in window&&window.Notification.permission==='granted'){
+     new window.Notification('ASIA GOURMET · '+alert.title,{body:alert.body});
+    }
+   }
+  }).catch(error=>{if(active)setNotice(error.message);});
+  load();const timer=window.setInterval(load,8000);
+  return()=>{active=false;window.clearInterval(timer);};
+ },[authUser.username]);
  const available=useMemo(()=>tables.filter(t=>t.status==='Disponible').sort((a,b)=>a.seats-b.seats),[tables]);
  async function assign(id){
    const t=tables.find(x=>x.id===id);
@@ -421,6 +450,7 @@ function Dashboard({menuItems,updateMenuItem,addMenuItem,deleteMenuItem,categori
   <main className="main">
    <header><div><span className="eyebrow">{tr("Operaciones",language).toUpperCase()} / {tr(role,language).toUpperCase()}</span><h1>{tr(page,language)}</h1></div><div className="header-right"><span className="live-dot"></span> ASIA GOURMET</div></header>
    <div className="notice">{notice}</div>
+   {staffAlerts.length>0&&<section className="staff-alerts-global" aria-live="polite"><div className="staff-alerts-title">🔔 AVISOS PARA ESTE CAMARERO <b>{staffAlerts.length}</b></div>{staffAlerts.map(alert=><article className="staff-alert-item" key={alert.id}><div><strong>{alert.title}</strong><span>{alert.body}</span><small>{alert.created_at?new Date(alert.created_at).toLocaleTimeString('es-DO',{hour:'2-digit',minute:'2-digit'}):''}</small></div><button type="button" onClick={()=>markStaffAlertRead(alert.id)}>Marcar visto</button></article>)}</section>}
    {page==='Resumen' && <><section className="stats">
     <div className="stat"><small>{tr("Mesas disponibles",language)}</small><strong>{count('Disponible')}</strong></div>
     <div className="stat"><small>{tr("Mesas ocupadas",language)}</small><strong>{count('Ocupada')}</strong></div>
