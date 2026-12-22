@@ -13,9 +13,9 @@ export default async function handler(req,res){
   const buildReportQuery=period=>`
    SELECT module,COUNT(*)::int AS records,COALESCE(SUM(amount),0)::numeric(14,2) AS amount
    FROM (
-    SELECT 'Comandas'::text AS module,total AS amount,created_at FROM sales_orders
+    SELECT 'Comandas'::text AS module,total AS amount,created_at FROM sales_orders WHERE is_demo=FALSE
     UNION ALL
-    SELECT 'Cobros'::text AS module,amount,created_at FROM sales_payments
+    SELECT 'Cobros'::text AS module,amount,created_at FROM sales_payments WHERE is_demo=FALSE
     UNION ALL
     SELECT module,
      CASE
@@ -23,13 +23,14 @@ export default async function handler(req,res){
       WHEN regexp_replace(COALESCE(payload->>'Monto',''),'[^0-9.]','','g') ~ '^[0-9]+(\\\\.[0-9]+)?$'
        THEN regexp_replace(COALESCE(payload->>'Monto',''),'[^0-9.]','','g')::numeric
       ELSE 0 END AS amount,created_at
-    FROM app_records WHERE module IN ('Gastos','Ingresos')
+    FROM app_records WHERE module IN ('Gastos','Ingresos') AND COALESCE((payload->>'DEMO')::boolean,FALSE)=FALSE
    ) activity
    WHERE created_at>=date_trunc('${period}',NOW())
    GROUP BY module ORDER BY module
   `;
   const q=await db.query(buildReportQuery('month'));
   const today=await db.query(buildReportQuery('day'));
-  return res.status(200).json({month:q.rows,today:today.rows,generatedAt:new Date().toISOString(),currency:'DOP'});
+  const examples=await db.query("SELECT module,record_key,payload FROM app_records WHERE COALESCE((payload->>'DEMO')::boolean,FALSE)=TRUE AND module IN ('Ingresos','Gastos') ORDER BY module,record_key LIMIT 20");
+  return res.status(200).json({month:q.rows,today:today.rows,examples:examples.rows.map(row=>({module:row.module,...row.payload})),generatedAt:new Date().toISOString(),currency:'DOP'});
  }catch(error){console.error('Asia Gourmet reports error:',error?.message||'unknown');return res.status(503).json({error:'No se pudieron generar los reportes.'});}
 }
