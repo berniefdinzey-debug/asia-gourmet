@@ -1,12 +1,11 @@
 import pg from 'pg';
-import {createHash} from 'node:crypto';
-const {Pool}=pg,hash=v=>createHash('sha256').update(v).digest('hex');
+import {getSessionUser} from '../server/session.js';
+const {Pool}=pg;
 const statusIn={Pendiente:'PENDING','En preparación':'IN_PREPARATION',Listo:'READY',Entregado:'DELIVERED',Cancelado:'CANCELLED'};
 const statusOut={PENDING:'Pendiente',IN_PREPARATION:'En preparación',READY:'Listo',DELIVERED:'Entregado',CANCELLED:'Cancelado'};
 const methodIn={Efectivo:'CASH',Tarjeta:'CARD',Transferencia:'TRANSFER',Depósito:'DEPOSIT',CASH:'CASH',CARD:'CARD',TRANSFER:'TRANSFER',DEPOSIT:'DEPOSIT'};
 function pool(){if(!process.env.DATABASE_URL)throw new Error('Database not configured');if(!globalThis.__asiaGourmetPool)globalThis.__asiaGourmetPool=new Pool({connectionString:process.env.DATABASE_URL,max:3,idleTimeoutMillis:10000,connectionTimeoutMillis:5000});return globalThis.__asiaGourmetPool;}
-function cookie(req){const p=String(req.headers.cookie||'').split(';').map(x=>x.trim()).find(x=>x.startsWith('ag_session='));if(!p)return '';try{return decodeURIComponent(p.slice(10));}catch{return '';}}
-async function getUser(req,db){const token=cookie(req);if(!token)return null;const q=await db.query('SELECT u.id,u.username,u.role FROM app_sessions s JOIN app_users u ON u.id=s.user_id WHERE s.token_hash=$1 AND s.expires_at>NOW() AND u.is_active=TRUE',[hash(token)]);return q.rows[0]||null;}
+async function getUser(req,res,db){return getSessionUser(req,res,db);}
 function orderView(row){
  const items=Array.isArray(row.items)?row.items:[];
  const total=Number(row.total||0),paid=(row.payments||[]).reduce((sum,p)=>sum+Number(p.amount||0),0),due=Math.max(0,total-paid);
@@ -17,7 +16,7 @@ export default async function handler(req,res){
  if(!['GET','POST'].includes(req.method)){res.setHeader('Allow','GET, POST');return res.status(405).json({error:'Method not allowed'});}
  const db=pool();
  try{
-  const user=await getUser(req,db);if(!user)return res.status(401).json({error:'Session expired.'});
+  const user=await getUser(req,res,db);if(!user)return res.status(401).json({error:'Session expired.'});
   const role=user.role;
   if(req.method==='GET'){
    const staffRoles=['Administrador','Gerencia','Recursos Humanos','HOST / Anfitrión','Camarero','Cocina','Caja','Almacén','Contabilidad','Limpieza','Delivery'];
