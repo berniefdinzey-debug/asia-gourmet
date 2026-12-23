@@ -12,14 +12,14 @@ export default function StaffAccess({ onLogin, onBack }) {
   async function submitPin(value = pin) {
     if (value.length !== 4 || busy) return;
     setBusy(true); setError("");
-    try { onLogin(await loginWithStaffPin(value)); }
+    try { const session = await loginWithStaffPin(value); if (!session?.user || !session?.token) throw new Error("El acceso fue validado, pero no se recibió la sesión completa."); onLogin({ ...session.user, token: session.token, expires_at: session.expires_at }); }
     catch (e) { setError(e.message); setPin(""); }
     finally { setBusy(false); }
   }
   async function submitPassword(e) {
     e.preventDefault(); if (busy) return;
     setBusy(true); setError("");
-    try { onLogin(await loginWithPassword(username, password)); }
+    try { const session = await loginWithPassword(username, password); if (!session?.user || !session?.token) throw new Error("El acceso fue validado, pero no se recibió la sesión completa."); onLogin({ ...session.user, token: session.token, expires_at: session.expires_at }); }
     catch (e) { setError(e.message); }
     finally { setBusy(false); }
   }
