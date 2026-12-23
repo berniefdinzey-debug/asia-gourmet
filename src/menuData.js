@@ -22,6 +22,11 @@ const photos={
 "Olla caliente y banquetes":"https://images.unsplash.com/photo-1569718212165-3a8278d5f624?auto=format&fit=crop&w=900&q=85"
 };
 const dishPhotos={
+  5:"https://coupleeatsfood.com/wp-content/uploads/2022/04/Chinese-Fried-Shrimps-3.jpg",
+  10:"https://image.delishkitchen.tv/recipe/364340387277439389/1.jpg?version=1712563022",
+  12:"https://mycooktes.ru/uploads/images/topic/2017/08/10/d885123e1d_1000x.jpg",
+  13:"https://food.fnr.sndimg.com/content/dam/images/food/fullset/2025/06/05/FNK_Hot-Sour-Soup_s4x3.jpg.rend.hgtvcom.1280.1280.suffix/1749148693482.webp",
+  14:"https://backoffice.taptouch.net/upload/images/7dff58abf9e804b0561ba7cfd0c587e0.png",
   19:"https://tb-static.uber.com/prod/image-proc/processed_images/b9b7f52e7209eda3d77285f53f05263b/a19bb09692310dfd41e49a96c424b3a6.jpeg",
   51:"https://images.squarespace-cdn.com/content/v1/5e9a7dfe88532d74bdce78a3/74f353e1-aefb-41c4-8301-67fb772f4071/M.%2BJaptang.jpg?format=1500w",
   56:"https://d1w7312wesee68.cloudfront.net/CNYGAAQwMfhU_Jh6LTEwqFhQMnP9oMsoTHp5czjxu04/resize%3Afit%3A720%3A720/plain/s3%3A/toasttab/menu_service/restaurants/25eb2571-7a87-4b79-9117-f5b3dcc44c49/MenuItem/18860ce2-9d9b-4d59-b3ba-f656f3a3c88a.png",
