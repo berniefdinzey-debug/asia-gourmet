@@ -71,7 +71,7 @@ export default function DigitalMenu({ menuItems = [], categories = [], language 
         <div className="ag-single-page-head"><span>篇章 {String(safeIndex+1).padStart(2,'0')} · ASIA GOURMET</span><h2>{isSpecial ? (categoryZh[category.name] || category.name) : category.name}</h2><p>{isSpecial ? '亚洲美食精选传统佳肴' : category.desc}</p></div>
         <div className="ag-single-page-items">
           {items.map(item=><article className="ag-page-dish" key={item.id}>
-            <img src={item.image || category.image} alt={item.name} loading="lazy" onError={e=>{e.currentTarget.onerror=null;e.currentTarget.src=category.image || 'https://images.unsplash.com/photo-1547592180-85f173990554?auto=format&fit=crop&w=500&q=70';}}/>
+            {item.image && <img src={item.image} alt={item.name} loading="lazy" onError={e=>{e.currentTarget.onerror=null;e.currentTarget.style.display="none";}}/>}
             <div className="ag-page-dish-copy"><h3>{isSpecial ? (itemZh[item.id] || item.name) : item.name}</h3><p>{isSpecial ? '' : (item.description || 'Preparado al estilo de Asia Gourmet.')}</p></div>
             <strong>{money(item.price)}{item.unit && item.unit!=='plato' ? (isSpecial ? ' / ' + ({libra:'磅', 'media unidad':'半只', porción:'份', verificar:'待确认'}[item.unit] || item.unit) : ' / '+item.unit) : ''}</strong>
           </article>)}
