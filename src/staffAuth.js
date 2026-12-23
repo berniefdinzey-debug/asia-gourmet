@@ -24,3 +24,15 @@ export const assignStaffPin = (token, userId, pin) =>
   callAuth({ action: "set_pin", user_id: userId, pin }, token);
 
 export const listStaffUsers = (token) => callAuth({ action: "list_users" }, token);
+
+const OPERATIONS_URL = `${SUPABASE_URL}/functions/v1/restaurant-operations`;
+export async function callRestaurantOperation(token, payload) {
+  const response = await fetch(OPERATIONS_URL, {
+    method: "POST",
+    headers: { "Content-Type": "application/json", apikey: SUPABASE_KEY, Authorization: `Bearer ${token}` },
+    body: JSON.stringify(payload),
+  });
+  const result = await response.json().catch(() => ({}));
+  if (!response.ok) throw new Error(result.error || "No se pudo completar la operación.");
+  return result;
+}
