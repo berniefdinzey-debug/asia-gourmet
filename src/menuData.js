@@ -22,6 +22,14 @@ const photos={
 "Olla caliente y banquetes":"https://images.unsplash.com/photo-1569718212165-3a8278d5f624?auto=format&fit=crop&w=900&q=85"
 };
 const dishPhotos={
+  19:"https://tb-static.uber.com/prod/image-proc/processed_images/b9b7f52e7209eda3d77285f53f05263b/a19bb09692310dfd41e49a96c424b3a6.jpeg",
+  44:"https://images.squarespace-cdn.com/content/v1/5e9a7dfe88532d74bdce78a3/74f353e1-aefb-41c4-8301-67fb772f4071/M.%2BJaptang.jpg",
+  51:"https://images.squarespace-cdn.com/content/v1/5e9a7dfe88532d74bdce78a3/74f353e1-aefb-41c4-8301-67fb772f4071/M.%2BJaptang.jpg?format=1500w",
+  56:"https://d1w7312wesee68.cloudfront.net/CNYGAAQwMfhU_Jh6LTEwqFhQMnP9oMsoTHp5czjxu04/resize%3Afit%3A720%3A720/plain/s3%3A/toasttab/menu_service/restaurants/25eb2571-7a87-4b79-9117-f5b3dcc44c49/MenuItem/18860ce2-9d9b-4d59-b3ba-f656f3a3c88a.png",
+  64:"https://itsonly.recipes/images/recipeimages/traditional-beef-and-broccoli.webp",
+  65:"https://www.nestlegoodnes.com/ph/sites/default/files/styles/1_91_1_1200px_width_metatag/public/srh_recipes/3285aaf50d8471b2e5e75d074b1a0cef.png?itok=zlob9MTl",
+  98:"https://www.patee.ru/r/x6/1c/3d/6e/640m.jpg",
+
   137:"https://imgservice.suning.cn/uimg1/b2c/image/sud4dK3Nfspd7OF9aeM-iQ.jpg_800w_800h_4e_80Q_is",
   146:"https://www.asiaodysseytravel.com/images/china-tours/group-tours/twice-cooked-pork-1-700.jpg",
   159:"https://cdn.macaro-ni.jp/image/summary/80/80225/d84b4d1b59aceb6d67874633c8da03d9.jpg?p=1x1",
