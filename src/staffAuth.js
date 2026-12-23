@@ -22,3 +22,5 @@ export const loginWithPassword = (username, password) =>
   callAuth({ action: "password_login", username, password });
 export const assignStaffPin = (token, userId, pin) =>
   callAuth({ action: "set_pin", user_id: userId, pin }, token);
+
+export const listStaffUsers = (token) => callAuth({ action: "list_users" }, token);
