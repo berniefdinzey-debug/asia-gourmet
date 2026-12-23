@@ -354,3 +354,18 @@
 @media(max-width:640px){.staff-access-card{padding:22px}.staff-pin-row{align-items:stretch;flex-direction:column}.staff-pin-set input{flex:1;width:auto}}
 
 .table-shape.paid{background:radial-gradient(circle at 35% 28%,#f1dfa0,#c5a044 75%);border-color:#9d7a30;color:#493a25}
+
+
+/* Menú público ligero: categorías seleccionables y QR visible */
+.ag-category-strip{display:flex;flex-wrap:wrap;justify-content:center;gap:9px;padding:18px clamp(14px,4vw,48px);background:#0b1510}
+.ag-category-pill,.ag-menu-category-tabs button{border:1px solid #b99549;border-radius:999px;background:#14251a;color:#f5e8c7;padding:10px 15px;font:inherit;font-size:12px;font-weight:700;cursor:pointer}
+.ag-category-pill.selected,.ag-menu-category-tabs button.selected{background:#a51f2b;border-color:#e4c16a;color:#fff}
+.ag-menu-category-tabs{display:flex;flex-wrap:wrap;justify-content:center;gap:8px;max-width:1160px;margin:22px auto 30px}
+.ag-menu-catalog{min-height:180px}
+.ag-menu-category{margin:12px 0 30px}
+.ag-menu-qr-inline{display:flex;align-items:center;justify-content:center;gap:18px;max-width:1160px;margin:28px auto 0;padding:15px 18px;border:1px solid #b99549;border-radius:10px;background:#14251a;text-align:left}
+.ag-menu-qr-inline>div{display:grid;gap:6px}
+.ag-menu-qr-inline b{font-size:12px;letter-spacing:1px;color:#f0d17b}
+.ag-menu-qr-inline span{font-size:11px;color:#d1d9ce}
+.ag-menu-qr-inline img{display:block;width:112px;height:112px;object-fit:contain;padding:6px;background:#fff;border-radius:6px}
+@media(max-width:560px){.ag-category-strip{justify-content:flex-start;flex-wrap:nowrap;overflow-x:auto;scrollbar-width:thin}.ag-category-pill{white-space:nowrap;flex:0 0 auto}.ag-menu-category-tabs{justify-content:flex-start;flex-wrap:nowrap;overflow-x:auto;padding-bottom:8px}.ag-menu-category-tabs button{white-space:nowrap;flex:0 0 auto}.ag-menu-qr-inline{justify-content:space-between;padding:12px}.ag-menu-qr-inline img{width:90px;height:90px}}
