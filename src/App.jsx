@@ -1,4 +1,4 @@
-import React, { useEffect, useMemo, useState } from 'react';
+import React, { useEffect, useMemo, useRef, useState } from 'react';
 import { INITIAL_MENU_ITEMS, MENU_CATEGORIES } from './menuData.js';
 import StaffAccess from './StaffAccess.jsx';
 import StaffPinAdmin from './StaffPinAdmin.jsx';
@@ -300,6 +300,7 @@ function Dashboard({menuItems,updateMenuItem,addMenuItem,categories,language,set
 function App(){
  const [slide,setSlide]=useState(0);
  const [showAdmin,setShowAdmin]=useState(false);
+ const [authUser,setAuthUser]=useState(null);
  const [language,setLanguage]=useState('es');
  useEffect(()=>{const timer=window.setInterval(()=>setSlide(current=>(current+1)%3),5500);return()=>window.clearInterval(timer);},[]);
  const slides=[
@@ -314,7 +315,8 @@ function App(){
  };
  const copy=t[language];
  const [menuItems,setMenuItems]=useState(()=>{try{const saved=localStorage.getItem('asiaGourmetMenuItems');return saved?JSON.parse(saved):INITIAL_MENU_ITEMS;}catch{return INITIAL_MENU_ITEMS;}});
- useEffect(()=>{try{localStorage.setItem('asiaGourmetMenuItems',JSON.stringify(menuItems));}catch(error){console.error('No se pudo guardar el menú en este navegador',error);}},[menuItems]);
+ const menuStorageReady=useRef(false);
+ useEffect(()=>{if(!menuStorageReady.current){menuStorageReady.current=true;return;}try{localStorage.setItem('asiaGourmetMenuItems',JSON.stringify(menuItems));}catch(error){console.error('No se pudo guardar el menú en este navegador',error);}},[menuItems]);
  const [activeCarta,setActiveCarta]=useState('Carta Principal');
  const [selectedMenuCategory,setSelectedMenuCategory]=useState('Entradas');
  const updateMenuItem=(id,field,value)=>setMenuItems(items=>items.map(item=>item.id===id?{...item,[field]:field==='price'?(value===''?null:Number(value)):value}:item));
