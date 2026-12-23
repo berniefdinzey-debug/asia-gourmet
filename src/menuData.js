@@ -22,6 +22,13 @@ const photos={
 "Olla caliente y banquetes":"https://images.unsplash.com/photo-1569718212165-3a8278d5f624?auto=format&fit=crop&w=900&q=85"
 };
 const dishPhotos={
+  2:"https://snapcalorie-webflow-website.s3.us-east-2.amazonaws.com/media/food_pics_v2/medium/pork_potsticker.jpg",
+  6:"https://res.klook.com/images/fl_lossy.progressive%2Cq_65/c_fill%2Cw_800%2Ch_800/w_49%2Cx_9%2Cy_9%2Cg_south_west%2Cl_Klook_water_br_trans_yhcmh3/activities/sg03vx8ludoemj9f7vsz/%E6%98%A0%E6%9C%88%E6%A8%93%EF%BD%9C%EA%B4%91%E4%B8%9C%E6%96%99%E7%90%86%E4%B8%AD%E5%BC%8F%E9%A4%90%E5%BB%B3.jpg",
+  7:"https://redhousespice.com/wp-content/uploads/2022/11/dim-sum-siu-mai-scaled.jpg",
+  33:"https://rimage.gnst.jp/rest/img/7tm3zthm0000/s_0n91.jpg",
+  43:"https://cdn3.didevelop.com/public/product_images/5573/533_68d5efa11a7299115f081e47c722bc9a.jpg",
+  46:"https://image.eatencdn.com/image/c5c12443-99fe-459a-8d10-8b86f2762ed5/medium/image.jpg",
+  116:"https://cdn.i-scmp.com/sites/default/files/styles/landscape/public/d8/images/2020/04/13/mer61579015.jpg?itok=Uhl7-CNS",
   3:"https://cdn.tatlerasia.com/tatlerasia/i/2023/06/09163419-sunkwaiheung-instagram-cyncaneat_cover_1500x1500.jpg",
   8:"https://www.midvalley.com.my/img/tenant/Desktop312Jan2018095304.jpg",
   18:"https://snapcalorie-webflow-website.s3.us-east-2.amazonaws.com/media/food_pics_v2/medium/chao_fan.jpg",
