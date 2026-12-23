@@ -345,18 +345,6 @@ function App(){
  const updateMenuItem=(id,field,value)=>setMenuItems(items=>items.map(item=>item.id===id?{...item,[field]:field==='price'?(value===''?null:Number(value)):value}:item));
  const addMenuItem=(item)=>setMenuItems(items=>[...items,{id:Date.now(),menu:item.menu||activeCarta,...item,price:item.price===''?null:Number(item.price),image:item.image||MENU_CATEGORIES.find(cat=>cat.menu===(item.menu||activeCarta)&&cat.name===item.category)?.image||''}]);
  const categories=MENU_CATEGORIES;
- const updateMenuItem=(id,field,value)=>setMenuItems(items=>items.map(item=>item.id===id?{...item,[field]:field==='price'?Number(value):value}:item));
- const addMenuItem=(item)=>setMenuItems(items=>[...items,{id:Date.now(),...item,image:item.image||categories.find(cat=>cat.name===item.category)?.image||categories[0].image}]);
- const categories=[
-  {name:'Comida típica china',desc:'Clásicos chinos preparados al wok y al estilo de la casa',image:'https://images.unsplash.com/photo-1603133872878-684f208fb84b?auto=format&fit=crop&w=900&q=85'},
-  {name:'Platos fuertes',desc:'Sushi, ramen, wok y especialidades asiáticas',image:'https://images.unsplash.com/photo-1579871494447-9811cf80d66c?auto=format&fit=crop&w=900&q=85'},
-  {name:'Sopas',desc:'Sopas orientales, caldos y fideos',image:'https://images.unsplash.com/photo-1569718212165-3a8278d5f624?auto=format&fit=crop&w=900&q=85'},
-  {name:'Entradas',desc:'Aperitivos para comenzar',image:'https://images.unsplash.com/photo-1544025162-d76694265947?auto=format&fit=crop&w=900&q=85'},
-  {name:'Bebidas',desc:'Bebidas refrescantes e infusiones',image:'https://images.unsplash.com/photo-1513558161293-ccadaeab6f4b?auto=format&fit=crop&w=900&q=85'},
-  {name:'Cervezas',desc:'Cervezas servidas frías',image:'https://images.unsplash.com/photo-1513558161293-ccadaeab6f4b?auto=format&fit=crop&w=900&q=85'},
-  {name:'Postres',desc:'Un dulce final',image:'https://images.unsplash.com/photo-1563805042-7684c019e1cb?auto=format&fit=crop&w=900&q=85'},
-  {name:'Ofertas',desc:'Combos especiales para compartir',image:'https://images.unsplash.com/photo-1617196034796-73dfa7b1fd56?auto=format&fit=crop&w=900&q=85'}
- ];
  if(showAdmin) return <TranslateTree language={language}><><div className="lobby-adminbar"><button onClick={()=>setShowAdmin(false)}>← Volver al lobby público</button></div><Dashboard menuItems={menuItems} updateMenuItem={updateMenuItem} addMenuItem={addMenuItem} categories={categories} language={language} setLanguage={setLanguage}/></></TranslateTree>;
  return <TranslateTree language={language}><div className="public-site ag-lobby">
   <div className="ag-topline"><span>SABOR · CALIDAD · HOSPITALIDAD</span><span>ASIA GOURMET · SANTO DOMINGO</span></div>
