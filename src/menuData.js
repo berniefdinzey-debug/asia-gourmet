@@ -23,7 +23,7 @@ const photos={
 };
 const dishPhotos={
   2:"https://snapcalorie-webflow-website.s3.us-east-2.amazonaws.com/media/food_pics_v2/medium/pork_potsticker.jpg",
-  6:"https://res.klook.com/images/fl_lossy.progressive%2Cq_65/c_fill%2Cw_800%2Ch_800/w_49%2Cx_9%2Cy_9%2Cg_south_west%2Cl_Klook_water_br_trans_yhcmh3/activities/sg03vx8ludoemj9f7vsz/%E6%98%A0%E6%9C%88%E6%A8%93%EF%BD%9C%EA%B4%91%E4%B8%9C%E6%96%99%E7%90%86%E4%B8%AD%E5%BC%8F%E9%A4%90%E5%BB%B3.jpg",
+  6:"https://res.klook.com/images/fl_lossy.progressive%2Cq_65/c_fill%2Cw_800%2Ch_800/w_49%2Cx_9%2Cy_9%2Cg_south_west%2Cl_Klook_water_br_trans_yhcmh3/activities/sg03vx8ludoemj9f7vsz/%E6%98%A0%E6%9C%88%E6%A8%93%EF%BD%9C%EA%B4%91%EB%91%A9%EC%96%B4%EB%A6%AC%EC%A4%91%EC%8B%9D%EB%A0%88%EC%8A%A4%ED%86%A0%EB%9E%91%3A%EB%94%A4%EC%84%AC%EC%84%B8%ED%8A%B8%2C%EB%94%94%EB%84%88%EC%84%B8%ED%8A%B8%2C%EC%96%91%EC%B2%AD%ED%98%B8%E5%A4%A7%E9%96%98%E8%9F%B9%E6%96%B0%E9%AE%AE%E6%B4%BB%E9%9D%92%E9%BE%8D%E8%9F%B9%E9%AE%AE%E9%80%81%E7%A6%AE%E5%A5%97%E9%A4%90%7C%E5%B0%96%E6%B2%99%E5%92%80.jpg",
   7:"https://redhousespice.com/wp-content/uploads/2022/11/dim-sum-siu-mai-scaled.jpg",
   33:"https://rimage.gnst.jp/rest/img/7tm3zthm0000/s_0n91.jpg",
   43:"https://cdn3.didevelop.com/public/product_images/5573/533_68d5efa11a7299115f081e47c722bc9a.jpg",
