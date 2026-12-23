@@ -106,7 +106,7 @@ const navByRole = {
 };
 function Dashboard({menuItems,updateMenuItem,addMenuItem,categories,language,setLanguage,activeCarta,setActiveCarta,setMenuItems,authUser,onLogout}){
  const [user,setUser]=useState(authUser.username);
- const [page,setPage]=useState('Resumen');
+ const [page,setPage]=useState(navByRole[authUser.role]?.[0]||'Resumen');
  const [tables,setTables]=useState(initialTables);
  const [guests,setGuests]=useState(2);
  const [clockTick,setClockTick]=useState(Date.now());
