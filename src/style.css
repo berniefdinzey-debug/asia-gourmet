@@ -352,3 +352,5 @@
 
 .staff-pin-list{display:grid;gap:10px;margin-top:20px}.staff-pin-row{display:flex;align-items:center;justify-content:space-between;gap:18px;padding:15px;border:1px solid #dce7e9;border-radius:12px;background:#fff}.staff-pin-row>div:first-child{display:grid;gap:4px}.staff-pin-row b{color:#164754}.staff-pin-row span,.staff-pin-row small{color:#668087;font-size:12px}.staff-pin-set{display:flex;gap:8px;align-items:center}.staff-pin-set input{width:110px;padding:10px;border:1px solid #cbdadd;border-radius:8px;letter-spacing:4px;text-align:center}.staff-pin-set button{padding:10px 14px;border:0;border-radius:8px;background:#087b91;color:#fff;font-weight:700;cursor:pointer}.staff-pin-set button:disabled{opacity:.45;cursor:not-allowed}.staff-pin-success{padding:10px 12px;border-radius:8px;background:#e9f7f1;color:#176a4b}
 @media(max-width:640px){.staff-access-card{padding:22px}.staff-pin-row{align-items:stretch;flex-direction:column}.staff-pin-set input{flex:1;width:auto}}
+
+.table-shape.paid{background:radial-gradient(circle at 35% 28%,#f1dfa0,#c5a044 75%);border-color:#9d7a30;color:#493a25}
