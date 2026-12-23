@@ -58,6 +58,7 @@ export default function DigitalMenu({ menuItems = [], categories = [], language 
       <span className="ag-book-seal">鳥居</span><p>ASIA GOURMET · SANTO DOMINGO</p>
       <h1>{title}</h1><span>{isSpecial ? '精选中华料理 · 传统风味' : '中餐 · SUSHI · SABORES DE ASIA'}</span>
       <small>{isSpecial ? '价格以多米尼加比索（RD$）计。下单前请确认供应情况。' : 'Precios en RD$. Confirmar disponibilidad y precios vigentes al ordenar.'}</small>
+      <small className="ag-menu-tax-notice">{isSpecial ? '菜单价格不含ITBIS税，结账时另行计算。' : 'Precios no incluyen ITBIS. Se calcula y agrega al completar la orden en caja.'}</small>
     </header>
     <div className="ag-menu-book-switch">
       <button className={activeCarta==='Carta Principal'?'active':''} onClick={()=>switchCarta('Carta Principal')}>Carta Principal</button>
