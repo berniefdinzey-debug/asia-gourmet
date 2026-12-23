@@ -216,13 +216,12 @@ function Dashboard({menuItems,updateMenuItem,addMenuItem,categories,language,set
  const [bankAccounts,setBankAccounts]=useState([{id:1,bank:'Banco Popular',holder:'Asia Gourmet',account:'000-000000-0',type:'Ahorro',currency:'DOP',active:true},{id:2,bank:'Banreservas',holder:'Asia Gourmet',account:'000-000000-0',type:'Corriente',currency:'DOP',active:true}]);
  const [accountForm,setAccountForm]=useState({bank:'',holder:'',account:'',type:'Ahorro',currency:'DOP'});
  const [cashMethod,setCashMethod]=useState('Efectivo');
- function registerCashPayment(account){
-  const amount=Number(account.Total)||Number(String(account.Monto||'').replace(/[^0-9.]/g,''))||0;
+ async function registerCashPayment(account){
+  const amount=Number(account['Total con cargos'])||Number(account.Total)||0;
   if(!amount){setNotice('Esta cuenta no tiene un total calculado. Verifica el pedido antes de cobrar.');return;}
-  const reference='REC-'+String(Date.now()).slice(-6),tax=amount*.18,tip=amount*.10,total=amount+tax+tip;
-  setRecords(old=>({...old,'Cuentas pendientes':(old['Cuentas pendientes']||[]).map(x=>x.id===account.id?{...x,Estado:'Pagada','Método de pago':cashMethod,Recibo:reference,'ITBIS':tax,'Propina legal':tip,'Total pagado':total}:x),'Cobros':[{id:Date.now(),Referencia:reference,Cliente:account.Cliente||'Cliente',Monto:'RD$ '+total.toLocaleString('es-DO'), 'Método de pago':cashMethod},...(old['Cobros']||[])]}));
-  // La mesa permanece ocupada después del cobro; el camarero la libera manualmente cuando los clientes se retiran y está lista.
-  setNotice('Pago registrado en modo demostración: '+reference+'. La mesa permanece ocupada hasta que el camarero responsable la libere.');
+  const reference='REC-'+String(Date.now()).slice(-6);
+  try{await callRestaurantOperation(authUser.token,{action:'record_payment',order_id:account.id,payment_method:cashMethod,reference});await refreshOrders();setNotice('Pago registrado en la base de datos: '+reference+'. La mesa permanece ocupada hasta que el camarero responsable la libere.');}
+  catch(error){setNotice(error.message||'No se pudo registrar el pago.');}
  }
  const moduleConfig={
   'Pedidos':['Registro de pedidos','Cliente','Teléfono','Detalle del pedido','Estado'],
