@@ -36,3 +36,10 @@ export async function callRestaurantOperation(token, payload) {
   if (!response.ok) throw new Error(result.error || "No se pudo completar la operación.");
   return result;
 }
+
+export async function callPublicRestaurantOperation(payload) {
+  const response = await fetch(OPERATIONS_URL, { method: 'POST', headers: { 'Content-Type': 'application/json', apikey: SUPABASE_KEY }, body: JSON.stringify(payload) });
+  const result = await response.json().catch(() => ({}));
+  if (!response.ok) throw new Error(result.error || 'No se pudo completar la solicitud.');
+  return result;
+}
