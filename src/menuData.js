@@ -40,5 +40,5 @@ row(112,"Selección Especial","Carnes","Cerdo asado estilo Char Siu",900,"libra"
 ];
 export const MENU_CATEGORIES=[
 ...["Entradas","Sopas","Chow Fan, Chop Suey, Chow Mein y Lo Mein","Ramen","Res","Cerdo","Plancha","Cazuelas","Mariscos","Pollo","Cervezas y bebidas","Jugos, Agua y Sodas","Comidas Especiales"].map(name=>({name,menu:"Carta Principal",desc:"Preparaciones de ASIA GOURMET",image:photos[name]})),
-...["Carnes","Fideos y Dim Sum","Cazuelas especiales","Mariscos especiales","Arroces y comidas rápidas","Sopas y cremas","Vegetales y acompañamientos","Olla caliente y banquetes"].map(name=>({name,menu:"Selección Especial",desc:"Especialidades tradicionales del menú especial",image:photos[name]}))
+...["Entradas","Carnes","Fideos y Dim Sum","Cazuelas especiales","Mariscos especiales","Arroces y comidas rápidas","Sopas y cremas","Vegetales y acompañamientos","Olla caliente y banquetes"].map(name=>({name,menu:"Selección Especial",desc:"Especialidades tradicionales del menú especial",image:photos[name]}))
 ];
