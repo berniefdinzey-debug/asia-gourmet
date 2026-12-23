@@ -110,6 +110,7 @@ const navByRole = {
  'Delivery':['Órdenes de entrega','Repartidores']
 };
 function Dashboard({menuItems,updateMenuItem,addMenuItem,categories,language,setLanguage,activeCarta,setActiveCarta,setMenuItems,authUser,onLogout}){
+ const role=authUser.role;
  const [user,setUser]=useState(authUser.username);
  const [page,setPage]=useState(navByRole[authUser.role]?.[0]||'Resumen');
  const [tables,setTables]=useState(initialTables.map(t=>({...t,status:'Disponible',guests:0,server:''})));
@@ -298,7 +299,6 @@ function Dashboard({menuItems,updateMenuItem,addMenuItem,categories,language,set
  }
 
  const current=[authUser.username,authUser.role,authUser.display_name];
- const role=authUser.role;
  const nav=navByRole[role]||['Resumen'];
  const available=useMemo(()=>tables.filter(t=>t.status==='Disponible').sort((a,b)=>a.seats-b.seats),[tables]);
  async function assign(id){
