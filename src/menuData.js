@@ -22,6 +22,15 @@ const photos={
 "Olla caliente y banquetes":"https://images.unsplash.com/photo-1569718212165-3a8278d5f624?auto=format&fit=crop&w=900&q=85"
 };
 const dishPhotos={
+  27:"https://images.getrecipekit.com/20231103002143-andy-20cooks-20-20ginger-20beef.jpg?aspect_ratio=16%3A9&quality=90",
+  31:"https://static.thuisbezorgd.nl/images/restaurants/nl/OROQ1P01/products/mss_chinese-champignons-met-ossenhaas-in-oestersaus_wn4.png",
+  57:"https://assets.tmecosys.cn/image/upload/t_web_rdp_recipe_584x480/img/recipe/ras/Assets/A66FF8F6-B59C-4C9F-B708-A450FAF6BE5C/Derivates/48AD9D3E-9AFD-420F-B702-82F505A108EC.jpg",
+  122:"https://familymart.es/cdn/shop/products/Nouilles-Singapour.jpg?v=1592246790",
+  133:"https://static.wixstatic.com/media/0e27ab_c384fafd0dde4cacb1a6071ae6e36f02~mv2.jpg/v1/fill/w_560%2Ch_560%2Cal_c%2Clg_1%2Cq_80%2Cenc_avif%2Cquality_auto/0e27ab_c384fafd0dde4cacb1a6071ae6e36f02~mv2.jpg",
+  138:"https://s.alicdn.com/@sc02/kf/H8b20c4b592a64d2dac2a6b090c930d360.jpg_1200x1200.jpg",
+  139:"https://flavorribbon.com/assets/images/1772077429165-lhmaf4sx.webp",
+  175:"https://snapcalorie-webflow-website.s3.us-east-2.amazonaws.com/media/recipe_pics_v2/medium/chinese_take_out_hot_and_sour_soup.jpg",
+
   2:"https://snapcalorie-webflow-website.s3.us-east-2.amazonaws.com/media/food_pics_v2/medium/pork_potsticker.jpg",
   7:"https://redhousespice.com/wp-content/uploads/2022/11/dim-sum-siu-mai-scaled.jpg",
   33:"https://rimage.gnst.jp/rest/img/7tm3zthm0000/s_0n91.jpg",
