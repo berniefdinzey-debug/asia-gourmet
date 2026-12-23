@@ -42,11 +42,12 @@ export default function DigitalMenu({ menuItems = [], categories = [], language 
   const category = categoryList[safeIndex];
   const items = category ? menuItems.filter(item => item.menu === activeCarta && item.category === category.name && item.available !== false) : [];
   const money = value => value == null ? (isSpecial ? '价格待确认' : 'Precio por confirmar') : 'RD$ ' + Number(value).toLocaleString('es-DO');
-  const effectiveLanguage = isSpecial ? 'zh' : language;\n  const title = effectiveLanguage === 'en' ? 'Our menu' : effectiveLanguage === 'zh' ? '我们的菜单' : 'Nuestra carta';
+  const effectiveLanguage = isSpecial ? 'zh' : language;
+  const title = effectiveLanguage === 'en' ? 'Our menu' : effectiveLanguage === 'zh' ? '我们的菜单' : 'Nuestra carta';
   const switchCarta = value => { setActiveCarta(value); setCategoryIndex(0); };
   return <main className="ag-book-page">
     <div className="ag-book-top">
-      <a href="/">← Asia Gourmet</a><span>{isSpecial ? '亚洲美食 · 中文菜单' : 'ASIA GOURMET · CARTA DIGITAL'}</span>
+      <a href="/">{isSpecial ? "← 亚洲美食" : "← Asia Gourmet"}</a><span>{isSpecial ? '亚洲美食 · 中文菜单' : 'ASIA GOURMET · CARTA DIGITAL'}</span>
       {!isSpecial && <div className="ag-languages">
         <button className={language==='es'?'selected':''} onClick={()=>setLanguage('es')}>ES</button>
         <button className={language==='en'?'selected':''} onClick={()=>setLanguage('en')}>EN</button>
