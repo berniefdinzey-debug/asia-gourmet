@@ -1,5 +1,6 @@
 import React, { useEffect, useMemo, useState } from 'react';
 import { INITIAL_MENU_ITEMS, MENU_CATEGORIES } from './menuData.js';
+import StaffAccess from './StaffAccess.jsx';
 
 
 const uiTranslations={
@@ -103,8 +104,8 @@ const navByRole = {
  'Limpieza':['Mesas pendientes','En limpieza'],
  'Delivery':['Órdenes de entrega','Repartidores']
 };
-function Dashboard({menuItems,updateMenuItem,addMenuItem,categories,language,setLanguage,activeCarta,setActiveCarta,setMenuItems}){
- const [user,setUser]=useState(users[0][0]);
+function Dashboard({menuItems,updateMenuItem,addMenuItem,categories,language,setLanguage,activeCarta,setActiveCarta,setMenuItems,authUser,onLogout}){
+ const [user,setUser]=useState(authUser.username);
  const [page,setPage]=useState('Resumen');
  const [tables,setTables]=useState(initialTables);
  const [guests,setGuests]=useState(2);
@@ -275,8 +276,8 @@ function Dashboard({menuItems,updateMenuItem,addMenuItem,categories,language,set
   setNotice(status==='Listo'?'Orden marcada lista. Se creó la cuenta pendiente; el monto queda por calcular hasta cargar los precios oficiales.':'Estado de cocina actualizado: '+status+'.');
  }
 
- const current=users.find(u=>u[0]===user)||users[0];
- const role=current[1];
+ const current=[authUser.username,authUser.role,authUser.display_name];
+ const role=authUser.role;
  const nav=navByRole[role]||['Resumen'];
  const available=useMemo(()=>tables.filter(t=>t.status==='Disponible').sort((a,b)=>a.seats-b.seats),[tables]);
  function assign(id){
@@ -293,11 +294,8 @@ function Dashboard({menuItems,updateMenuItem,addMenuItem,categories,language,set
  return <TranslateTree language={language}><div className="app">
   <aside className="sidebar">
    <div className="brand"><div className="mark">AG</div><div><b>ASIA GOURMET</b><small>{tr("GESTIÓN RESTAURANTE",language)}</small></div></div><div className="dashboard-languages"><button className={language==="es"?"selected":""} onClick={()=>setLanguage("es")}>🇪🇸 ES</button><button className={language==="en"?"selected":""} onClick={()=>setLanguage("en")}>🇺🇸 EN</button><button className={language==="zh"?"selected":""} onClick={()=>setLanguage("zh")}>🇨🇳 中文</button></div>
-   <label className="small-label">{tr("PERFIL DE DEMOSTRACIÓN",language)}</label>
-   <select value={user} onChange={e=>{setUser(e.target.value);setPage(navByRole[users.find(u=>u[0]===e.target.value)[1]][0]);}}>
-    {users.map(u=><option value={u[0]} key={u[0]}>{u[1]} · {u[0]}</option>)}
-   </select>
-   <div className="profile"><div className="avatar">{role.slice(0,1)}</div><div><b>{role}</b><small>{user}</small></div></div>
+   <div className="profile"><div className="avatar">{role.slice(0,1)}</div><div><b>{authUser.display_name||role}</b><small>{user}</small></div></div>
+   <button className="staff-logout" type="button" onClick={onLogout}>Cerrar sesión</button>
    <label className="small-label">{tr("MENÚ DE TRABAJO",language)}</label>
    <nav>{nav.map(n=><button className={page===n?'active':''} onClick={()=>setPage(n)} key={n}>{tr(n,language)}</button>)}</nav>
    <div className="sidebar-foot">Versión de inspección<br/>Accesos simulados</div>
@@ -358,7 +356,8 @@ function App(){
  const updateMenuItem=(id,field,value)=>setMenuItems(items=>items.map(item=>item.id===id?{...item,[field]:field==='price'?(value===''?null:Number(value)):value}:item));
  const addMenuItem=(item)=>setMenuItems(items=>[...items,{id:Date.now(),menu:item.menu||activeCarta,...item,price:item.price===''?null:Number(item.price),image:item.image||MENU_CATEGORIES.find(cat=>cat.menu===(item.menu||activeCarta)&&cat.name===item.category)?.image||''}]);
  const categories=MENU_CATEGORIES;
- if(showAdmin) return <TranslateTree language={language}><><div className="lobby-adminbar"><button onClick={()=>setShowAdmin(false)}>← Volver al lobby público</button></div><Dashboard menuItems={menuItems} updateMenuItem={updateMenuItem} addMenuItem={addMenuItem} categories={categories} language={language} setLanguage={setLanguage} activeCarta={activeCarta} setActiveCarta={setActiveCarta} setMenuItems={setMenuItems}/></></TranslateTree>;
+ if(showAdmin && !authUser) return <TranslateTree language={language}><StaffAccess onLogin={setAuthUser} onBack={()=>setShowAdmin(false)}/></TranslateTree>;
+ if(showAdmin && authUser) return <TranslateTree language={language}><><div className="lobby-adminbar"><button onClick={()=>setShowAdmin(false)}>← Volver al lobby público</button></div><Dashboard menuItems={menuItems} updateMenuItem={updateMenuItem} addMenuItem={addMenuItem} categories={categories} language={language} setLanguage={setLanguage} activeCarta={activeCarta} setActiveCarta={setActiveCarta} setMenuItems={setMenuItems} authUser={authUser} onLogout={()=>{setAuthUser(null);setShowAdmin(false);}}/></></TranslateTree>;
  return <TranslateTree language={language}><div className="public-site ag-lobby">
   <div className="ag-topline"><span>SABOR · CALIDAD · HOSPITALIDAD</span><span>ASIA GOURMET · SANTO DOMINGO</span></div>
   <header className="ag-header">
