@@ -369,3 +369,119 @@
 .ag-menu-qr-inline span{font-size:11px;color:#d1d9ce}
 .ag-menu-qr-inline img{display:block;width:112px;height:112px;object-fit:contain;padding:6px;background:#fff;border-radius:6px}
 @media(max-width:560px){.ag-category-strip{justify-content:flex-start;flex-wrap:nowrap;overflow-x:auto;scrollbar-width:thin}.ag-category-pill{white-space:nowrap;flex:0 0 auto}.ag-menu-category-tabs{justify-content:flex-start;flex-wrap:nowrap;overflow-x:auto;padding-bottom:8px}.ag-menu-category-tabs button{white-space:nowrap;flex:0 0 auto}.ag-menu-qr-inline{justify-content:space-between;padding:12px}.ag-menu-qr-inline img{width:90px;height:90px}}
+
+
+/* Menú digital original rojo vino y dorado recuperado */
+.ag-book-page{min-height:100vh;padding:18px clamp(12px,3vw,42px) 40px;background:radial-gradient(circle at 15% 10%,#f4dfbd 0,transparent 35%),linear-gradient(135deg,#781f20,#2b1713 58%,#7c2521);color:#35251b}
+.ag-book-top{max-width:1180px;margin:0 auto 18px;display:flex;align-items:center;justify-content:space-between;gap:12px;color:#f9e9c9;font-size:12px}
+.ag-book-top>a{color:#ffe9bf;text-decoration:none;font-weight:800}
+.ag-book-top .ag-languages{display:flex;gap:5px}
+.ag-book-top .ag-languages button{border:1px solid #c9a45e;background:#3b211b;color:#f8e6c4;border-radius:4px;padding:6px 9px}
+.ag-book-top .ag-languages button.selected{background:#b58a3e;color:#241610}
+.ag-book-cover{max-width:1080px;margin:0 auto;padding:30px 18px 26px;text-align:center;color:#f8e8c7;border:1px solid #cba65d;background:linear-gradient(135deg,#3a1e18,#60231f);box-shadow:0 14px 35px #160b08aa}
+.ag-book-seal{display:grid;place-items:center;width:54px;height:54px;margin:0 auto 12px;border:2px solid #d5b56e;color:#e9c77b;font-family:serif;font-size:27px}
+.ag-book-cover>p{font-size:10px;letter-spacing:3px;color:#e5c77e}
+.ag-book-cover h1{margin:5px 0 8px;font-family:Georgia,serif;font-size:clamp(36px,5vw,58px);font-weight:500;color:#fff0cf}
+.ag-book-cover>span{font-size:11px;letter-spacing:2px;color:#e6c989}
+.ag-book-cover small{display:block;margin-top:17px;color:#e4d2b4;font-size:10px}
+.ag-book-index{max-width:1080px;margin:15px auto;display:flex;flex-wrap:wrap;justify-content:center;gap:7px}
+.ag-book-index a{padding:7px 11px;border:1px solid #d2b36d;background:#fff1d5;color:#6d2721;text-decoration:none;font-size:11px;font-weight:800}
+.ag-open-book{position:relative;max-width:1080px;margin:0 auto;display:grid;grid-template-columns:1fr 1fr;gap:0;background:#d9c39e;border:7px solid #6d3425;box-shadow:0 25px 55px #160b08aa}
+.ag-open-book:before{content:"";position:absolute;z-index:1;top:0;bottom:0;left:50%;width:24px;transform:translateX(-50%);background:linear-gradient(90deg,#b99b6e,#f2dfbd 42%,#8c6847 100%);box-shadow:0 0 13px #4c291e55;pointer-events:none}
+.ag-book-chapter{min-width:0;padding:clamp(20px,3vw,36px);background-color:#f7edda;background-image:repeating-linear-gradient(0deg,transparent 0 31px,#b69c7330 32px);box-shadow:inset 0 0 24px #96764a22}
+.ag-book-chapter.left-page{padding-right:clamp(27px,4vw,48px)}
+.ag-book-chapter.right-page{padding-left:clamp(27px,4vw,48px);background-color:#fbf2e2}
+.ag-book-chapter-head{padding-bottom:14px;margin-bottom:12px;border-bottom:1px solid #c6a66f}
+.ag-book-chapter-head span{font-size:9px;letter-spacing:2px;color:#a12b2d;font-weight:900}
+.ag-book-chapter-head h2{margin:6px 0;font:500 clamp(24px,3vw,32px) Georgia,serif;color:#672620}
+.ag-book-chapter-head p{margin:0;color:#78644e;font-size:11px;line-height:1.5}
+.ag-book-dish{display:grid;grid-template-columns:64px minmax(0,1fr) auto;gap:10px;align-items:center;padding:12px 0;border-bottom:1px dashed #c8b18b}
+.ag-book-dish img{width:64px;height:62px;object-fit:cover;border:2px solid #d1b77e;padding:2px;background:#fff}
+.ag-book-dish h3{margin:0 0 4px;color:#39251d;font:600 14px Georgia,serif}
+.ag-book-dish p{margin:0;color:#796955;font-size:10px;line-height:1.45}
+.ag-book-dish strong{white-space:nowrap;color:#9a282b;font-size:11px}
+.ag-book-empty{font-size:12px;color:#77634d;font-style:italic}
+.ag-book-footer{max-width:1080px;margin:17px auto 0;display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;color:#f7e5c2;font-size:12px}
+.ag-book-footer a{color:#f5d48a;text-decoration:none}
+.ag-book-footer small{opacity:.8}
+@media(max-width:720px){.ag-book-top{flex-wrap:wrap}.ag-book-top>span{display:none}.ag-book-cover{padding:22px 12px}.ag-open-book{grid-template-columns:1fr;border-width:5px}.ag-open-book:before{display:none}.ag-book-chapter.left-page,.ag-book-chapter.right-page{padding:20px 16px}.ag-book-dish{grid-template-columns:58px minmax(0,1fr) auto;gap:8px}.ag-book-dish img{width:58px;height:58px}.ag-book-dish h3{font-size:13px}.ag-book-dish p{font-size:10px}}
+
+
+/* Ajustes visuales de la carta QR: fondo fotográfico oscuro y páginas alineadas */
+.ag-book-page{
+  background:
+    linear-gradient(135deg,rgba(8,10,9,.91),rgba(27,13,11,.86) 52%,rgba(8,10,9,.93)),
+    var(--ag-menu-background,url('https://images.unsplash.com/photo-1517248135467-4c7edcad34c4?auto=format&fit=crop&w=2200&q=90')) center center/cover fixed;
+}
+.ag-book-cover{
+  background:
+    linear-gradient(120deg,rgba(12,15,13,.94),rgba(43,20,17,.88)),
+    var(--ag-menu-cover-background,url('https://images.unsplash.com/photo-1517248135467-4c7edcad34c4?auto=format&fit=crop&w=1400&q=85')) center 48%/cover;
+  border-color:#d0ad68;
+  box-shadow:0 18px 42px #000c,inset 0 0 35px #0007;
+}
+.ag-open-book{
+  align-items:stretch;
+  grid-template-columns:minmax(0,1fr) minmax(0,1fr);
+  border-color:#4b2a1d;
+  background:#e8d7b8;
+  box-shadow:0 28px 65px #000d;
+}
+.ag-book-chapter{
+  box-sizing:border-box;
+  width:100%;
+  min-width:0;
+  min-height:100%;
+  padding:clamp(22px,3.2vw,38px);
+}
+.ag-book-chapter.left-page{padding-right:clamp(30px,4vw,50px)}
+.ag-book-chapter.right-page{padding-left:clamp(30px,4vw,50px)}
+.ag-book-dish{
+  grid-template-columns:70px minmax(0,1fr) auto;
+  align-items:center;
+}
+.ag-book-dish img{
+  display:block;
+  width:66px;
+  height:66px;
+  object-fit:cover;
+  object-position:center;
+  margin:0 auto;
+}
+.ag-book-chapter-head{max-width:100%;text-align:left}
+@media(max-width:720px){
+  .ag-book-page{background-attachment:scroll}
+  .ag-open-book{grid-template-columns:minmax(0,1fr)}
+  .ag-book-chapter.left-page,.ag-book-chapter.right-page{padding:22px 17px}
+  .ag-book-dish{grid-template-columns:62px minmax(0,1fr) auto}
+  .ag-book-dish img{width:58px;height:58px}
+}
+
+
+/* Carta QR: una sola página amplia con navegación por capítulos */
+.ag-book-index{max-width:1180px;justify-content:center;gap:8px}
+.ag-book-index button{padding:9px 14px;border:1px solid #c9a45e;background:#241a13;color:#f7e7c8;text-decoration:none;font-size:12px;font-weight:800;cursor:pointer;border-radius:4px;transition:background .2s,transform .2s}
+.ag-book-index button:hover{transform:translateY(-1px);background:#51301f}
+.ag-book-index button.active{background:#c49a4c;color:#21160f;border-color:#f0d38e;box-shadow:0 3px 12px #0006}
+.ag-single-page{max-width:1180px;min-height:560px;box-sizing:border-box;margin:0 auto;padding:clamp(28px,5vw,62px);border:1px solid #d1b579;border-radius:3px;background:linear-gradient(135deg,rgba(250,241,220,.98),rgba(235,218,185,.98));box-shadow:0 28px 65px #000d,inset 0 0 45px #96764a30;color:#38271d;position:relative}
+.ag-single-page:before{content:"";position:absolute;inset:12px;border:1px solid #b99a62;pointer-events:none}
+.ag-single-page-head{position:relative;text-align:center;padding:0 0 24px;margin:0 0 20px;border-bottom:2px solid #b99a62}
+.ag-single-page-head>span{font-size:10px;letter-spacing:3px;color:#a12b2d;font-weight:900}
+.ag-single-page-head h2{font:500 clamp(34px,5vw,52px) Georgia,serif;color:#672620;margin:10px 0}
+.ag-single-page-head p{margin:0;color:#78644e;font-size:13px}
+.ag-single-page-items{position:relative;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));column-gap:34px;row-gap:8px}
+.ag-page-dish{display:grid;grid-template-columns:94px minmax(0,1fr) auto;align-items:center;gap:14px;padding:14px 0;border-bottom:1px dashed #bca77e;min-width:0}
+.ag-page-dish img{display:block;width:94px;height:88px;object-fit:cover;border:3px solid #fff9e9;outline:1px solid #b99a62;box-shadow:0 3px 10px #49321d30}
+.ag-page-dish-copy{min-width:0}
+.ag-page-dish h3{margin:0 0 7px;color:#39251d;font:600 17px Georgia,serif}
+.ag-page-dish p{margin:0;color:#796955;font-size:12px;line-height:1.55}
+.ag-page-dish>strong{align-self:center;white-space:nowrap;color:#9a282b;font-size:14px}
+.ag-page-turn{position:relative;display:flex;align-items:center;justify-content:space-between;gap:12px;margin-top:30px;padding-top:18px;border-top:1px solid #b99a62}
+.ag-page-turn button{border:1px solid #9e7739;border-radius:4px;padding:11px 16px;background:#672620;color:#fff0cf;font-size:12px;font-weight:800;cursor:pointer}
+.ag-page-turn button:disabled{opacity:.35;cursor:not-allowed}
+.ag-page-turn span{color:#78644e;font-size:12px;font-weight:800}
+@media(max-width:850px){.ag-single-page-items{grid-template-columns:1fr}.ag-single-page{min-height:0}.ag-page-dish{grid-template-columns:88px minmax(0,1fr) auto}.ag-page-dish img{width:88px;height:82px}}
+@media(max-width:560px){.ag-book-index{justify-content:flex-start;flex-wrap:nowrap;overflow-x:auto;padding:4px 2px 10px}.ag-book-index button{flex:0 0 auto}.ag-single-page{padding:28px 20px}.ag-single-page:before{inset:7px}.ag-page-dish{grid-template-columns:76px minmax(0,1fr);gap:10px}.ag-page-dish img{width:76px;height:74px}.ag-page-dish h3{font-size:15px}.ag-page-dish p{font-size:11px}.ag-page-dish>strong{grid-column:2;justify-self:start;font-size:13px}.ag-page-turn{flex-wrap:wrap}.ag-page-turn button{padding:10px}.ag-page-turn span{order:-1;width:100%;text-align:center}}
+
+
+.ag-menu-book-switch{max-width:1180px;margin:14px auto;display:flex;justify-content:center;gap:8px}.ag-menu-book-switch button{border:1px solid #c9a45e;background:#241a13;color:#f7e7c8;padding:9px 16px;border-radius:4px;font-weight:800;cursor:pointer}.ag-menu-book-switch button.active{background:#c49a4c;color:#21160f}@media(max-width:560px){.ag-menu-book-switch{padding:0 4px}.ag-menu-book-switch button{flex:1;padding:10px 6px;font-size:11px}}
