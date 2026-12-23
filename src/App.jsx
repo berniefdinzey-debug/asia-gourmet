@@ -372,11 +372,11 @@ function Dashboard({menuItems,updateMenuItem,addMenuItem,categories,language,set
 
 
 class AppErrorBoundary extends React.Component {
- constructor(props){super(props);this.state={hasError:false};}
- static getDerivedStateFromError(){return {hasError:true};}
- componentDidCatch(error,info){console.error("Error recuperable de la aplicación:",error,info);}
+ constructor(props){super(props);this.state={hasError:false,errorMessage:"",componentStack:""};}
+ static getDerivedStateFromError(error){return {hasError:true,errorMessage:String(error?.message||error||"Error desconocido").slice(0,500)};}
+ componentDidCatch(error,info){console.error("Error recuperable de la aplicación:",error,info);this.setState({errorMessage:String(error?.message||error||"Error desconocido").slice(0,500),componentStack:String(info?.componentStack||"").slice(0,1600)});}
  render(){
-  if(this.state.hasError) return <main style={{minHeight:"100vh",display:"grid",placeItems:"center",background:"#160d0d",color:"#fff",padding:24,textAlign:"center"}}><section style={{maxWidth:420}}><h1>ASIA GOURMET</h1><p>La pantalla encontró un error inesperado. Tu cuenta y tus datos no se han eliminado.</p><button type="button" onClick={()=>{this.setState({hasError:false});window.location.assign("/")}}>Volver a cargar la aplicación</button></section></main>;
+  if(this.state.hasError) return <main style={{minHeight:"100vh",display:"grid",placeItems:"center",background:"#160d0d",color:"#fff",padding:24,textAlign:"center"}}><section style={{maxWidth:560}}><h1>ASIA GOURMET</h1><p>La pantalla encontró un error inesperado. Tu cuenta y tus datos no se han eliminado.</p><p style={{textAlign:"left",background:"#2b2020",padding:12,borderRadius:8,overflowWrap:"anywhere"}}><b>Detalle para soporte:</b><br/>{this.state.errorMessage||"No se pudo obtener el detalle del error."}<br/><small>{this.state.componentStack}</small></p><p>Envíanos una captura de este detalle para identificar el componente que está fallando.</p><button type="button" onClick={()=>{this.setState({hasError:false,errorMessage:"",componentStack:""});window.location.assign("/")}}>Volver a cargar la aplicación</button></section></main>;
   return this.props.children;
  }
 }
