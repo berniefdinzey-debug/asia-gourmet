@@ -27,11 +27,7 @@ const dishPhotos={
   12:"https://mycooktes.ru/uploads/images/topic/2017/08/10/d885123e1d_1000x.jpg",
   13:"https://food.fnr.sndimg.com/content/dam/images/food/fullset/2025/06/05/FNK_Hot-Sour-Soup_s4x3.jpg.rend.hgtvcom.1280.1280.suffix/1749148693482.webp",
   14:"https://backoffice.taptouch.net/upload/images/7dff58abf9e804b0561ba7cfd0c587e0.png",
-  19:"https://tb-static.uber.com/prod/image-proc/processed_images/b9b7f52e7209eda3d77285f53f05263b/a19bb09692310dfd41e49a96c424b3a6.jpeg",
-  51:"https://images.squarespace-cdn.com/content/v1/5e9a7dfe88532d74bdce78a3/74f353e1-aefb-41c4-8301-67fb772f4071/M.%2BJaptang.jpg?format=1500w",
-  56:"https://d1w7312wesee68.cloudfront.net/CNYGAAQwMfhU_Jh6LTEwqFhQMnP9oMsoTHp5czjxu04/resize%3Afit%3A720%3A720/plain/s3%3A/toasttab/menu_service/restaurants/25eb2571-7a87-4b79-9117-f5b3dcc44c49/MenuItem/18860ce2-9d9b-4d59-b3ba-f656f3a3c88a.png",
   64:"https://maingardenma.com/images/gallery/0415/2.jpeg",
-  65:"https://www.nestlegoodnes.com/ph/sites/default/files/styles/1_91_1_1200px_width_metatag/public/srh_recipes/3285aaf50d8471b2e5e75d074b1a0cef.png?itok=zlob9MTl",
   98:"https://www.patee.ru/r/x6/1c/3d/6e/640m.jpg",
 
   137:"https://imgservice.suning.cn/uimg1/b2c/image/sud4dK3Nfspd7OF9aeM-iQ.jpg_800w_800h_4e_80Q_is",
@@ -67,7 +63,7 @@ const dishPhotos={
   196:"https://www.menustone.com/assets/images/data/jade%20n%20andover/Sizzling_Beef_Black_Pepper.jpg",
   58:"https://imagedelivery.net/9lr8zq_Jvl7h6OFWqEi9IA/95dc2084-b840-4514-873e-fa70009d6200/public"
 };
-const row=(id,menu,category,name,price,unit="plato",description="",image=null)=>({id,menu,category,name,price,unit,description,image:image||dishPhotos[id]||photos[category]||photos["Comidas Especiales"],available:true});
+const row=(id,menu,category,name,price,unit="plato",description="",image=null)=>({id,menu,category,name,price,unit,description,image:image||dishPhotos[id]||null,available:true});
 export const INITIAL_MENU_ITEMS=[
 row(1,"Carta Principal","Entradas","Egg Roll",200,"plato","","https://cdn.pixabay.com/photo/2019/06/06/04/47/egg-roll-4255184_1280.jpg"),row(2,"Carta Principal","Entradas","Dumpling de carne frito",300),row(3,"Carta Principal","Entradas","Cerdo a la miel asado",500,"plato","","https://image.jimcdn.com/app/cms/image/transf/dimension%3D4000x3000%3Aformat%3Djpg/path/s4e7b6e7a82165d2f/image/i919bfec3a69384d8/version/1633088662/char-siu-pork.jpg"),row(4,"Carta Principal","Entradas","Wonton frito / vapor",200,"plato","","https://snapcalorie-webflow-website.s3.us-east-2.amazonaws.com/media/food_pics_v2/medium/deep_fried_wonton.jpg"),row(5,"Carta Principal","Entradas","Camarones empanizados",350),row(6,"Carta Principal","Entradas","Ja Cao",350,"plato","","https://res.klook.com/images/fl_lossy.progressive%2Cq_65/c_fill%2Cw_800%2Ch_800/w_49%2Cx_9%2Cy_9%2Cg_south_west%2Cl_Klook_water_br_trans_yhcmh3/activities/sg03vx8ludoemj9f7vsz/%E6%98%A0%E6%9C%88%E6%A8%93.jpg"),row(7,"Carta Principal","Entradas","Siu Mai",350,"plato","","https://image.umall.com.au/image/goods7/A0754590421591/image/1.jpg?x-oss-process=image%2Fresize%2Cw_750%2Fsharpen%2C100%2Fquality%2CQ_100"),
 row(8,"Carta Principal","Sopas","Wonton",350,"plato","","https://www.greenteagreenbay.com/GreenTea9204688000/img/bg-img/photo/photo02.jpg"),row(9,"Carta Principal","Sopas","China",300),row(10,"Carta Principal","Sopas","Vegetales",300),row(11,"Carta Principal","Sopas","Mariscos",375,"plato","","https://poiend-pctr.c.yimg.jp/RbvIgEqcLh0WnvgGGwVVgTznkURkbN_CqctDurJdF3TqdGF6Hv4139Ny6fboFjMSl8HkmYqjfVuoQjQphOcVtaI7oPGaXsARRsC6ZbB6W6UwdB1cwevwredp1xAWVVc0dsQn2HL0GqeiorPoamBELS6tdrV9WPqt2ZYG61hg-lYNEeBxQREWLKB2j7KGlzTVGhQ2L2sCZFHAWlwkEH_wjNKFenjErSIIVBboQiCNn3uqN5WRAUo1lKscCh6R1kxKqX9YDrqqULIHOepwSyViHLkXSD2bPd_FySYbF4tyzgI%3D"),row(12,"Carta Principal","Sopas","Mariscos con tofu",500),row(13,"Carta Principal","Sopas","Agripicante",500),row(14,"Carta Principal","Sopas","Crema de maíz con pollo",500),
