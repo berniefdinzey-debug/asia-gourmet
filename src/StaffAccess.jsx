@@ -5,7 +5,7 @@ export default function StaffAccess({ onLogin, onBack }) {
   const [pin, setPin] = useState("");
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState("");
-  const [showPassword, setShowPassword] = useState(false);
+  const [showPassword, setShowPassword] = useState(true);
   const [username, setUsername] = useState("");
   const [password, setPassword] = useState("");
 
@@ -42,7 +42,7 @@ export default function StaffAccess({ onLogin, onBack }) {
       </div>
       {error && <div className="staff-access-error" role="alert">{error}</div>}
       <button className="staff-access-back" type="button" onClick={onBack}>Volver al sitio público</button>
-      <button className="staff-access-password-toggle" type="button" onClick={()=>setShowPassword(v=>!v)}>Acceso administrativo con usuario y contraseña</button>
+      <button className="staff-access-password-toggle" type="button" onClick={()=>setShowPassword(v=>!v)}>{showPassword ? "Ocultar acceso con contraseña" : "Acceso administrativo con usuario y contraseña"}</button>
       {showPassword && <form className="staff-password-form" onSubmit={submitPassword}>
         <label>Usuario<input autoComplete="username" value={username} onChange={e=>setUsername(e.target.value)} required/></label>
         <label>Contraseña<input type="password" autoComplete="current-password" value={password} onChange={e=>setPassword(e.target.value)} required/></label>
