@@ -2,6 +2,7 @@ import React, { useEffect, useMemo, useState } from 'react';
 import { INITIAL_MENU_ITEMS, MENU_CATEGORIES } from './menuData.js';
 import StaffAccess from './StaffAccess.jsx';
 import StaffPinAdmin from './StaffPinAdmin.jsx';
+import { callRestaurantOperation } from './staffAuth.js';
 
 
 const uiTranslations={
@@ -200,19 +201,17 @@ function Dashboard({menuItems,updateMenuItem,addMenuItem,categories,language,set
  function changeCartQty(id,delta){
   setPosCart(old=>old.map(x=>x.id===id?{...x,qty:x.qty+delta}:x).filter(x=>x.qty>0));
  }
- function sendPosOrder(){
+ async function sendPosOrder(){
   if(!posCart.length){setNotice('Agrega al menos un producto antes de enviar la orden.');return;}
   const orderNo='AG-'+String(Date.now()).slice(-6);
-  const tableLabel='Mesa '+posTable;
-  const detail=posCart.map(x=>x.qty+' × '+x.name+(x.note?' ['+x.note+']':'')).join(' · ');
-  const amount=posTotal.toLocaleString('es-DO',{style:'currency',currency:'DOP',maximumFractionDigits:0});
   if(posService==='Salón'){const selected=tables.find(t=>t.id===Number(posTable));if(!selected||(selected.status==='Ocupada'&&selected.server!==user&&!['Administrador','Gerencia'].includes(role))){setNotice('Esta mesa está asignada a otro camarero o no está disponible.');return;}}
-   const newOrder={id:Date.now(),'Número de orden':orderNo,'Mesa':posService==='Para llevar'?'PARA LLEVAR':tableLabel,'MesaId':posService==='Para llevar'?null:Number(posTable),'Servicio':posService,'Platos':detail,'Modificaciones':posNote||'Sin modificaciones','Hora':new Date().toLocaleTimeString('es-DO',{hour:'2-digit',minute:'2-digit'}),'Estado':'En espera','Salida cocina en':Date.now()+60000,'Camarero ID':user,'Camarero':current[1],'Total':posTotal,'Items':posCart.map(x=>({...x}))};
-  const account={id:Date.now()+1,'Mesa / orden':(posService==='Para llevar'?'PARA LLEVAR':tableLabel)+' / '+orderNo,'Mesa':posService==='Para llevar'?'':tableLabel,'MesaId':posService==='Para llevar'?null:Number(posTable),'Servicio':posService,'Cliente':posCustomer.trim()||(posService==='Para llevar'?'Cliente para llevar':'Cliente de '+tableLabel),'Monto':amount,'Estado':'Pendiente','Referencia':orderNo,'Total':posTotal,'ITBIS':itbisAmount,'Propina legal':legalTip,'Total con cargos':grandTotal};
-  setRecords(old=>({...old,'Comandas':[newOrder,...(old['Comandas']||[])],'Cuentas pendientes':[account,...(old['Cuentas pendientes']||[])],'Mis cuentas':[{id:Date.now()+2,'Mesa':tableLabel,'Cliente':posCustomer.trim()||'Cliente de '+tableLabel,'Total':amount,'Estado':'Abierta','Referencia':orderNo},...(old['Mis cuentas']||[])]}));
-  if(posService==='Salón')setTables(old=>old.map(t=>t.id===Number(posTable)?{...t,status:'Ocupada',guests:Math.max(t.guests,1),server:user}:t));
-  setNotice('Orden '+orderNo+' registrada. Tienes 60 segundos para reportar un error antes de que salga a cocina.');
-  setPosCart([]);setPosNote('');setPosCustomer('');setPosService('Salón');
+  try{
+   const result=await callRestaurantOperation(authUser.token,{action:'create_order',table_number:posTable,service_type:posService==='Para llevar'?'TAKEAWAY':'SALON',customer_name:posCustomer.trim(),kitchen_note:posNote,items:posCart.map(x=>({product_id:x.id,name:x.name,quantity:x.qty,unit_price:x.price}))});
+   await refreshOrders();
+   if(posService==='Salón')setTables(old=>old.map(t=>t.id===Number(posTable)?{...t,status:'Ocupada',guests:Math.max(t.guests,1),server:user}:t));
+   setNotice('Orden '+result.order.order_number+' guardada en el servidor. El camarero tiene 60 segundos para reportar un error.');
+   setPosCart([]);setPosNote('');setPosCustomer('');setPosService('Salón');
+  }catch(error){setNotice(error.message||'No se pudo guardar la orden.');}
  }
  const [bankAccounts,setBankAccounts]=useState([{id:1,bank:'Banco Popular',holder:'Asia Gourmet',account:'000-000000-0',type:'Ahorro',currency:'DOP',active:true},{id:2,bank:'Banreservas',holder:'Asia Gourmet',account:'000-000000-0',type:'Corriente',currency:'DOP',active:true}]);
  const [accountForm,setAccountForm]=useState({bank:'',holder:'',account:'',type:'Ahorro',currency:'DOP'});
@@ -250,7 +249,30 @@ function Dashboard({menuItems,updateMenuItem,addMenuItem,categories,language,set
   'Repartidores':['Gestión de repartidores','Nombre','Teléfono','Zona','Estado']
  };
  const fields=moduleConfig[page]||[page,'Nombre','Descripción','Fecha','Estado'];
+
  const rows=records[page]||[];
+ async function refreshOrders(){
+  const data=await callRestaurantOperation(authUser.token,{action:'list_orders'});
+  const mapped=(data.orders||[]).map(order=>{
+   const lineItems=(data.items||[]).filter(item=>item.sales_order_id===order.id);
+   const detail=lineItems.map(item=>`${item.quantity} × ${item.product_name}`).join(' · ');
+   const state=order.error_reported_at?'Error reportado':order.received_complete_at?'Recibido completo':order.kitchen_released_at?'Pendiente':'En espera';
+   const label=order.service_type==='TAKEAWAY'?'PARA LLEVAR':`Mesa ${order.table_number||''}`;
+   return {id:order.id,'Número de orden':order.order_number,'Mesa':label,'MesaId':Number(order.table_number)||null,'Servicio':order.service_type,'Platos':detail,'Modificaciones':order.kitchen_note||'Sin modificaciones','Hora':new Date(order.created_at).toLocaleTimeString('es-DO',{hour:'2-digit',minute:'2-digit'}),'Estado':state,'Salida cocina en':order.review_deadline_at?new Date(order.review_deadline_at).getTime():null,'Camarero ID':String(order.server_user_id||''),'Camarero':order.server_user_id===authUser.id?authUser.display_name:('Personal #'+order.server_user_id),'Total':Number(order.subtotal)||0,'Items':lineItems,'_db':order};
+  });
+  const accounts=mapped.filter(order=>order._db.payment_status!=='PAID').map(order=>({'id':order.id,'Mesa / orden':order.Mesa+' / '+order['Número de orden'],'Mesa':order.Mesa,'MesaId':order.MesaId,'Servicio':order.Servicio,'Cliente':order._db.customer_name||'Cliente','Monto':'RD$ '+Number(order._db.total||0).toLocaleString('es-DO',{maximumFractionDigits:2}),'Estado':'Pendiente','Referencia':order['Número de orden'],'Total':Number(order._db.subtotal)||0,'Total con cargos':Number(order._db.total)||0}));
+  setRecords(old=>({...old,'Comandas':mapped,'Cuentas pendientes':accounts}));
+ }
+ useEffect(()=>{
+  let active=true;
+  const load=async()=>{try{const data=await callRestaurantOperation(authUser.token,{action:'list_orders'});if(!active)return;
+   const mapped=(data.orders||[]).map(order=>{const items=(data.items||[]).filter(item=>item.sales_order_id===order.id);const detail=items.map(item=>`${item.quantity} × ${item.product_name}`).join(' · ');return {id:order.id,'Número de orden':order.order_number,'Mesa':order.service_type==='TAKEAWAY'?'PARA LLEVAR':`Mesa ${order.table_number||''}`,'MesaId':Number(order.table_number)||null,'Servicio':order.service_type,'Platos':detail,'Modificaciones':order.kitchen_note||'Sin modificaciones','Hora':new Date(order.created_at).toLocaleTimeString('es-DO',{hour:'2-digit',minute:'2-digit'}),'Estado':order.error_reported_at?'Error reportado':order.received_complete_at?'Recibido completo':order.kitchen_released_at?'Pendiente':'En espera','Salida cocina en':order.review_deadline_at?new Date(order.review_deadline_at).getTime():null,'Camarero ID':String(order.server_user_id||''),'Camarero':order.server_user_id===authUser.id?authUser.display_name:('Personal #'+order.server_user_id),'Total':Number(order.subtotal)||0,'Items':items,'_db':order};});
+   const accounts=mapped.filter(order=>order._db.payment_status!=='PAID').map(order=>({'id':order.id,'Mesa / orden':order.Mesa+' / '+order['Número de orden'],'Mesa':order.Mesa,'MesaId':order.MesaId,'Servicio':order.Servicio,'Cliente':order._db.customer_name||'Cliente','Monto':'RD$ '+Number(order._db.total||0).toLocaleString('es-DO',{maximumFractionDigits:2}),'Estado':'Pendiente','Referencia':order['Número de orden'],'Total':Number(order._db.subtotal)||0,'Total con cargos':Number(order._db.total)||0}));
+   setRecords(old=>({...old,'Comandas':mapped,'Cuentas pendientes':accounts}));
+  }catch(error){if(active)setNotice(error.message||'No se pudo sincronizar con el servidor.');}};
+  load();const timer=window.setInterval(load,5000);return()=>{active=false;window.clearInterval(timer);};
+ },[authUser.token,authUser.id,authUser.display_name]);
+
   useEffect(()=>{setRecords(old=>{let changed=false;const next=(old['Comandas']||[]).map(r=>{if(r.Estado==='En espera'&&r['Salida cocina en']&&clockTick>=r['Salida cocina en']){changed=true;return {...r,Estado:'Pendiente','Salida cocina en':null};}return r;});return changed?{...old,'Comandas':next}:old;});},[clockTick]);
  function addRecord(e){
   e.preventDefault();
@@ -261,8 +283,8 @@ function Dashboard({menuItems,updateMenuItem,addMenuItem,categories,language,set
   setNotice('Registro agregado a '+page+'. Recuerda: todavía es información temporal de esta sesión.');
  }
  function removeRecord(id){setRecords(old=>({...old,[page]:(old[page]||[]).filter(r=>r.id!==id)}));}
- function reportOrderError(orderId){setRecords(old=>({...old,'Comandas':(old['Comandas']||[]).map(r=>r.id===orderId&&r.Estado==='En espera'&&Date.now()<(r['Salida cocina en']||0)?{...r,Estado:'Error reportado','Error reportado a las':Date.now()}:r)}));setNotice('Error reportado. La orden queda bloqueada hasta que Gerencia la revise.');}
-  function manageOrder(orderId,action){const order=(records['Comandas']||[]).find(r=>r.id===orderId);if(!order)return;if(action==='Eliminar'){setRecords(old=>({...old,'Comandas':(old['Comandas']||[]).filter(r=>r.id!==orderId),'Cuentas pendientes':(old['Cuentas pendientes']||[]).filter(a=>a.Referencia!==order['Número de orden'])}));setNotice('Orden cancelada por Gerencia.');return;}if(action==='Autorizar'){setRecords(old=>({...old,'Comandas':(old['Comandas']||[]).map(r=>r.id===orderId?{...r,Estado:'Pendiente','Salida cocina en':null,'Autorizada por':current[1]}:r)}));setNotice('Orden autorizada para salir a cocina.');return;}const updated=window.prompt('Corrige el detalle de los platos:',order.Platos||'');if(updated===null)return;setRecords(old=>({...old,'Comandas':(old['Comandas']||[]).map(r=>r.id===orderId?{...r,Platos:updated,Estado:'Pendiente','Salida cocina en':null,'Modificada por':current[1]}:r)}));setNotice('Orden corregida y autorizada.');}
+ async function reportOrderError(orderId){try{await callRestaurantOperation(authUser.token,{action:'report_error',order_id:orderId});await refreshOrders();setNotice('Error reportado. La orden quedó bloqueada hasta que Gerencia la revise.');}catch(error){setNotice(error.message||'No se pudo reportar el error.');}}
+  function manageOrder(orderId,action){const order=(records['Comandas']||[]).find(r=>r.id===orderId);if(!order)return;if(action==='Eliminar'){setRecords(old=>({...old,'Comandas':(old['Comandas']||[]).filter(r=>r.id!==orderId),'Cuentas pendientes':(old['Cuentas pendientes']||[]).filter(a=>a.Referencia!==order['Número de orden'])}));setNotice('Orden cancelada por Gerencia.');return;}if(action==='Autorizar'){callRestaurantOperation(authUser.token,{action:'authorize_order',order_id:orderId}).then(()=>refreshOrders()).then(()=>setNotice('Gerencia autorizó la comanda y quedó en cola de cocina.')).catch(error=>setNotice(error.message));return;}const updated=window.prompt('Corrige el detalle de los platos:',order.Platos||'');if(updated===null)return;setRecords(old=>({...old,'Comandas':(old['Comandas']||[]).map(r=>r.id===orderId?{...r,Platos:updated,Estado:'Pendiente','Salida cocina en':null,'Modificada por':current[1]}:r)}));setNotice('Orden corregida y autorizada.');}
   function reassignOrder(orderId){const order=(records['Comandas']||[]).find(r=>r.id===orderId);if(!order)return;const next=window.prompt('ID del nuevo camarero:',order['Camarero ID']||'');if(!next)return;setRecords(old=>({...old,'Comandas':(old['Comandas']||[]).map(r=>r.id===orderId?{...r,'Camarero ID':next,Camarero:users.find(u=>u[0]===next)?.[1]||next}:r)}));if(order.MesaId)setTables(old=>old.map(t=>t.id===order.MesaId?{...t,server:next}:t));setNotice('Mesa y orden reasignadas.');}
   function updateKitchenStatus(id,status){
   setRecords(old=>{
