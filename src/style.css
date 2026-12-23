@@ -313,3 +313,23 @@
 .admin-menu-edit-item button.secondary{border:1px solid #a98545;background:#3b201d;color:#fff;padding:8px 10px;border-radius:5px;cursor:pointer}
 .admin-menu-edit-item label input[type="checkbox"]{width:auto;display:inline-block;margin-right:7px}
 @media(max-width:560px){.ag-menu-switch{display:grid;grid-template-columns:1fr}.ag-menu-switch button{width:100%}}
+
+/* Flujo de salón, selección de mesas y comandas térmicas */
+.pos-table-map{background:#f5f8f5;border:1px solid #dfe9e2;border-radius:12px;padding:16px;margin:18px 0}
+.pos-table-map h3{margin:0 0 12px;color:#23483f;font-size:14px}
+.pos-table-grid{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:9px}
+.pos-table-choice{min-height:76px;border:2px solid #9bc9aa;border-radius:10px;background:#e9f6ed;color:#24533d;display:grid;place-items:center;gap:2px;cursor:pointer;font:inherit}
+.pos-table-choice b{font-size:20px}.pos-table-choice small{font-size:10px}.pos-table-choice em{font-size:9px;font-style:normal}
+.pos-table-choice.occupied{border-color:#d69a8c;background:#fff0ed;color:#914d40}
+.pos-table-choice.selected{outline:3px solid #c8a85d;outline-offset:2px;box-shadow:0 0 0 5px #c8a85d20}
+.pos-item-notes{display:grid;gap:9px;margin:12px 0;padding:12px;background:#f6f8f6;border-radius:8px}
+.pos-item-notes>b{font-size:11px;color:#31584e}
+.pos-item-notes label{display:grid;gap:5px;font-size:11px;color:#49675e}
+.pos-item-notes textarea{width:100%;min-height:48px;border:1px solid #d5e1da;border-radius:7px;padding:9px;font:inherit;font-size:11px}
+.pos-tax-preview{display:grid;grid-template-columns:1fr auto;gap:7px;padding:12px 0;border-top:1px dashed #cbd9d0;font-size:11px;color:#617a70}
+.pos-tax-preview strong{font-size:13px;color:#1b5145}
+.cash-ticket{flex-wrap:wrap}
+.cash-ticket .cash-charge{background:#fff;border:1px solid #c7d9cf;color:#285c4e;border-radius:6px;padding:8px 10px;font-size:10px;cursor:pointer}
+.cash-ticket .cash-charge:disabled{opacity:.45;cursor:not-allowed}
+@media(max-width:700px){.pos-table-grid{grid-template-columns:repeat(4,minmax(0,1fr))}.pos-table-choice{min-height:68px}}
+@media(max-width:430px){.pos-table-grid{grid-template-columns:repeat(3,minmax(0,1fr))}}
