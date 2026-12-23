@@ -22,6 +22,14 @@ const photos={
 "Olla caliente y banquetes":"https://images.unsplash.com/photo-1569718212165-3a8278d5f624?auto=format&fit=crop&w=900&q=85"
 };
 const dishPhotos={
+  137:"https://imgservice.suning.cn/uimg1/b2c/image/sud4dK3Nfspd7OF9aeM-iQ.jpg_800w_800h_4e_80Q_is",
+  146:"https://www.asiaodysseytravel.com/images/china-tours/group-tours/twice-cooked-pork-1-700.jpg",
+  159:"https://cdn.macaro-ni.jp/image/summary/80/80225/d84b4d1b59aceb6d67874633c8da03d9.jpg?p=1x1",
+  165:"https://www.meishiu.com/uploads/ueditor/image/20240801/1722478356109051.jpg",
+  166:"https://images.squarespace-cdn.com/content/v1/5bbd3394a9ab955b1a977e50/1694880864079-WSV91PTNY6M99PURPTTE/gsc_lr-0.jpg?format=1500w",
+  185:"https://terumimorita.com/recipes/shuizhu-beef/cover.jpg",
+  187:"https://cdn3.didevelop.com/public/product_images/5815/533_84325cbb746038961359321227c5a64e.jpg",
+
   27:"https://images.getrecipekit.com/20231103002143-andy-20cooks-20-20ginger-20beef.jpg?aspect_ratio=16%3A9&quality=90",
   31:"https://static.thuisbezorgd.nl/images/restaurants/nl/OROQ1P01/products/mss_chinese-champignons-met-ossenhaas-in-oestersaus_wn4.png",
   57:"https://assets.tmecosys.cn/image/upload/t_web_rdp_recipe_584x480/img/recipe/ras/Assets/A66FF8F6-B59C-4C9F-B708-A450FAF6BE5C/Derivates/48AD9D3E-9AFD-420F-B702-82F505A108EC.jpg",
