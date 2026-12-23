@@ -22,7 +22,7 @@ const photos={
 "Olla caliente y banquetes":"https://images.unsplash.com/photo-1569718212165-3a8278d5f624?auto=format&fit=crop&w=900&q=85"
 };
 const dishPhotos={
-  5:"https://coupleeatsfood.com/wp-content/uploads/2022/04/Chinese-Fried-Shrimps-3.jpg",
+  5:"https://imgfp.hotp.jp/IMGH/26/12/P026612612/P026612612_480.jpg",
   10:"https://image.delishkitchen.tv/recipe/364340387277439389/1.jpg?version=1712563022",
   12:"https://mycooktes.ru/uploads/images/topic/2017/08/10/d885123e1d_1000x.jpg",
   13:"https://food.fnr.sndimg.com/content/dam/images/food/fullset/2025/06/05/FNK_Hot-Sour-Soup_s4x3.jpg.rend.hgtvcom.1280.1280.suffix/1749148693482.webp",
