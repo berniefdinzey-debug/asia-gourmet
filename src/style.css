@@ -303,3 +303,13 @@
 @media(max-width:760px){.cash-workspace{grid-template-columns:1fr}.cash-summary,.kitchen-summary{grid-template-columns:1fr}.cash-ticket{grid-template-columns:1fr}.cash-charge{grid-column:1}.cash-screen-top,.kitchen-screen-top{align-items:flex-start;flex-direction:column}}
 
 .dashboard-languages{display:flex;gap:5px;flex-wrap:wrap;margin:12px 0 18px}.dashboard-languages button{border:1px solid #9c824a;background:#14251a;color:#e7d49d;border-radius:5px;padding:7px 9px;font-size:10px;font-weight:800;cursor:pointer}.dashboard-languages button.selected{background:#a51f2b;border-color:#e0bd65;color:#fff}.sidebar .dashboard-languages{justify-content:flex-start}
+
+
+/* Selector de cartas y edición de imágenes */
+.ag-menu-switch{display:flex;gap:8px;flex-wrap:wrap}
+.ag-menu-switch button{padding:10px 14px;border:1px solid #b99549;border-radius:7px;background:#101c14;color:#f5e8c7;font-weight:800;cursor:pointer}
+.ag-menu-switch button.selected{background:#a51f2b;border-color:#e4c16a;color:#fff}
+.admin-menu-edit-item label input[type="url"]{min-width:0}
+.admin-menu-edit-item button.secondary{border:1px solid #a98545;background:#3b201d;color:#fff;padding:8px 10px;border-radius:5px;cursor:pointer}
+.admin-menu-edit-item label input[type="checkbox"]{width:auto;display:inline-block;margin-right:7px}
+@media(max-width:560px){.ag-menu-switch{display:grid;grid-template-columns:1fr}.ag-menu-switch button{width:100%}}
