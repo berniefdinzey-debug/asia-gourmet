@@ -92,7 +92,7 @@ const initialTables = [
 ];
 const navByRole = {
  'Administrador':['Resumen','Punto de venta','Usuarios y permisos','Mesas','Cuentas bancarias','Pedidos','Control de órdenes','Menú QR','Carta y precios','Caja','Inventario','Recursos Humanos','Reportes'],
- 'Gerencia':['Resumen','Punto de venta','Mesas','Cuentas bancarias','Pedidos','Control de órdenes','Menú QR','Caja','Inventario','Personal','Reportes'],
+ 'Gerencia':['Resumen','Punto de venta','Mesas','Cuentas bancarias','Pedidos','Control de órdenes','Menú QR','Carta y precios','Caja','Inventario','Personal','Reportes'],
  'Recursos Humanos':['Personal','Turnos','Asistencia'],
  'HOST / Anfitrión':['Mesas','Reservaciones','Lista de espera'],
  'Camarero':['Mis mesas','Punto de venta','Nueva orden','Mis cuentas'],
@@ -103,7 +103,7 @@ const navByRole = {
  'Limpieza':['Mesas pendientes','En limpieza'],
  'Delivery':['Órdenes de entrega','Repartidores']
 };
-function Dashboard({menuItems,updateMenuItem,addMenuItem,categories,language,setLanguage}){
+function Dashboard({menuItems,updateMenuItem,addMenuItem,categories,language,setLanguage,activeCarta,setActiveCarta,setMenuItems}){
  const [user,setUser]=useState(users[0][0]);
  const [page,setPage]=useState('Resumen');
  const [tables,setTables]=useState(initialTables);
@@ -358,7 +358,7 @@ function App(){
  const updateMenuItem=(id,field,value)=>setMenuItems(items=>items.map(item=>item.id===id?{...item,[field]:field==='price'?(value===''?null:Number(value)):value}:item));
  const addMenuItem=(item)=>setMenuItems(items=>[...items,{id:Date.now(),menu:item.menu||activeCarta,...item,price:item.price===''?null:Number(item.price),image:item.image||MENU_CATEGORIES.find(cat=>cat.menu===(item.menu||activeCarta)&&cat.name===item.category)?.image||''}]);
  const categories=MENU_CATEGORIES;
- if(showAdmin) return <TranslateTree language={language}><><div className="lobby-adminbar"><button onClick={()=>setShowAdmin(false)}>← Volver al lobby público</button></div><Dashboard menuItems={menuItems} updateMenuItem={updateMenuItem} addMenuItem={addMenuItem} categories={categories} language={language} setLanguage={setLanguage}/></></TranslateTree>;
+ if(showAdmin) return <TranslateTree language={language}><><div className="lobby-adminbar"><button onClick={()=>setShowAdmin(false)}>← Volver al lobby público</button></div><Dashboard menuItems={menuItems} updateMenuItem={updateMenuItem} addMenuItem={addMenuItem} categories={categories} language={language} setLanguage={setLanguage} activeCarta={activeCarta} setActiveCarta={setActiveCarta} setMenuItems={setMenuItems}/></></TranslateTree>;
  return <TranslateTree language={language}><div className="public-site ag-lobby">
   <div className="ag-topline"><span>SABOR · CALIDAD · HOSPITALIDAD</span><span>ASIA GOURMET · SANTO DOMINGO</span></div>
   <header className="ag-header">
