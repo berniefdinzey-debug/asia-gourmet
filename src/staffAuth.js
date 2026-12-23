@@ -1,0 +1,24 @@
+const SUPABASE_URL = "https://rqlohmelantgvjoixzgu.supabase.co";
+const SUPABASE_KEY = "sb_publishable_gg0illZFf1019m_rUkEsMw_jE8yGN5_";
+const AUTH_URL = `${SUPABASE_URL}/functions/v1/staff-pin-auth`;
+
+async function callAuth(payload, token) {
+  const response = await fetch(AUTH_URL, {
+    method: "POST",
+    headers: {
+      "Content-Type": "application/json",
+      apikey: SUPABASE_KEY,
+      ...(token ? { Authorization: `Bearer ${token}` } : {}),
+    },
+    body: JSON.stringify(payload),
+  });
+  const result = await response.json().catch(() => ({}));
+  if (!response.ok) throw new Error(result.error || "No se pudo completar el acceso.");
+  return result;
+}
+
+export const loginWithStaffPin = (pin) => callAuth({ action: "login", pin });
+export const loginWithPassword = (username, password) =>
+  callAuth({ action: "password_login", username, password });
+export const assignStaffPin = (token, userId, pin) =>
+  callAuth({ action: "set_pin", user_id: userId, pin }, token);
