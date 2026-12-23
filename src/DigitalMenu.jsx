@@ -1,86 +1,41 @@
-import React, { useMemo, useState } from 'react';
+import React, { useEffect, useMemo, useState } from 'react';
+import { callPublicRestaurantOperation } from './staffAuth.js';
 
 export default function DigitalMenu({ menuItems = [], categories = [], language = 'es', setLanguage }) {
-  const [activeCarta, setActiveCarta] = useState('Carta Principal');
-  const [categoryIndex, setCategoryIndex] = useState(0);
-  const isSpecial = activeCarta === 'Selección Especial';
-  const categoryZh = {
-    'Carnes':'肉类','Fideos y Dim Sum':'面食与点心','Mariscos especiales':'特色海鲜',
-    'Cazuelas especiales':'特色砂锅','Arroces y comidas rápidas':'米饭与快餐',
-    'Sopas y cremas':'汤与羹','Vegetales y acompañamientos':'蔬菜与配菜',
-    'Entradas':'前菜','Olla caliente y banquetes':'火锅与宴席'
-  };
-  const itemZh = {
-    112:'叉烧肉',113:'烤鸭',114:'鸭血炒豆芽',115:'干炒牛河',116:'海鲜炒面',
-    117:'陈皮排骨',118:'三鲜炒米粉',119:'牛肉炒小黄瓜',120:'鲜鱿鱼炒蘑菇',
-    121:'什锦蘑菇煲',122:'新加坡炒米粉',123:'酸辣土豆丝',124:'葱爆嫩牛肉',125:'馄饨面',126:'中式白切鸡',127:'手撕鸡',
-    128:'黑豆酱炒猪大肠',129:'白灼虾',130:'砂锅肥肠',131:'蒜蓉蒸虾',
-    132:'黑豆鸡肉砂锅（半份）',133:'香菇蒸鸡（半只）',134:'麻辣鸭血',
-    135:'炸春卷',136:'鱼香茄子煲',137:'红烧猪肘',138:'酸菜炖猪肉',139:'椒盐虾',
-    140:'炸云吞',141:'黑豆酱五花肉煲',142:'盐焗鸡',143:'酸菜炒猪肚',
-    144:'椒盐鳗鱼片',145:'海鲜豆腐煲',146:'回锅肉',147:'青椒炒猪肚',
-    148:'糖醋鱼片',149:'鸡肉砂锅饭',150:'煎饺',151:'清蒸鱼',
-    152:'中式香肠砂锅饭',153:'扬州炒饭',154:'五花肉炖豆腐',
-    155:'麻婆豆腐',156:'水煮鱼片',157:'砂锅粉丝',158:'云吞汤',
-    159:'腰果玉米鸡丁',160:'虾仁酿豆腐',161:'铁板小鱿鱼',
-    162:'纸包排骨',163:'椒盐猪手',164:'姜葱炒龙虾',165:'苦瓜排骨煲',
-    166:'姜葱帝王蟹',167:'椒盐排骨',168:'苦瓜炒蛋',169:'咸鱼砂锅饭',
-    170:'金沙大虾',171:'三鲜羹',172:'糖醋肉',173:'清蒸排骨',
-    174:'芹菜炒螺片',175:'酸辣汤',176:'牛肉炒饭',177:'蒜蓉时令蔬菜',
-    178:'白灼螺片',179:'豆腐炒饭',180:'豆腐香菜鱼头汤',
-    181:'可乐陈皮排骨',182:'紫菜肉片汤',183:'鸡肉炒饭',
-    184:'番茄炒蛋',185:'水煮牛肉',186:'蚝油生菜',
-    187:'椒盐鲜鱿鱼',188:'排骨炒饭',189:'鲜鱿鱼炒丝瓜',
-    190:'鲜蘑菇猪肉炒饭',191:'苦瓜炒牛肉',192:'咖喱小龙虾',
-    193:'鸡肉叉烧炒饭',194:'牛肉炒蔬菜梗',195:'腐乳辣椒炒蔬菜',
-    196:'铁板黑椒牛柳',197:'香辣小龙虾',198:'黑椒铁板猪颈肉',
-    199:'香脆炸鲜蘑菇',200:'糖醋鸡蛋'
-  };
-  const categoryList = useMemo(() => categories.filter(c => c.menu === activeCarta), [categories, activeCarta]);
-  const safeIndex = Math.min(categoryIndex, Math.max(0, categoryList.length - 1));
-  const category = categoryList[safeIndex];
-  const items = category ? menuItems.filter(item => item.menu === activeCarta && item.category === category.name && item.available !== false) : [];
-  const money = value => value == null ? (isSpecial ? '价格待确认' : 'Precio por confirmar') : 'RD$ ' + Number(value).toLocaleString('es-DO');
-  const effectiveLanguage = isSpecial ? 'zh' : language;
-  const title = effectiveLanguage === 'en' ? 'Our menu' : effectiveLanguage === 'zh' ? '我们的菜单' : 'Nuestra carta';
-  const switchCarta = value => { setActiveCarta(value); setCategoryIndex(0); };
+  const [catalog,setCatalog]=useState(menuItems),[published,setPublished]=useState(false),[accounts,setAccounts]=useState([]);
+  const [activeCarta,setActiveCarta]=useState('Carta Principal'),[categoryIndex,setCategoryIndex]=useState(0),[view,setView]=useState('menu');
+  const [cart,setCart]=useState([]),[name,setName]=useState(''),[phone,setPhone]=useState(''),[note,setNote]=useState('');
+  const [order,setOrder]=useState(null),[items,setItems]=useState([]),[file,setFile]=useState(null),[busy,setBusy]=useState(false),[message,setMessage]=useState('');
+  const [trackNo,setTrackNo]=useState(''),[trackPhone,setTrackPhone]=useState(''),[tracked,setTracked]=useState(null);
+  const categoryList=useMemo(()=>categories.filter(c=>c.menu===activeCarta),[categories,activeCarta]);
+  const index=Math.min(categoryIndex,Math.max(0,categoryList.length-1)),category=categoryList[index];
+  const dishes=category?catalog.filter(x=>x.menu===activeCarta&&x.category===category.name&&x.available!==false):[];
+  const subtotal=cart.reduce((n,x)=>n+Number(x.price)*x.qty,0);
+  const money=n=>'RD$ '+Number(n||0).toLocaleString('es-DO');
+  useEffect(()=>{let live=true;Promise.all([callPublicRestaurantOperation({action:'public_menu'}),callPublicRestaurantOperation({action:'public_bank_accounts'})]).then(([m,b])=>{if(!live)return;if(m.published){setCatalog(m.items||[]);setPublished(true);}setAccounts(b.accounts||[]);}).catch(e=>{if(live)setMessage(e.message);});return()=>{live=false;};},[]);
+  const add=item=>{if(!published||item.price==null)return;setCart(old=>{const found=old.find(x=>String(x.id)===String(item.id));return found?old.map(x=>String(x.id)===String(item.id)?{...x,qty:x.qty+1}:x):[...old,{...item,qty:1,note:''}];});};
+  const qty=(id,d)=>setCart(old=>old.map(x=>String(x.id)===String(id)?{...x,qty:x.qty+d}:x).filter(x=>x.qty>0));
+  async function submit(e){e.preventDefault();setBusy(true);setMessage('');try{const r=await callPublicRestaurantOperation({action:'create_takeaway_order',customer_name:name,customer_phone:phone,kitchen_note:note,items:cart.map(x=>({product_id:x.id,quantity:x.qty,note:x.note}))});setOrder(r.order);setItems(r.items||[]);setCart([]);setView('payment');}catch(err){setMessage(err.message);}finally{setBusy(false);}}
+  async function upload(e){e.preventDefault();if(!file||!order)return;setBusy(true);setMessage('');try{const base64=await new Promise((resolve,reject)=>{const reader=new FileReader();reader.onload=()=>resolve(String(reader.result).split(',')[1]);reader.onerror=reject;reader.readAsDataURL(file);});await callPublicRestaurantOperation({action:'submit_takeaway_proof',order_number:order.order_number,customer_phone:phone,mime_type:file.type,file_base64:base64});setOrder({...order,takeaway_status:'PROOF_SUBMITTED'});setMessage('Comprobante enviado. Caja lo revisará antes de liberar el pedido a cocina.');setFile(null);}catch(err){setMessage(err.message);}finally{setBusy(false);}}
+  async function track(e){e.preventDefault();setBusy(true);setMessage('');try{const r=await callPublicRestaurantOperation({action:'track_takeaway_order',order_number:trackNo,customer_phone:trackPhone});setTracked(r);}catch(err){setTracked(null);setMessage(err.message);}finally{setBusy(false);}}
+  const status=s=>({AWAITING_PAYMENT:'Pendiente de pago',PROOF_SUBMITTED:'Comprobante recibido · En revisión',PAYMENT_REJECTED:'Comprobante rechazado',PAID:'Pago confirmado · En cocina',READY_FOR_PICKUP:'Disponible para retirar',PICKED_UP:'Pedido entregado'})[s]||s;
+  const btn={background:'#087b91',color:'#fff',border:0,borderRadius:9,padding:'10px 14px',fontWeight:700};
+  const panel={maxWidth:820,margin:'18px auto',padding:16,border:'1px solid #dbe5e8',borderRadius:14,background:'#fff'};
   return <main className="ag-book-page">
-    <div className="ag-book-top">
-      <a href="/">{isSpecial ? "← 亚洲美食" : "← Asia Gourmet"}</a><span>{isSpecial ? '亚洲美食 · 中文菜单' : 'ASIA GOURMET · CARTA DIGITAL'}</span>
-      {!isSpecial && <div className="ag-languages">
-        <button className={language==='es'?'selected':''} onClick={()=>setLanguage('es')}>ES</button>
-        <button className={language==='en'?'selected':''} onClick={()=>setLanguage('en')}>EN</button>
-        <button className={language==='zh'?'selected':''} onClick={()=>setLanguage('zh')}>中文</button>
-      </div>}
-      {isSpecial && <div className="ag-languages"><span>中文</span></div>}
-    </div>
-    <header className="ag-book-cover">
-      <span className="ag-book-seal">鳥居</span><p>ASIA GOURMET · SANTO DOMINGO</p>
-      <h1>{title}</h1><span>{isSpecial ? '精选中华料理 · 传统风味' : '中餐 · SUSHI · SABORES DE ASIA'}</span>
-      <small>{isSpecial ? '价格以多米尼加比索（RD$）计。下单前请确认供应情况。' : 'Precios en RD$. Confirmar disponibilidad y precios vigentes al ordenar.'}</small>
-      <small className="ag-menu-tax-notice">{isSpecial ? '菜单价格不含ITBIS税，结账时另行计算。' : 'Precios no incluyen ITBIS. Se calcula y agrega al completar la orden en caja.'}</small>
-    </header>
-    <div className="ag-menu-book-switch">
-      <button className={activeCarta==='Carta Principal'?'active':''} onClick={()=>switchCarta('Carta Principal')}>Carta Principal</button>
-      <button className={activeCarta==='Selección Especial'?'active':''} onClick={()=>switchCarta('Selección Especial')}>Selección Especial</button>
-    </div>
-    <nav className="ag-book-index" aria-label="Categorías de la carta">
-      {categoryList.map((cat,index)=><button type="button" key={cat.menu+cat.name} className={safeIndex===index?'active':''} onClick={()=>setCategoryIndex(index)}>{isSpecial ? (categoryZh[cat.name] || cat.name) : cat.name}</button>)}
-    </nav>
-    <section className="ag-single-page">
-      {category ? <>
-        <div className="ag-single-page-head"><span>篇章 {String(safeIndex+1).padStart(2,'0')} · ASIA GOURMET</span><h2>{isSpecial ? (categoryZh[category.name] || category.name) : category.name}</h2><p>{isSpecial ? '亚洲美食精选传统佳肴' : category.desc}</p></div>
-        <div className="ag-single-page-items">
-          {items.map(item=><article className="ag-page-dish" key={item.id}>
-            {item.image && <img src={item.image} alt={item.name} loading="lazy" onError={e=>{e.currentTarget.onerror=null;e.currentTarget.style.display="none";}}/>}
-            <div className="ag-page-dish-copy"><h3>{isSpecial ? (itemZh[item.id] || item.name) : item.name}</h3><p>{isSpecial ? '' : (item.description || 'Preparado al estilo de Asia Gourmet.')}</p></div>
-            <strong>{money(item.price)}{item.unit && item.unit!=='plato' ? (isSpecial ? ' / ' + ({libra:'磅', 'media unidad':'半只', porción:'份', verificar:'待确认'}[item.unit] || item.unit) : ' / '+item.unit) : ''}</strong>
-          </article>)}
-        </div>
-        {!items.length && <p className="ag-book-empty">{isSpecial ? '敬请期待。' : 'Próximamente en nuestra carta.'}</p>}
-        <div className="ag-page-turn"><button disabled={safeIndex===0} onClick={()=>setCategoryIndex(i=>Math.max(0,i-1))}>{isSpecial ? '← 上一页' : '← Página anterior'}</button><span>{isSpecial ? '第' + (safeIndex+1) + '页，共' + categoryList.length + '页' : 'Página ' + (safeIndex+1) + ' de ' + categoryList.length}</span><button disabled={safeIndex===categoryList.length-1} onClick={()=>setCategoryIndex(i=>Math.min(categoryList.length-1,i+1))}>{isSpecial ? '下一页 →' : 'Página siguiente →'}</button></div>
-      </> : <p className="ag-book-empty">No hay categorías disponibles.</p>}
-    </section>
-    <footer className="ag-book-footer"><b>{isSpecial ? '谢谢光临' : '谢谢 · Gracias por visitarnos'}</b><a href="/">{isSpecial ? '返回首页 ↑' : 'Volver al inicio ↑'}</a><small>Asia Gourmet · Santo Domingo</small></footer>
+    <div className="ag-book-top"><a href="/">← Asia Gourmet</a><span>ASIA GOURMET · PEDIDOS PARA LLEVAR</span><div className="ag-languages"><button onClick={()=>setLanguage('es')}>ES</button><button onClick={()=>setLanguage('en')}>EN</button><button onClick={()=>setLanguage('zh')}>中文</button></div></div>
+    <header className="ag-book-cover"><span className="ag-book-seal">鳥居</span><p>ASIA GOURMET · SANTO DOMINGO</p><h1>{view==='tracking'?'Seguimiento de pedidos':'Nuestra carta'}</h1><span>ORDENA EN LÍNEA · RETIRA EN EL RESTAURANTE</span><small>Precios en RD$. Los impuestos aplicables serán confirmados por Caja antes de validar el pago.</small></header>
+    <div style={{display:'flex',gap:10,justifyContent:'center',padding:14}}><button style={btn} onClick={()=>setView('menu')}>HACER PEDIDO</button><button style={{...btn,background:'#06445f'}} onClick={()=>setView('tracking')}>SEGUIR MI PEDIDO</button></div>
+    {message&&<p role="status" style={{...panel,background:'#fff4df',color:'#654500'}}>{message}</p>}
+    {view==='menu'&&<>
+      <div className="ag-menu-book-switch"><button className={activeCarta==='Carta Principal'?'active':''} onClick={()=>{setActiveCarta('Carta Principal');setCategoryIndex(0);}}>Carta Principal</button><button className={activeCarta==='Selección Especial'?'active':''} onClick={()=>{setActiveCarta('Selección Especial');setCategoryIndex(0);}}>Selección Especial</button></div>
+      <nav className="ag-book-index">{categoryList.map((c,i)=><button key={c.name} className={index===i?'active':''} onClick={()=>setCategoryIndex(i)}>{c.name}</button>)}</nav>
+      <section className="ag-single-page">{category?<><div className="ag-single-page-head"><h2>{category.name}</h2><p>{category.desc}</p></div><div className="ag-single-page-items">{dishes.map(item=><article className="ag-page-dish" key={item.id}>{item.image&&<img src={item.image} alt={item.name} loading="lazy"/>}<div className="ag-page-dish-copy"><h3>{item.name}</h3><p>{item.description||''}</p></div><strong>{item.price==null?'Precio por confirmar':money(item.price)}</strong><button style={btn} disabled={!published||item.price==null} onClick={()=>add(item)}>＋ Agregar</button></article>)}</div><div className="ag-page-turn"><button disabled={index===0} onClick={()=>setCategoryIndex(x=>Math.max(0,x-1))}>← Anterior</button><span>{index+1} / {categoryList.length}</span><button disabled={index===categoryList.length-1} onClick={()=>setCategoryIndex(x=>Math.min(categoryList.length-1,x+1))}>Siguiente →</button></div></>:<p>No hay categorías disponibles.</p>}</section>
+      {!published&&<p style={panel}>La carta está disponible para consulta. Administración debe publicar los precios verificados desde el panel para activar los pedidos en línea.</p>}
+      <section style={panel}><h2>Tu pedido · {cart.reduce((n,x)=>n+x.qty,0)} artículos</h2>{cart.map(x=><div key={x.id} style={{display:'flex',justifyContent:'space-between',gap:8,padding:8,borderBottom:'1px solid #ddd'}}><div><b>{x.name}</b><div>{money(x.price)} c/u</div><input placeholder="Nota especial para este plato" value={x.note||''} onChange={e=>setCart(old=>old.map(y=>y.id===x.id?{...y,note:e.target.value}:y))}/></div><div><button onClick={()=>qty(x.id,-1)}>−</button> {x.qty} <button onClick={()=>qty(x.id,1)}>＋</button></div></div>)}<h3>Subtotal: {money(subtotal)}</h3><button style={btn} disabled={!cart.length||!published} onClick={()=>setView('checkout')}>CONTINUAR</button></section>
+    </>}
+    {view==='checkout'&&<section style={panel}><h2>Datos del cliente</h2><form onSubmit={submit} style={{display:'grid',gap:12}}><label>Nombre<input required value={name} onChange={e=>setName(e.target.value)}/></label><label>Teléfono<input required value={phone} onChange={e=>setPhone(e.target.value)} placeholder="809 000 0000"/></label><label>Nota general para cocina<textarea value={note} onChange={e=>setNote(e.target.value)}/></label><p>Subtotal: <b>{money(subtotal)}</b></p><small>El pedido no se enviará a cocina hasta que Caja verifique el pago. Caja confirmará los impuestos aplicables antes de validar el monto.</small><button style={btn} disabled={busy}>{busy?'Enviando…':'CONFIRMAR PEDIDO'}</button></form></section>}
+    {view==='payment'&&order&&<section style={panel}><h2>Pedido recibido</h2><p>Tu número de pedido: <b>{order.order_number}</b>. Guárdalo para consultar el estado.</p>{items.map((x,i)=><p key={i}>{x.quantity} × {x.product_name} — {money(x.line_total)}</p>)}<h3>Subtotal: {money(order.subtotal)}</h3><p>Estado: <b>{status(order.takeaway_status)}</b></p><h3>Cuentas bancarias</h3>{accounts.length?accounts.map(a=><article key={a.id} style={{padding:12,border:'1px solid #ddd',borderRadius:10,marginBottom:8}}><b>{a.bank}</b><p>{a.type} · {a.currency}</p><p>{a.account}</p><p>Titular: {a.holder}</p><button type="button" onClick={()=>navigator.clipboard?.writeText(a.account)}>Copiar cuenta</button></article>):<p>Administración todavía no ha publicado cuentas bancarias.</p>}<form onSubmit={upload} style={{display:'grid',gap:10}}><label>Comprobante JPG, PNG o PDF (máximo 5 MB)<input type="file" accept="image/jpeg,image/png,application/pdf" onChange={e=>setFile(e.target.files?.[0]||null)}/></label><button style={btn} disabled={busy||!file||!accounts.length}>{busy?'Enviando…':'ENVIAR COMPROBANTE'}</button></form><button style={{...btn,marginTop:12,background:'#06445f'}} onClick={()=>{setTrackNo(order.order_number);setTrackPhone(phone);setView('tracking');}}>SEGUIR MI PEDIDO</button></section>}
+    {view==='tracking'&&<section style={panel}><h2>Seguimiento de tu pedido</h2><form onSubmit={track} style={{display:'grid',gap:12}}><label>Número de pedido<input required value={trackNo} onChange={e=>setTrackNo(e.target.value.toUpperCase())} placeholder="AGT-XXXXXXXX"/></label><label>Teléfono registrado<input required value={trackPhone} onChange={e=>setTrackPhone(e.target.value)}/></label><button style={btn} disabled={busy}>{busy?'Consultando…':'CONSULTAR ESTADO'}</button></form>{tracked&&<div style={{marginTop:16,padding:14,background:'#f2f8fa',borderRadius:12}}><h3>{tracked.order.order_number}</h3><p>Cliente: {tracked.order.customer_name}</p><p><b>Estado: {status(tracked.order.takeaway_status)}</b></p><p>Subtotal: {money(tracked.order.subtotal)}</p>{tracked.order.payment_rejection_note&&<p>Motivo: {tracked.order.payment_rejection_note}</p>}{tracked.items.map((x,i)=><p key={i}>{x.quantity} × {x.product_name}</p>)}</div>}</section>}
+    <footer className="ag-book-footer"><b>Gracias por elegir Asia Gourmet</b><a href="/">Volver al inicio ↑</a><small>Asia Gourmet · Santo Domingo</small></footer>
   </main>;
 }
