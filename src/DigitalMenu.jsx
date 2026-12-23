@@ -41,7 +41,7 @@ export default function DigitalMenu({ menuItems = [], categories = [], language 
   const safeIndex = Math.min(categoryIndex, Math.max(0, categoryList.length - 1));
   const category = categoryList[safeIndex];
   const items = category ? menuItems.filter(item => item.menu === activeCarta && item.category === category.name && item.available !== false) : [];
-  const money = value => value == null ? 'Precio por confirmar' : 'RD$ ' + Number(value).toLocaleString('es-DO');
+  const money = value => value == null ? (isSpecial ? '价格待确认' : 'Precio por confirmar') : 'RD$ ' + Number(value).toLocaleString('es-DO');
   const effectiveLanguage = isSpecial ? 'zh' : language;\n  const title = effectiveLanguage === 'en' ? 'Our menu' : effectiveLanguage === 'zh' ? '我们的菜单' : 'Nuestra carta';
   const switchCarta = value => { setActiveCarta(value); setCategoryIndex(0); };
   return <main className="ag-book-page">
@@ -64,7 +64,7 @@ export default function DigitalMenu({ menuItems = [], categories = [], language 
       <button className={activeCarta==='Selección Especial'?'active':''} onClick={()=>switchCarta('Selección Especial')}>Selección Especial</button>
     </div>
     <nav className="ag-book-index" aria-label="Categorías de la carta">
-      {categoryList.map((cat,index)=><button type="button" key={cat.menu+cat.name} className={safeIndex===index?'active':''} onClick={()=>setCategoryIndex(index)}>{cat.name}</button>)}
+      {categoryList.map((cat,index)=><button type="button" key={cat.menu+cat.name} className={safeIndex===index?'active':''} onClick={()=>setCategoryIndex(index)}>{isSpecial ? (categoryZh[cat.name] || cat.name) : cat.name}</button>)}
     </nav>
     <section className="ag-single-page">
       {category ? <>
