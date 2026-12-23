@@ -307,7 +307,17 @@ function Dashboard({menuItems,updateMenuItem,addMenuItem,categories,language,set
 
 
 
-function App(){
+class AppErrorBoundary extends React.Component {
+ constructor(props){super(props);this.state={hasError:false};}
+ static getDerivedStateFromError(){return {hasError:true};}
+ componentDidCatch(error,info){console.error("Error recuperable de la aplicación:",error,info);}
+ render(){
+  if(this.state.hasError) return <main style={{minHeight:"100vh",display:"grid",placeItems:"center",background:"#160d0d",color:"#fff",padding:24,textAlign:"center"}}><section style={{maxWidth:420}}><h1>ASIA GOURMET</h1><p>La pantalla encontró un error inesperado. Tu cuenta y tus datos no se han eliminado.</p><button type="button" onClick={()=>{this.setState({hasError:false});window.location.assign("/")}}>Volver a cargar la aplicación</button></section></main>;
+  return this.props.children;
+ }
+}
+
+function AppContent(){
  const [slide,setSlide]=useState(0);
  const [showAdmin,setShowAdmin]=useState(false);
  const [authUser,setAuthUser]=useState(null);
@@ -357,4 +367,4 @@ function App(){
   <footer className="ag-footer"><div><span>♨</span><b>{copy.quality}</b></div><div><span>✧</span><b>{copy.service}</b></div><div><span>➤</span><b>{copy.delivery}</b></div><button onClick={()=>setShowAdmin(true)}>{copy.admin} →</button><small>© {new Date().getFullYear()} ASIA GOURMET BY WU · Santo Domingo</small></footer>
  </div></TranslateTree>
 }
-export default App;
+export default function App(){return <AppErrorBoundary><AppContent/></AppErrorBoundary>;}
