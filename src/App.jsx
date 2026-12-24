@@ -269,7 +269,7 @@ function Dashboard({menuItems,updateMenuItem,addMenuItem,categories,language,set
    setRecords(old=>({...old,'Comandas':mapped,'Cuentas pendientes':accounts}));
    try{await refreshTables();}catch(tableError){console.warn('No se pudo sincronizar el mapa de mesas',tableError);}
   }catch(error){if(active)setNotice(error.message||'No se pudo sincronizar con el servidor.');}};
-  load();const timer=window.setInterval(load,5000);return()=>{active=false;window.clearInterval(timer);};
+  load();const timer=window.setInterval(load,role==='Cocina'?1000:5000);return()=>{active=false;window.clearInterval(timer);};
  },[authUser.token,authUser.id,authUser.display_name]);
 
   useEffect(()=>{setRecords(old=>{let changed=false;const next=(old['Comandas']||[]).map(r=>{if(r.Estado==='En espera'&&r['Salida cocina en']&&clockTick>=r['Salida cocina en']){changed=true;return {...r,Estado:'Pendiente','Salida cocina en':null};}return r;});return changed?{...old,'Comandas':next}:old;});},[clockTick]);
