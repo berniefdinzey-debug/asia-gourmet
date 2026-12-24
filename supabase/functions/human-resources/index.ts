@@ -30,7 +30,7 @@ Deno.serve(async (req: Request) => {
   const action=clean(body.action,60);
   const canManage=()=>true;
   if(action==="list") {
-   const [{data:employees,error:e1},{data:leaves,error:e2},{data:attendance,error:e3},{data:compliance,error:e4}]=await Promise.all([
+   const [{data:employees,error:e1},{data:leaves,error:e2},{data:attendance,error:e3},{data:compliance,error:e4},{data:salaryHistory,error:e5}]=await Promise.all([
     db.from("hr_employees").select("*,linked_user:app_users(id,username,role,is_active,pin_enabled)").order("full_name"),
     db.from("hr_leave_records").select("*,employee:hr_employees(id,employee_code,full_name,position)").order("start_date",{ascending:false}).limit(500),
     db.from("hr_attendance").select("*,employee:hr_employees(id,employee_code,full_name,position)").order("work_date",{ascending:false}).limit(500),
@@ -39,7 +39,7 @@ Deno.serve(async (req: Request) => {
    if(e1||e2||e3||e4) return reply(500,{error:"No se pudieron cargar todos los registros de Recursos Humanos."});
    let payroll:any[]=[];
    if(isAdmin){const {data,error}=await db.from("hr_payroll_entries").select("*,employee:hr_employees(id,employee_code,full_name,position,salary)").order("period_start",{ascending:false}).limit(1000);if(error)return reply(500,{error:"No se pudo cargar la nómina."});payroll=data||[];}
-   return reply(200,{employees:employees||[],leaves:leaves||[],attendance:attendance||[],compliance:compliance||[],payroll,is_admin:isAdmin});
+   return reply(200,{employees:employees||[],leaves:leaves||[],attendance:attendance||[],compliance:compliance||[],salary_history:salaryHistory||[],payroll,is_admin:isAdmin});
   }
   if(action==="save_employee") {
    const x=body.employee||{};
@@ -49,7 +49,7 @@ Deno.serve(async (req: Request) => {
    let saved:any;
    if(x.id){const {data,error}=await db.from("hr_employees").update(payload).eq("id",Number(x.id)).select("*").single();if(error)return reply(400,{error:"No se pudo actualizar el empleado: "+error.message});saved=data;}
    else {const {data,error}=await db.from("hr_employees").insert({...payload,created_by:actor.id}).select("*").single();if(error)return reply(400,{error:"No se pudo registrar el empleado: "+error.message});saved=data;const code="AG-EMP-"+String(saved.id).padStart(5,"0");const {data:withCode,error:codeError}=await db.from("hr_employees").update({employee_code:code}).eq("id",saved.id).select("*").single();if(!codeError)saved=withCode;}
-   if(saved.employment_status==="Baja" && saved.linked_user_id){await db.from("app_users").update({is_active:false}).eq("id",saved.linked_user_id);await db.from("app_sessions").delete().eq("user_id",saved.linked_user_id);}
+   if(saved.linked_user_id){await db.from("app_users").update({display_name:saved.full_name,updated_at:new Date().toISOString(),...(saved.employment_status==="Baja"?{is_active:false}:{})}).eq("id",saved.linked_user_id);if(saved.employment_status==="Baja")await db.from("app_sessions").delete().eq("user_id",saved.linked_user_id);}
    return reply(200,{employee:saved});
   }
   if(action==="create_access") {
@@ -104,8 +104,8 @@ Deno.serve(async (req: Request) => {
    const x=body.record||{},employeeId=Number(x.employee_id),start=clean(x.period_start,10),end=clean(x.period_end,10);
    if(!Number.isInteger(employeeId)||!/^\\d{4}-\\d{2}-\\d{2}$/.test(start)||!/^\\d{4}-\\d{2}-\\d{2}$/.test(end)||end<start)return reply(400,{error:"Selecciona empleado y un período válido."});
    const base=money(x.base_salary),comm=money(x.commissions),overtime=money(x.overtime_amount),bonus=money(x.bonuses),other=money(x.other_earnings);
-   const gross=base+comm+overtime+bonus+other,afp=money(x.afp_employee),sfs=money(x.sfs_employee),isr=money(x.isr_employee),deductions=money(x.other_deductions),net=Math.max(0,gross-afp-sfs-isr-deductions);
-   const payload={employee_id:employeeId,period_start:start,period_end:end,pay_date:clean(x.pay_date,10)||null,base_salary:base,commissions:comm,overtime_amount:overtime,bonuses:bonus,other_earnings:other,gross_amount:gross,afp_employee:afp,sfs_employee:sfs,isr_employee:isr,other_deductions:deductions,net_amount:net,afp_employer:money(x.afp_employer),sfs_employer:money(x.sfs_employer),srl_employer:money(x.srl_employer),infotep_employer:money(x.infotep_employer),status:["Pendiente","Pagado","Anulado"].includes(x.status)?x.status:"Pendiente",payment_method:clean(x.payment_method,50)||null,payment_reference:clean(x.payment_reference,120)||null,notes:clean(x.notes,1000)||null,created_by:actor.id,updated_at:new Date().toISOString()};
+   const gross=base+comm+overtime+bonus+other,tips=money(x.tips_distributed),afp=money(x.afp_employee),sfs=money(x.sfs_employee),isr=money(x.isr_employee),deductions=money(x.other_deductions),net=Math.max(0,gross+tips-afp-sfs-isr-deductions);
+   const payload={employee_id:employeeId,period_start:start,period_end:end,pay_date:clean(x.pay_date,10)||null,base_salary:base,commissions:comm,overtime_amount:overtime,bonuses:bonus,other_earnings:other,tips_distributed:tips,gross_amount:gross,afp_employee:afp,sfs_employee:sfs,isr_employee:isr,other_deductions:deductions,net_amount:net,afp_employer:money(x.afp_employer),sfs_employer:money(x.sfs_employer),srl_employer:money(x.srl_employer),infotep_employer:money(x.infotep_employer),status:["Pendiente","Pagado","Anulado"].includes(x.status)?x.status:"Pendiente",payment_method:clean(x.payment_method,50)||null,payment_reference:clean(x.payment_reference,120)||null,notes:clean(x.notes,1000)||null,created_by:actor.id,updated_at:new Date().toISOString()};
    const {data,error}=x.id?await db.from("hr_payroll_entries").update(payload).eq("id",Number(x.id)).select("*").single():await db.from("hr_payroll_entries").upsert(payload,{onConflict:"employee_id,period_start,period_end"}).select("*").single();
    if(error)return reply(400,{error:"No se pudo guardar la nómina: "+error.message});
    return reply(200,{record:data});
