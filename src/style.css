@@ -590,3 +590,7 @@
 /* Estado visual del mapa: disponible en verde y ocupada en rojo */
 .table-shape.available{background:radial-gradient(circle at 35% 28%,#b9e6c8,#45a66b 75%);border-color:#247a48;color:#fff;box-shadow:0 4px 0 #1e633b,0 7px 12px #29483a25}
 .table-shape.occupied{background:radial-gradient(circle at 35% 28%,#f0b0a5,#c84436 75%);border-color:#962b24;color:#fff;box-shadow:0 4px 0 #76211c,0 7px 12px #29483a25}
+
+/* Contraste explícito del estado de ocupación en el mapa de mesas */
+.floorplan .floor-table .table-shape.occupied{background:#c62828!important;background-image:none!important;border:5px solid #8e0000!important;color:#fff!important;box-shadow:0 4px 0 #710000,0 7px 12px #29483a40!important}
+.floorplan .floor-table .table-shape.available{background:#2e9d55!important;background-image:none!important;border:5px solid #176b35!important;color:#fff!important;box-shadow:0 4px 0 #12552a,0 7px 12px #29483a30!important}
