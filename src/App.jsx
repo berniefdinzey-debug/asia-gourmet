@@ -373,7 +373,30 @@ function Dashboard({menuItems,updateMenuItem,addMenuItem,categories,language,set
  async function receiveOrderComplete(orderId){try{await callRestaurantOperation(authUser.token,{action:'receive_complete',order_id:orderId});await refreshOrders();setNotice('Recepción completa registrada.');}catch(error){setNotice(error.message||'No se pudo confirmar la recepción.');}}
  function isReviewWindow(order){const deadline=order?._db?.review_deadline_at?new Date(order._db.review_deadline_at).getTime():0;return !!deadline&&!order._db?.error_reported_at&&!order._db?.kitchen_released_at&&clockTick<deadline;}
  function reviewSecondsLeft(order){return Math.max(0,Math.ceil((new Date(order._db.review_deadline_at).getTime()-clockTick)/1000));}
-  function manageOrder(orderId,action){const order=(records['Comandas']||[]).find(r=>r.id===orderId);if(!order)return;if(action==='Eliminar'){callRestaurantOperation(authUser.token,{action:'cancel_order',order_id:orderId}).then(()=>refreshOrders()).then(()=>setNotice('Orden cancelada por Gerencia. El historial se conserva.')).catch(error=>setNotice(error.message));return;}if(action==='Autorizar'){callRestaurantOperation(authUser.token,{action:'authorize_order',order_id:orderId}).then(()=>refreshOrders()).then(()=>setNotice('Gerencia autorizó la comanda y quedó en cola de cocina.')).catch(error=>setNotice(error.message));return;}const updated=window.prompt('Actualiza la observación para cocina:',order.Modificaciones||'');if(updated===null)return;callRestaurantOperation(authUser.token,{action:'update_order_note',order_id:orderId,kitchen_note:updated}).then(()=>refreshOrders()).then(()=>setNotice('Observación actualizada y guardada. Si la orden ya salió, gerencia debe comunicar el cambio a cocina.')).catch(error=>setNotice(error.message));}
+  async function manageOrder(orderId,action){
+   const order=(records['Comandas']||[]).find(r=>r.id===orderId);
+   if(!order)return;
+   if(action==='Eliminar'){
+    const previous=(records['Comandas']||[]).find(r=>r.id===orderId);
+    setRecords(old=>({...old,'Comandas':(old['Comandas']||[]).filter(r=>r.id!==orderId),'Cuentas pendientes':(old['Cuentas pendientes']||[]).filter(r=>r.id!==orderId&&r._order_id!==orderId)}));
+    setNotice('Cancelando orden…');
+    try{
+     const result=await callRestaurantOperation(authUser.token,{action:'cancel_order',order_id:orderId});
+     if(!result?.success)throw new Error('El servidor no confirmó la cancelación.');
+     await Promise.all([refreshOrders(),refreshOrderHistory(),refreshTables()]);
+     setNotice(result.kitchen_notice_required?'Orden cancelada. Cocina debe recibir aviso inmediato porque la comanda ya había sido liberada. El historial se conserva.':'Orden cancelada correctamente. La mesa se actualizó y el historial se conserva.');
+    }catch(error){
+     await refreshOrders().catch(()=>{});
+     await refreshOrderHistory().catch(()=>{});
+     setNotice(error.message||'No se pudo cancelar la orden. La operación fue restaurada.');
+    }
+    return;
+   }
+   if(action==='Autorizar'){try{await callRestaurantOperation(authUser.token,{action:'authorize_order',order_id:orderId});await refreshOrders();setNotice('Gerencia autorizó la comanda y quedó en cola de cocina.');}catch(error){setNotice(error.message||'No se pudo autorizar la orden.');}return;}
+   const updated=window.prompt('Actualiza la observación para cocina:',order.Modificaciones||'');
+   if(updated===null)return;
+   try{await callRestaurantOperation(authUser.token,{action:'update_order_note',order_id:orderId,kitchen_note:updated});await refreshOrders();setNotice('Observación actualizada y guardada. Si la orden ya salió, gerencia debe comunicar el cambio a cocina.');}catch(error){setNotice(error.message||'No se pudo actualizar la observación.');}
+  }
   async function reassignOrder(orderId){const target=window.prompt('Usuario del nuevo camarero (no su contraseña):');if(!target)return;try{await callRestaurantOperation(authUser.token,{action:'reassign_order',order_id:orderId,target_username:target});await refreshOrders();await refreshTables();setNotice('Orden y mesa reasignadas. Se conserva el historial.');}catch(error){setNotice(error.message||'No se pudo reasignar.');}}
   function updateKitchenStatus(id,status){
   setRecords(old=>{
