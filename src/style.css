@@ -538,3 +538,43 @@
 .pos-product-section>h4 span{color:#ffe6a6;font-size:11px;font-weight:800;white-space:nowrap}
 .pos-product-section>.pos-product-grid{padding:12px}
 @media(max-width:560px){.pos-menu-heading{align-items:stretch;flex-direction:column}.pos-menu-heading .pos-menu-select{display:grid;gap:6px}.pos-category-tabs{gap:6px}.pos-category-tabs button{padding:8px 10px;font-size:11px}}
+
+
+/* Recursos Humanos y nómina */
+.hr-module{margin-top:18px}
+.hr-tabs{display:flex;flex-wrap:wrap;gap:8px;margin:18px 0}
+.hr-tabs button{border:1px solid #b88d43;border-radius:8px;padding:10px 14px;background:#291516;color:#f8e8c8;font-weight:800;cursor:pointer}
+.hr-tabs button.active{background:#a8101a;color:#fff;border-color:#e4bd69;box-shadow:0 0 0 2px #d8a34a33}
+.hr-workspace{display:grid;grid-template-columns:minmax(300px,.92fr) minmax(320px,1.08fr);gap:16px;align-items:start}
+.hr-form,.hr-list{min-width:0;padding:16px;border:1px solid rgba(201,160,74,.28);border-radius:13px;background:rgba(0,0,0,.16)}
+.hr-form{display:flex;flex-direction:column;gap:12px}
+.hr-form h3,.hr-list h3{margin:0 0 4px;color:#e8c77b}
+.hr-form p{margin:0;color:#c9bbb0;font-size:13px;line-height:1.5}
+.hr-form-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+.hr-form label,.hr-access-inline label{display:flex;flex-direction:column;gap:5px;min-width:0;color:#e7d8c8;font-size:12px;font-weight:700}
+.hr-form input,.hr-form select,.hr-form textarea,.hr-list-head input,.hr-access-inline select{width:100%;min-width:0;padding:10px;border:1px solid rgba(201,160,74,.35);border-radius:8px;background:#211817;color:#fff;font:inherit}
+.hr-form input[type=checkbox]{width:auto}
+.hr-form textarea{resize:vertical}
+.hr-span{grid-column:1/-1}
+.hr-check{display:flex!important;flex-direction:row!important;align-items:center;gap:8px!important}
+.hr-list{display:flex;flex-direction:column;gap:10px}
+.hr-list-head{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap}
+.hr-list-head input{max-width:260px}
+.hr-employee-card,.hr-record-row{padding:13px;border:1px solid rgba(201,160,74,.22);border-radius:10px;background:rgba(255,255,255,.035);display:flex;flex-direction:column;gap:8px}
+.hr-employee-top{display:flex;justify-content:space-between;gap:12px;align-items:flex-start}
+.hr-employee-top>div{display:flex;flex-direction:column;gap:4px;min-width:0}
+.hr-employee-top b,.hr-record-row b{color:#fff;font-size:14px}
+.hr-employee-top span,.hr-employee-meta,.hr-record-row span,.hr-record-row small,.hr-employee-top small{color:#c5b7ac;font-size:12px;line-height:1.5}
+.hr-employee-top>strong{color:#e8c77b;white-space:nowrap}
+.hr-employee-meta{display:flex;flex-wrap:wrap;gap:7px 12px}
+.hr-employee-meta span{padding:4px 7px;border-radius:6px;background:#17110f}
+.hr-actions{display:flex;flex-wrap:wrap;gap:8px}
+.hr-access-inline{display:flex;flex-wrap:wrap;gap:8px;align-items:end;padding-top:8px;border-top:1px solid #ffffff18}
+.hr-access-inline label{flex:1;min-width:130px}
+.hr-access-form{margin-top:16px}
+.hr-payroll-note,.hr-legal-note{margin:12px 0;padding:12px 14px;border:1px solid rgba(201,160,74,.32);border-radius:10px;background:rgba(90,52,20,.15);color:#e4d5c4;font-size:12px;line-height:1.55}
+.hr-payroll-totals{display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap;padding:12px;border-radius:9px;background:#17110f;border:1px solid #b88d4355}
+.hr-payroll-totals span{display:flex;flex-direction:column;gap:4px;color:#cbbba8;font-size:12px}
+.hr-payroll-totals b{color:#f4d88d;font-size:18px}
+@media(max-width:900px){.hr-workspace{grid-template-columns:1fr}}
+@media(max-width:560px){.hr-form-grid{grid-template-columns:1fr}.hr-span{grid-column:auto}.hr-employee-top{flex-direction:column}.hr-employee-top>strong{font-size:14px}.hr-list-head{align-items:stretch}.hr-list-head input{max-width:none}.hr-tabs button{flex:1}}
