@@ -21,6 +21,7 @@ export default function InventoryModule({ authUser, page, onNotice }) {
   const [from,setFrom] = useState("");
   const [to,setTo] = useState("");
   const [search,setSearch] = useState("");
+  const canManage = ["Administrador","Gerencia"].includes(authUser?.role);
 
   useEffect(()=>{setTab(page === "Entradas y salidas" ? "movements" : page === "Alertas de stock" ? "alerts" : "items");},[page]);
   async function refresh(){
@@ -94,7 +95,7 @@ export default function InventoryModule({ authUser, page, onNotice }) {
     <nav className="inventory-tabs">{tabButton("items","Mercancías")}{tabButton("movements","Entradas y salidas")}{tabButton("damages","Mercancía dañada")}{tabButton("alerts","Stock bajo")}</nav>
     {loading ? <p>Cargando información de Supabase…</p> : <>
       {tab==="items" && <div className="inventory-workspace">
-        <form className="inventory-form" onSubmit={saveItem}>
+        {canManage&&<form className="inventory-form" onSubmit={saveItem}>
           <h3>{editing ? "Editar mercancía" : "Registrar nueva mercancía"}</h3>
           <label>Nombre del producto<input required value={form.name} onChange={e=>setForm({...form,name:e.target.value})} placeholder="Ej. Arroz jazmín"/></label>
           <label>Código / SKU<input value={form.sku||""} onChange={e=>setForm({...form,sku:e.target.value})} placeholder="Código interno opcional"/></label>
@@ -112,9 +113,9 @@ export default function InventoryModule({ authUser, page, onNotice }) {
           </div>
           <label>Observaciones<textarea value={form.notes||""} onChange={e=>setForm({...form,notes:e.target.value})}/></label>
           <div className="inventory-actions"><button className="primary" disabled={saving}>{saving?"Guardando…":editing?"Guardar cambios":"Registrar mercancía"}</button>{editing&&<button type="button" className="secondary" onClick={()=>{setEditing(null);setForm(blankItem);}}>Cancelar edición</button>}</div>
-        </form>
+        </form>}
         <div className="inventory-list"><div className="module-toolbar"><h3>Mercancías registradas ({activeItems.length})</h3><input value={search} onChange={e=>setSearch(e.target.value)} placeholder="Buscar mercancía…"/></div>
-          {activeItems.filter(i=>(i.name+" "+(i.sku||"")+" "+(i.category||"")).toLowerCase().includes(search.toLowerCase())).map(i=><article className="inventory-item-card" key={i.id}><div><b>{i.name}</b><small>{i.sku||"Sin código"} · {i.category||"Sin categoría"} · {i.supplier||"Sin proveedor"}</small><span>Existencia: <strong>{Number(i.current_stock).toLocaleString("es-DO")} {i.unit}</strong> · Mínimo: {Number(i.minimum_stock).toLocaleString("es-DO")} {i.unit}</span><span>Compra: {money(i.purchase_price)} / {i.purchase_unit||i.unit} · Venta: {money(i.sale_price)} / {i.unit}</span></div><div className="inventory-actions"><button type="button" className="secondary" onClick={()=>editItem(i)}>Editar</button><button type="button" onClick={()=>archiveItem(i)}>Dar de baja</button></div></article>)}
+          {activeItems.filter(i=>(i.name+" "+(i.sku||"")+" "+(i.category||"")).toLowerCase().includes(search.toLowerCase())).map(i=><article className="inventory-item-card" key={i.id}><div><b>{i.name}</b><small>{i.sku||"Sin código"} · {i.category||"Sin categoría"} · {i.supplier||"Sin proveedor"}</small><span>Existencia: <strong>{Number(i.current_stock).toLocaleString("es-DO")} {i.unit}</strong> · Mínimo: {Number(i.minimum_stock).toLocaleString("es-DO")} {i.unit}</span><span>Compra: {money(i.purchase_price)} / {i.purchase_unit||i.unit} · Venta: {money(i.sale_price)} / {i.unit}</span></div>{canManage&&<div className="inventory-actions"><button type="button" className="secondary" onClick={()=>editItem(i)}>Editar</button><button type="button" onClick={()=>archiveItem(i)}>Dar de baja</button></div>}</article>)}
           {!activeItems.length&&<div className="module-empty"><b>No hay mercancías registradas</b><span>Agrega el primer producto en el formulario.</span></div>}
         </div>
       </div>}
@@ -126,7 +127,7 @@ export default function InventoryModule({ authUser, page, onNotice }) {
         </form>
         <div className="module-toolbar"><h3>Historial de movimientos</h3><input value={search} onChange={e=>setSearch(e.target.value)} placeholder="Buscar producto, referencia…"/></div>
         <div className="inventory-date-filter"><label>Desde<input type="date" value={from} onChange={e=>setFrom(e.target.value)}/></label><label>Hasta<input type="date" value={to} onChange={e=>setTo(e.target.value)}/></label></div>
-        <div className="inventory-table-wrap"><table className="inventory-table"><thead><tr><th>Fecha</th><th>Mercancía</th><th>Movimiento</th><th>Cantidad base</th><th>Costo</th><th>Referencia / motivo</th><th>Responsable</th></tr></thead><tbody>{filteredHistory.map(m=><tr key={m.id}><td>{dateText(m.created_at)}</td><td>{m.item_name}</td><td>{m.movement_type}</td><td>{Number(m.quantity).toLocaleString("es-DO")} {m.source_unit||""}</td><td>{money(m.unit_cost)}</td><td>{m.reference||m.movement_reason||m.notes||"—"}</td><td>{m.recorded_by||"—"}</td></tr>)}</tbody></table></div>
+        <div className="inventory-table-wrap"><table className="inventory-table"><thead><tr><th>Fecha</th><th>Mercancía</th><th>Movimiento</th><th>Cantidad base</th><th>Costo</th><th>Referencia / motivo</th><th>Responsable</th></tr></thead><tbody>{filteredHistory.map(m=><tr key={m.id}><td>{dateText(m.created_at)}</td><td>{m.item_name}</td><td>{m.movement_type}</td><td>{Number(m.source_quantity ?? m.quantity).toLocaleString("es-DO")} {m.source_unit||""}</td><td>{money(m.unit_cost)}</td><td>{m.reference||m.movement_reason||m.notes||"—"}</td><td>{m.recorded_by_name||m.recorded_by||"—"}</td></tr>)}</tbody></table></div>
         {!filteredHistory.length&&<p className="module-empty">No hay movimientos en el periodo seleccionado.</p>}
       </div>}
       {tab==="damages" && <div className="inventory-history">
