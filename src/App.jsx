@@ -112,6 +112,7 @@ const navByRole = {
  'Delivery':['Órdenes de entrega','Repartidores']
 };
 function getDominicanDate(){const parts=new Intl.DateTimeFormat('en-US',{timeZone:'America/Santo_Domingo',year:'numeric',month:'2-digit',day:'2-digit'}).formatToParts(new Date());const p=Object.fromEntries(parts.map(x=>[x.type,x.value]));return p.year+'-'+p.month+'-'+p.day;}
+function getDominicanDateOffset(days=0){const parts=new Intl.DateTimeFormat('en-US',{timeZone:'America/Santo_Domingo',year:'numeric',month:'2-digit',day:'2-digit'}).formatToParts(new Date());const p=Object.fromEntries(parts.map(x=>[x.type,x.value]));return new Date(Date.UTC(Number(p.year),Number(p.month)-1,Number(p.day)+days)).toISOString().slice(0,10);}
 function Dashboard({menuItems,updateMenuItem,addMenuItem,categories,language,setLanguage,activeCarta,setActiveCarta,setMenuItems,authUser,onLogout}){
  const role=authUser.role;
  const [user,setUser]=useState(authUser.username);
@@ -180,7 +181,7 @@ function Dashboard({menuItems,updateMenuItem,addMenuItem,categories,language,set
  const [salesLedger,setSalesLedger]=useState([]);
  const [salesTotals,setSalesTotals]=useState({total:0,count:0,by_method:{},by_cashier:{},by_server:{}});
  const [cashClosings,setCashClosings]=useState([]);
- const [ledgerFrom,setLedgerFrom]=useState(getDominicanDate());
+ const [ledgerFrom,setLedgerFrom]=useState(()=>getDominicanDateOffset(-30));
  const [ledgerTo,setLedgerTo]=useState(getDominicanDate());
  const [cashCounted,setCashCounted]=useState('');
  const autoPrintedBillsRef=useRef(new Set());
