@@ -34,9 +34,10 @@ Deno.serve(async (req: Request) => {
     db.from("hr_employees").select("*,linked_user:app_users(id,username,role,is_active,pin_enabled)").order("full_name"),
     db.from("hr_leave_records").select("*,employee:hr_employees(id,employee_code,full_name,position)").order("start_date",{ascending:false}).limit(500),
     db.from("hr_attendance").select("*,employee:hr_employees(id,employee_code,full_name,position)").order("work_date",{ascending:false}).limit(500),
-    db.from("hr_compliance_records").select("*,employee:hr_employees(id,employee_code,full_name,position)").order("due_date",{ascending:true}).limit(500)
+    db.from("hr_compliance_records").select("*,employee:hr_employees(id,employee_code,full_name,position)").order("due_date",{ascending:true}).limit(500),
+    db.from("hr_salary_history").select("*,employee:hr_employees(id,employee_code,full_name)").order("effective_date",{ascending:false}).limit(1000)
    ]);
-   if(e1||e2||e3||e4) return reply(500,{error:"No se pudieron cargar todos los registros de Recursos Humanos."});
+   if(e1||e2||e3||e4||e5) return reply(500,{error:"No se pudieron cargar todos los registros de Recursos Humanos."});
    let payroll:any[]=[];
    if(isAdmin){const {data,error}=await db.from("hr_payroll_entries").select("*,employee:hr_employees(id,employee_code,full_name,position,salary)").order("period_start",{ascending:false}).limit(1000);if(error)return reply(500,{error:"No se pudo cargar la nómina."});payroll=data||[];}
    return reply(200,{employees:employees||[],leaves:leaves||[],attendance:attendance||[],compliance:compliance||[],salary_history:salaryHistory||[],payroll,is_admin:isAdmin});
