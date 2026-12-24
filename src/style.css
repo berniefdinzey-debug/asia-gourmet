@@ -585,3 +585,8 @@
 .pos-separate-bill>span:last-child{display:flex;align-items:center;gap:8px;line-height:1.4}
 .pos-separate-bill input[type=checkbox]{width:18px;height:18px;accent-color:#a8101a;flex:0 0 auto}
 .cash-ticket-detail .cash-item-unit{display:block;color:#9e9287;font-size:11px;font-weight:400;margin-top:2px}
+
+
+/* Estado visual del mapa: disponible en verde y ocupada en rojo */
+.table-shape.available{background:radial-gradient(circle at 35% 28%,#b9e6c8,#45a66b 75%);border-color:#247a48;color:#fff;box-shadow:0 4px 0 #1e633b,0 7px 12px #29483a25}
+.table-shape.occupied{background:radial-gradient(circle at 35% 28%,#f0b0a5,#c84436 75%);border-color:#962b24;color:#fff;box-shadow:0 4px 0 #76211c,0 7px 12px #29483a25}
