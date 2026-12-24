@@ -98,7 +98,7 @@ const initialTables = [
   {id:20,seats:8,status:'Disponible',guests:0,server:''}
 ];
 const navByRole = {
- 'Administrador':['Resumen','Punto de venta','Usuarios y permisos','Mesas','Cuentas bancarias','Órdenes','Control de órdenes','Menú QR','Carta y precios','Caja','Ventas y contabilidad','Cierre de caja','Inventario','Recursos Humanos','Nómina','Vacaciones y permisos','Prestaciones y TSS','Reportes'],
+ 'Administrador':['Resumen','Punto de venta','Usuarios y permisos','Mesas','Cuentas bancarias','Órdenes','Control de órdenes','Menú QR','Carta y precios','Caja','Ventas y contabilidad','Cierre de caja','Inventario','Recursos Humanos','Turnos','Asistencia','Nómina','Vacaciones y permisos','Prestaciones y TSS','Reportes'],
  'Gerencia':['Resumen','Punto de venta','Mesas','Cuentas bancarias','Órdenes','Control de órdenes','Menú QR','Carta y precios','Caja','Ventas y contabilidad','Cierre de caja','Inventario','Reportes'],
  'Recursos Humanos':['Recursos Humanos','Personal','Turnos','Asistencia','Vacaciones y permisos','Prestaciones y TSS'],
  'HOST / Anfitrión':['Mesas','Reservaciones','Lista de espera'],
