@@ -135,6 +135,7 @@ function Dashboard({menuItems,updateMenuItem,addMenuItem,categories,language,set
  const [posNote,setPosNote]=useState('');
  const [posService,setPosService]=useState('Salón');
  const [posLinkedParentId,setPosLinkedParentId]=useState(null);
+ const [posSeparateBill,setPosSeparateBill]=useState(false);
  const posTotal=posCart.reduce((sum,item)=>sum+item.price*item.qty,0);
  const itbisAmount=posTotal*0.18, legalTip=posTotal*0.10, grandTotal=posTotal+itbisAmount+legalTip;
  function printThermal(title,body){const w=window.open('','_blank','width=420,height=700');if(!w){setNotice('Permite ventanas emergentes para imprimir el ticket.');return;}w.document.write('<!doctype html><html><head><title>'+title+'</title><style>@page{size:80mm auto;margin:4mm}body{font:12px/1.4 monospace;width:72mm;margin:0 auto;color:#111}h2,p{text-align:center;margin:4px 0}.line{border-top:1px dashed #111;margin:8px 0}.row{display:flex;justify-content:space-between;gap:8px}.row small{display:block;font-size:10px}.total{font-weight:bold;font-size:15px}.center{text-align:center}</style></head><body>'+body+'<script>window.onload=()=>window.print()<\\/script></body></html>');w.document.close();}
@@ -153,7 +154,7 @@ function Dashboard({menuItems,updateMenuItem,addMenuItem,categories,language,set
   if(['Pendiente de limpieza','En limpieza','Pagada'].includes(table.status)){
    setNotice('Esta mesa no está disponible para recibir una nueva orden.'); return;
   }
-  setPosTable(String(table.id)); setPosService('Salón'); setPosLinkedParentId(null); setPosCart([]); setPosCustomer(''); setPosNote('');
+  setPosTable(String(table.id)); setPosService('Salón'); setPosLinkedParentId(null); setPosSeparateBill(false); setPosCart([]); setPosCustomer(''); setPosNote('');
   setPage('Punto de venta'); setNotice('Mesa '+table.id+' seleccionada. Agrega los platos y envía la orden.');
  }
  async function sendPosOrder(){
@@ -161,11 +162,11 @@ function Dashboard({menuItems,updateMenuItem,addMenuItem,categories,language,set
   const orderNo='AG-'+String(Date.now()).slice(-6);
   if(posService==='Salón'){const selected=tables.find(t=>t.id===Number(posTable));if(!selected||(selected.status==='Ocupada'&&String(selected.server)!==String(authUser.id)&&!['Administrador','Gerencia'].includes(role))){setNotice('Esta mesa está asignada a otro camarero o no está disponible.');return;}}
   try{
-   const result=await callRestaurantOperation(authUser.token,{action:'create_order',table_number:posTable,service_type:posService==='Para llevar'?'TAKEAWAY':'SALON',parent_order_id:posLinkedParentId||undefined,customer_name:posCustomer.trim(),kitchen_note:posNote,items:posCart.map(x=>({product_id:x.id,name:x.name,quantity:x.qty,unit_price:x.price}))});
+   const result=await callRestaurantOperation(authUser.token,{action:'create_order',table_number:posTable,service_type:posService==='Para llevar'?'TAKEAWAY':'SALON',parent_order_id:posLinkedParentId||undefined,separate_bill:posService==='Salón'&&posSeparateBill,customer_name:posCustomer.trim(),kitchen_note:posNote,items:posCart.map(x=>({product_id:x.id,name:x.name,quantity:x.qty,unit_price:x.price}))});
    await refreshOrders();
    if(posService==='Salón')setTables(old=>old.map(t=>t.id===Number(posTable)?{...t,status:'Ocupada',guests:Math.max(t.guests,1),server:user}:t));
    setNotice('Orden '+result.order.order_number+' guardada en el servidor. El camarero tiene 60 segundos para reportar un error.');
-   setPosCart([]);setPosNote('');setPosCustomer('');setPosService('Salón');setPosLinkedParentId(null);
+   setPosCart([]);setPosNote('');setPosCustomer('');setPosService('Salón');setPosLinkedParentId(null);setPosSeparateBill(false);
   }catch(error){setNotice(error.message||'No se pudo guardar la orden.');}
  }
  const [bankAccounts,setBankAccounts]=useState([]);
@@ -283,7 +284,30 @@ function Dashboard({menuItems,updateMenuItem,addMenuItem,categories,language,set
    load();const timer=window.setInterval(load,5000);
    return()=>{active=false;window.clearInterval(timer);};
   },[authUser?.token,role]);
-  async function refreshOrders(){
+  function buildPendingAccounts(mapped){
+  const roots=mapped.filter(order=>order._db?.service_type==='SALON'&&!order._db?.parent_order_id&&!['PAID','VOID','CANCELLED'].includes(order._db?.payment_status)).sort((a,b)=>new Date(a._db.created_at)-new Date(b._db.created_at));
+  const consumed=new Set(),accounts=[];
+  for(const root of roots){
+   if(consumed.has(Number(root.id)))continue;
+   const separate=Boolean(root._db.is_separate_bill);
+   const rootGroup=separate?[root]:roots.filter(candidate=>!candidate._db.is_separate_bill&&String(candidate._db.table_number)===String(root._db.table_number)&&String(candidate._db.server_user_id||'')===String(root._db.server_user_id||''));
+   if(!separate&&rootGroup[0]?.id!==root.id)continue;
+   rootGroup.forEach(item=>consumed.add(Number(item.id)));
+   const rootIds=new Set(rootGroup.map(item=>Number(item.id)));
+   const children=mapped.filter(child=>rootIds.has(Number(child._db?.parent_order_id))&&!['PAID','VOID','CANCELLED'].includes(child._db?.payment_status));
+   const group=[...rootGroup,...children];
+   const combinedTotal=group.reduce((sum,x)=>sum+Number(x._db.total||0),0);
+   const combinedSubtotal=group.reduce((sum,x)=>sum+Number(x._db.subtotal||0),0);
+   const combinedTax=group.reduce((sum,x)=>sum+Number(x._db.tax_amount||0),0);
+   const combinedTip=group.reduce((sum,x)=>sum+Number(x._db.legal_tip_amount||0),0);
+   const items=group.flatMap(x=>x.Items||[]);
+   const orderNumbers=group.map(x=>x['Número de orden']);
+   const label=separate?'Cuenta separada':'Cuenta principal';
+   accounts.push({id:root.id,'Mesa / orden':'Mesa '+root._db.table_number+' · '+label+' · '+group.length+' orden(es)','Mesa':'Mesa '+root._db.table_number,'MesaId':Number(root._db.table_number)||null,'Servicio':'SALON','Tipo cuenta':label,'Cliente':root._db.customer_name||'Cliente','Monto':'RD$ '+combinedTotal.toLocaleString('es-DO',{maximumFractionDigits:2}),'Estado':'Pendiente','Referencia':orderNumbers.join(' + '),'Ordenes':orderNumbers,'Total':combinedSubtotal,'ITBIS':combinedTax,'Propina legal':combinedTip,'Total con cargos':combinedTotal,'Items':items,'Pedidos para llevar':group.filter(x=>x._db.service_type==='TAKEAWAY').map(x=>x['Número de orden'])});
+  }
+  return accounts;
+ }
+ async function refreshOrders(){
   const data=await callRestaurantOperation(authUser.token,{action:'list_orders'});
   const mapped=(data.orders||[]).map(order=>{
    const lineItems=(data.items||[]).filter(item=>item.sales_order_id===order.id);
