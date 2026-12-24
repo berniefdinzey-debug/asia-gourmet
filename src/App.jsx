@@ -97,14 +97,14 @@ const initialTables = [
   {id:20,seats:8,status:'Disponible',guests:0,server:''}
 ];
 const navByRole = {
- 'Administrador':['Resumen','Punto de venta','Usuarios y permisos','Mesas','Cuentas bancarias','Pedidos','Órdenes','Control de órdenes','Comandas','Menú QR','Carta y precios','Caja','Inventario','Recursos Humanos','Reportes'],
- 'Gerencia':['Resumen','Punto de venta','Mesas','Cuentas bancarias','Pedidos','Órdenes','Control de órdenes','Comandas','Menú QR','Carta y precios','Caja','Inventario','Personal','Reportes'],
+ 'Administrador':['Resumen','Punto de venta','Usuarios y permisos','Mesas','Cuentas bancarias','Órdenes','Control de órdenes','Menú QR','Carta y precios','Caja','Inventario','Recursos Humanos','Reportes'],
+ 'Gerencia':['Resumen','Punto de venta','Mesas','Cuentas bancarias','Órdenes','Control de órdenes','Menú QR','Carta y precios','Caja','Inventario','Personal','Reportes'],
  'Recursos Humanos':['Personal','Turnos','Asistencia'],
  'HOST / Anfitrión':['Mesas','Reservaciones','Lista de espera'],
  'Camarero':['Mis mesas','Punto de venta','Órdenes'],
  'Cocina':['Pantalla de cocina'],
 
- 'Caja':['Caja','Cuentas pendientes','Cobros','Cuentas bancarias','Cierre de caja'],
+ 'Caja':['Caja','Cuentas bancarias'],
  'Almacén':['Existencias','Entradas y salidas','Alertas de stock'],
  'Contabilidad':['Ingresos','Gastos','Reportes fiscales'],
  'Limpieza':['Mesas pendientes','En limpieza'],
