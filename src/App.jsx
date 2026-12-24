@@ -338,7 +338,8 @@ function Dashboard({menuItems,updateMenuItem,addMenuItem,categories,language,set
   const mapped=(data.orders||[]).map(order=>{
    const lineItems=(data.items||[]).filter(item=>item.sales_order_id===order.id);
    const detail=lineItems.map(item=>`${item.quantity} × ${item.product_name}`).join(' · ');
-   const state=order.status==='CANCELLED'?'Cancelada':order.status==='DELIVERED'?'Entregada':order.status==='READY'?'Lista':order.status==='IN_PREPARATION'?'En preparación':order.error_reported_at?'Revisión gerencial':order.kitchen_released_at?'En cocina':order.review_deadline_at?'En revisión':'Pendiente';
+   const operationState=order.status==='CANCELLED'?'Cancelada':order.status==='DELIVERED'?'Entregada':order.status==='READY'?'Lista':order.status==='IN_PREPARATION'?'En preparación':order.error_reported_at?'Revisión gerencial':order.kitchen_released_at?'En cocina':order.review_deadline_at?'En revisión':'Pendiente';
+   const state=order.payment_status==='PAID'?'Pagada · '+operationState:operationState;
    const label=order.service_type==='TAKEAWAY'?'PARA LLEVAR':`Mesa ${order.table_number||''}`;
    return {id:order.id,'Número de orden':order.order_number,'Mesa':label,'MesaId':Number(order.table_number)||null,'Servicio':order.service_type,'Platos':detail,'Modificaciones':order.kitchen_note||'Sin modificaciones','Hora':new Date(order.created_at).toLocaleTimeString('es-DO',{hour:'2-digit',minute:'2-digit'}),'Estado':state,'Salida cocina en':order.review_deadline_at?new Date(order.review_deadline_at).getTime():null,'Camarero ID':String(order.server_user_id||''),'Camarero':order.server_user_id===authUser.id?authUser.display_name:('Personal #'+order.server_user_id),'Total':Number(order.subtotal)||0,'Items':lineItems,'_db':order};
   });
