@@ -294,7 +294,7 @@ function Dashboard({menuItems,updateMenuItem,addMenuItem,categories,language,set
    return()=>{active=false;window.clearInterval(timer);};
   },[authUser?.token,role]);
   function buildPendingAccounts(mapped){
-  const roots=mapped.filter(order=>order._db?.service_type==='SALON'&&!order._db?.parent_order_id&&!['PAID','VOID','CANCELLED'].includes(order._db?.payment_status)).sort((a,b)=>new Date(a._db.created_at)-new Date(b._db.created_at));
+  const roots=mapped.filter(order=>order._db?.service_type==='SALON'&&!order._db?.parent_order_id&&!!order._db?.received_complete_at&&!['PAID','VOID','CANCELLED'].includes(order._db?.payment_status)).sort((a,b)=>new Date(a._db.created_at)-new Date(b._db.created_at));
   const consumed=new Set(),accounts=[];
   for(const root of roots){
    if(consumed.has(Number(root.id)))continue;
