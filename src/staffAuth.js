@@ -43,3 +43,15 @@ export async function callPublicRestaurantOperation(payload) {
   if (!response.ok) throw new Error(result.error || 'No se pudo completar la solicitud.');
   return result;
 }
+
+const INVENTORY_URL = `${SUPABASE_URL}/functions/v1/inventory-operations`;
+export async function callInventoryOperation(token, payload) {
+  const response = await fetch(INVENTORY_URL, {
+    method: "POST",
+    headers: { "Content-Type": "application/json", apikey: SUPABASE_KEY, Authorization: `Bearer ${token}` },
+    body: JSON.stringify(payload),
+  });
+  const result = await response.json().catch(() => ({}));
+  if (!response.ok) throw new Error(result.error || "No se pudo completar la operación de inventario.");
+  return result;
+}
