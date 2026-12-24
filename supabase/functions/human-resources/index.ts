@@ -30,17 +30,18 @@ Deno.serve(async (req: Request) => {
   const action=clean(body.action,60);
   const canManage=()=>true;
   if(action==="list") {
-   const [{data:employees,error:e1},{data:leaves,error:e2},{data:attendance,error:e3},{data:compliance,error:e4},{data:salaryHistory,error:e5}]=await Promise.all([
+   const [{data:employees,error:e1},{data:leaves,error:e2},{data:attendance,error:e3},{data:compliance,error:e4},{data:salaryHistory,error:e5},{data:shifts,error:e6}]=await Promise.all([
     db.from("hr_employees").select("*,linked_user:app_users(id,username,role,is_active,pin_enabled)").order("full_name"),
     db.from("hr_leave_records").select("*,employee:hr_employees(id,employee_code,full_name,position)").order("start_date",{ascending:false}).limit(500),
     db.from("hr_attendance").select("*,employee:hr_employees(id,employee_code,full_name,position)").order("work_date",{ascending:false}).limit(500),
     db.from("hr_compliance_records").select("*,employee:hr_employees(id,employee_code,full_name,position)").order("due_date",{ascending:true}).limit(500),
-    db.from("hr_salary_history").select("*,employee:hr_employees(id,employee_code,full_name)").order("effective_date",{ascending:false}).limit(1000)
+    db.from("hr_salary_history").select("*,employee:hr_employees(id,employee_code,full_name)").order("effective_date",{ascending:false}).limit(1000),
+    db.from("hr_shifts").select("*,employee:hr_employees(id,employee_code,full_name,position)").order("shift_date",{ascending:false}).limit(500)
    ]);
-   if(e1||e2||e3||e4||e5) return reply(500,{error:"No se pudieron cargar todos los registros de Recursos Humanos."});
+   if(e1||e2||e3||e4||e5||e6) return reply(500,{error:"No se pudieron cargar todos los registros de Recursos Humanos."});
    let payroll:any[]=[];
    if(isAdmin){const {data,error}=await db.from("hr_payroll_entries").select("*,employee:hr_employees(id,employee_code,full_name,position,salary)").order("period_start",{ascending:false}).limit(1000);if(error)return reply(500,{error:"No se pudo cargar la nómina."});payroll=data||[];}
-   return reply(200,{employees:employees||[],leaves:leaves||[],attendance:attendance||[],compliance:compliance||[],salary_history:salaryHistory||[],payroll,is_admin:isAdmin});
+   return reply(200,{employees:employees||[],leaves:leaves||[],attendance:attendance||[],compliance:compliance||[],salary_history:salaryHistory||[],shifts:shifts||[],payroll,is_admin:isAdmin});
   }
   if(action==="save_employee") {
    const x=body.employee||{};
@@ -90,6 +91,14 @@ Deno.serve(async (req: Request) => {
    const payload={employee_id:employeeId,leave_type:x.leave_type,start_date:start,end_date:end,days,reason:clean(x.reason,1000)||null,status:x.status||"Pendiente",paid_amount:money(x.paid_amount),approved_by:(x.status==="Aprobado"||x.status==="Disfrutado")?actor.id:null};
    const {data,error}=x.id?await db.from("hr_leave_records").update({...payload,updated_at:new Date().toISOString()}).eq("id",Number(x.id)).select("*").single():await db.from("hr_leave_records").insert({...payload,created_by:actor.id}).select("*").single();
    if(error)return reply(400,{error:"No se pudo guardar la solicitud: "+error.message});
+   return reply(200,{record:data});
+  }
+  if(action==="save_shift") {
+   const x=body.record||{},employeeId=Number(x.employee_id),date=clean(x.shift_date,10),start=clean(x.start_time,5),end=clean(x.end_time,5),status=clean(x.status||"Programado",30);
+   if(!Number.isInteger(employeeId)||!/^\d{4}-\d{2}-\d{2}$/.test(date)||!/^\d{2}:\d{2}$/.test(start)||!/^\d{2}:\d{2}$/.test(end)||start===end||!["Programado","Completado","Ausencia","Cancelado"].includes(status))return reply(400,{error:"Completa empleado, fecha, hora de entrada y salida."});
+   const payload={employee_id:employeeId,shift_date:date,start_time:start,end_time:end,station:clean(x.station,100)||null,status,notes:clean(x.notes,1000)||null,created_by:actor.id,updated_at:new Date().toISOString()};
+   const {data,error}=await db.from("hr_shifts").upsert(payload,{onConflict:"employee_id,shift_date"}).select("*").single();
+   if(error)return reply(400,{error:"No se pudo guardar el turno: "+error.message});
    return reply(200,{record:data});
   }
   if(action==="save_attendance") {
