@@ -578,3 +578,5 @@
 .hr-payroll-totals b{color:#f4d88d;font-size:18px}
 @media(max-width:900px){.hr-workspace{grid-template-columns:1fr}}
 @media(max-width:560px){.hr-form-grid{grid-template-columns:1fr}.hr-span{grid-column:auto}.hr-employee-top{flex-direction:column}.hr-employee-top>strong{font-size:14px}.hr-list-head{align-items:stretch}.hr-list-head input{max-width:none}.hr-tabs button{flex:1}}
+
+.hr-salary-history{padding-top:7px;border-top:1px solid #ffffff18}.hr-salary-history summary{cursor:pointer;color:#e8c77b;font-size:12px;font-weight:800}.hr-salary-history small{display:block;padding:5px 0;color:#c5b7ac;font-size:11px}
