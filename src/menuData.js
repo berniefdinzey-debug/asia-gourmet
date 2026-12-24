@@ -21,10 +21,52 @@ const photos={
 "Vegetales y acompañamientos":"https://images.unsplash.com/photo-1540420773420-3366772f4999?auto=format&fit=crop&w=900&q=85",
 "Olla caliente y banquetes":"https://images.unsplash.com/photo-1569718212165-3a8278d5f624?auto=format&fit=crop&w=900&q=85"
 };
-const row=(id,menu,category,name,price,unit="plato",description="",image=null)=>({id,menu,category,name,price,unit,description,image:image||photos[category]||photos["Comidas Especiales"],available:true});
+const dishPhotos={
+  5:"https://imgfp.hotp.jp/IMGH/26/12/P026612612/P026612612_480.jpg",
+  10:"https://image.delishkitchen.tv/recipe/364340387277439389/1.jpg?version=1712563022",
+  12:"https://mycooktes.ru/uploads/images/topic/2017/08/10/d885123e1d_1000x.jpg",
+  13:"https://food.fnr.sndimg.com/content/dam/images/food/fullset/2025/06/05/FNK_Hot-Sour-Soup_s4x3.jpg.rend.hgtvcom.1280.1280.suffix/1749148693482.webp",
+  14:"https://backoffice.taptouch.net/upload/images/7dff58abf9e804b0561ba7cfd0c587e0.png",
+  64:"https://maingardenma.com/images/gallery/0415/2.jpeg",
+  98:"https://www.patee.ru/r/x6/1c/3d/6e/640m.jpg",
+
+  137:"https://imgservice.suning.cn/uimg1/b2c/image/sud4dK3Nfspd7OF9aeM-iQ.jpg_800w_800h_4e_80Q_is",
+  146:"https://www.asiaodysseytravel.com/images/china-tours/group-tours/twice-cooked-pork-1-700.jpg",
+  159:"https://www.shinjuku-baikaen.co.jp/img/menu-ippin-141.jpg",
+  165:"https://www.meishiu.com/uploads/ueditor/image/20240801/1722478356109051.jpg",
+  166:"https://images.squarespace-cdn.com/content/v1/5bbd3394a9ab955b1a977e50/1694880864079-WSV91PTNY6M99PURPTTE/gsc_lr-0.jpg?format=1500w",
+  185:"https://terumimorita.com/recipes/shuizhu-beef/cover.jpg",
+  187:"https://cdn3.didevelop.com/public/product_images/5815/533_84325cbb746038961359321227c5a64e.jpg",
+
+  27:"https://images.getrecipekit.com/20231103002143-andy-20cooks-20-20ginger-20beef.jpg?aspect_ratio=16%3A9&quality=90",
+  31:"https://static.thuisbezorgd.nl/images/restaurants/nl/OROQ1P01/products/mss_chinese-champignons-met-ossenhaas-in-oestersaus_wn4.png",
+  57:"https://assets.tmecosys.cn/image/upload/t_web_rdp_recipe_584x480/img/recipe/ras/Assets/A66FF8F6-B59C-4C9F-B708-A450FAF6BE5C/Derivates/48AD9D3E-9AFD-420F-B702-82F505A108EC.jpg",
+  122:"https://familymart.es/cdn/shop/products/Nouilles-Singapour.jpg?v=1592246790",
+  133:"https://static.wixstatic.com/media/0e27ab_c384fafd0dde4cacb1a6071ae6e36f02~mv2.jpg/v1/fill/w_560%2Ch_560%2Cal_c%2Clg_1%2Cq_80%2Cenc_avif%2Cquality_auto/0e27ab_c384fafd0dde4cacb1a6071ae6e36f02~mv2.jpg",
+  138:"https://s.alicdn.com/@sc02/kf/H8b20c4b592a64d2dac2a6b090c930d360.jpg_1200x1200.jpg",
+  139:"https://flavorribbon.com/assets/images/1772077429165-lhmaf4sx.webp",
+  175:"https://snapcalorie-webflow-website.s3.us-east-2.amazonaws.com/media/recipe_pics_v2/medium/chinese_take_out_hot_and_sour_soup.jpg",
+
+  2:"https://snapcalorie-webflow-website.s3.us-east-2.amazonaws.com/media/food_pics_v2/medium/pork_potsticker.jpg",
+  7:"https://redhousespice.com/wp-content/uploads/2022/11/dim-sum-siu-mai-scaled.jpg",
+  33:"https://cdn-akamai.lkk.com/foodservices/-/media/recipe-sweet-n-sour-pork.jpg?bc=white&hash=6B1707DFF5DCD3A74C1AB983F609E56F&v=639103890476846746",
+  43:"https://cdn3.didevelop.com/public/product_images/5573/533_68d5efa11a7299115f081e47c722bc9a.jpg",
+  46:"https://image.eatencdn.com/image/c5c12443-99fe-459a-8d10-8b86f2762ed5/medium/image.jpg",
+  116:"https://cdn.i-scmp.com/sites/default/files/styles/landscape/public/d8/images/2020/04/13/mer61579015.jpg?itok=Uhl7-CNS",
+  3:"https://cdn.tatlerasia.com/tatlerasia/i/2023/06/09163419-sunkwaiheung-instagram-cyncaneat_cover_1500x1500.jpg",
+  8:"https://www.midvalley.com.my/img/tenant/Desktop312Jan2018095304.jpg",
+  18:"https://snapcalorie-webflow-website.s3.us-east-2.amazonaws.com/media/food_pics_v2/medium/chao_fan.jpg",
+  69:"https://itsonly.recipes/images/recipeimages/traditional-kung-pao-chicken.webp",
+  113:"https://api.harpersbazaar.com.hk/var/site/storage/images/_aliases/img_640_w/0/3/4/8/3308430-1-chi-HK/_copy.jpg",
+  115:"https://omnivorescookbook.com/wp-content/uploads/2024/08/240730_Beef-Chow-Fun_550.jpg",
+  155:"https://prcdn.freetls.fastly.net/release_image/18073/39/18073-39-8bbde7e93a89920de92899daab5f1445-1200x800.jpg?auto=webp&fit=bounds&format=jpeg&height=480&width=720",
+  196:"https://www.menustone.com/assets/images/data/jade%20n%20andover/Sizzling_Beef_Black_Pepper.jpg",
+  58:"https://imagedelivery.net/9lr8zq_Jvl7h6OFWqEi9IA/95dc2084-b840-4514-873e-fa70009d6200/public"
+};
+const row=(id,menu,category,name,price,unit="plato",description="",image=null)=>({id,menu,category,name,price,unit,description,image:image||dishPhotos[id]||null,available:true});
 export const INITIAL_MENU_ITEMS=[
-row(1,"Carta Principal","Entradas","Egg Roll",200),row(2,"Carta Principal","Entradas","Dumpling de carne frito",300),row(3,"Carta Principal","Entradas","Cerdo a la miel asado",500),row(4,"Carta Principal","Entradas","Wonton frito / vapor",200),row(5,"Carta Principal","Entradas","Camarones empanizados",350),row(6,"Carta Principal","Entradas","Ja Cao",350),row(7,"Carta Principal","Entradas","Siu Mai",350),
-row(8,"Carta Principal","Sopas","Wonton",350),row(9,"Carta Principal","Sopas","China",300),row(10,"Carta Principal","Sopas","Vegetales",300),row(11,"Carta Principal","Sopas","Mariscos",375),row(12,"Carta Principal","Sopas","Mariscos con tofu",500),row(13,"Carta Principal","Sopas","Agripicante",500),row(14,"Carta Principal","Sopas","Crema de maíz con pollo",500),
+row(1,"Carta Principal","Entradas","Egg Roll",200,"plato","","https://cdn.pixabay.com/photo/2019/06/06/04/47/egg-roll-4255184_1280.jpg"),row(2,"Carta Principal","Entradas","Dumpling de carne frito",300),row(3,"Carta Principal","Entradas","Cerdo a la miel asado",500,"plato","","https://image.jimcdn.com/app/cms/image/transf/dimension%3D4000x3000%3Aformat%3Djpg/path/s4e7b6e7a82165d2f/image/i919bfec3a69384d8/version/1633088662/char-siu-pork.jpg"),row(4,"Carta Principal","Entradas","Wonton frito / vapor",200,"plato","","https://snapcalorie-webflow-website.s3.us-east-2.amazonaws.com/media/food_pics_v2/medium/deep_fried_wonton.jpg"),row(5,"Carta Principal","Entradas","Camarones empanizados",350),row(6,"Carta Principal","Entradas","Ja Cao",350,"plato","","https://res.klook.com/images/fl_lossy.progressive%2Cq_65/c_fill%2Cw_800%2Ch_800/w_49%2Cx_9%2Cy_9%2Cg_south_west%2Cl_Klook_water_br_trans_yhcmh3/activities/sg03vx8ludoemj9f7vsz/%E6%98%A0%E6%9C%88%E6%A8%93.jpg"),row(7,"Carta Principal","Entradas","Siu Mai",350,"plato","","https://image.umall.com.au/image/goods7/A0754590421591/image/1.jpg?x-oss-process=image%2Fresize%2Cw_750%2Fsharpen%2C100%2Fquality%2CQ_100"),
+row(8,"Carta Principal","Sopas","Wonton",350,"plato","","https://www.greenteagreenbay.com/GreenTea9204688000/img/bg-img/photo/photo02.jpg"),row(9,"Carta Principal","Sopas","China",300),row(10,"Carta Principal","Sopas","Vegetales",300),row(11,"Carta Principal","Sopas","Mariscos",375,"plato","","https://poiend-pctr.c.yimg.jp/RbvIgEqcLh0WnvgGGwVVgTznkURkbN_CqctDurJdF3TqdGF6Hv4139Ny6fboFjMSl8HkmYqjfVuoQjQphOcVtaI7oPGaXsARRsC6ZbB6W6UwdB1cwevwredp1xAWVVc0dsQn2HL0GqeiorPoamBELS6tdrV9WPqt2ZYG61hg-lYNEeBxQREWLKB2j7KGlzTVGhQ2L2sCZFHAWlwkEH_wjNKFenjErSIIVBboQiCNn3uqN5WRAUo1lKscCh6R1kxKqX9YDrqqULIHOepwSyViHLkXSD2bPd_FySYbF4tyzgI%3D"),row(12,"Carta Principal","Sopas","Mariscos con tofu",500),row(13,"Carta Principal","Sopas","Agripicante",500),row(14,"Carta Principal","Sopas","Crema de maíz con pollo",500),
 row(15,"Carta Principal","Chow Fan, Chop Suey, Chow Mein y Lo Mein","Cerdo asado",450),row(16,"Carta Principal","Chow Fan, Chop Suey, Chow Mein y Lo Mein","Pollo",450),row(17,"Carta Principal","Chow Fan, Chop Suey, Chow Mein y Lo Mein","Res",450),row(18,"Carta Principal","Chow Fan, Chop Suey, Chow Mein y Lo Mein","Mixto",500),row(19,"Carta Principal","Chow Fan, Chop Suey, Chow Mein y Lo Mein","Vegetales",420),row(20,"Carta Principal","Chow Fan, Chop Suey, Chow Mein y Lo Mein","Camarones",750),row(21,"Carta Principal","Chow Fan, Chop Suey, Chow Mein y Lo Mein","Mixto con camarones",750),row(22,"Carta Principal","Chow Fan, Chop Suey, Chow Mein y Lo Mein","Chow Fan de pollo, res, cerdo o mixto",400),
 row(23,"Carta Principal","Ramen","De albóndigas de pescado",600),row(24,"Carta Principal","Ramen","Cerdo asado",550),row(25,"Carta Principal","Ramen","De mariscos",750),row(26,"Carta Principal","Ramen","Vegetales",500),
 row(27,"Carta Principal","Res","Con jengibre y puerro",750),row(28,"Carta Principal","Res","Con salsa de ostras",800),row(29,"Carta Principal","Res","Con ajíes",750),row(30,"Carta Principal","Res","Con brócoli",700),row(31,"Carta Principal","Res","Con hongos",800),
