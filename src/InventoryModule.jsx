@@ -7,11 +7,13 @@ const blankMove = { item_id:"", type:"PURCHASE", quantity:"", unit:"unidad", con
 const money = n => "RD$ " + Number(n || 0).toLocaleString("es-DO",{minimumFractionDigits:2,maximumFractionDigits:2});
 const dateText = value => value ? new Date(value).toLocaleString("es-DO") : "—";
 
-export default function InventoryModule({ authUser, page, onNotice }) {
+export default function InventoryModule({ authUser, page, onNotice, menuItems = [] }) {
   const [tab,setTab] = useState(page === "Entradas y salidas" ? "movements" : page === "Alertas de stock" ? "alerts" : "items");
   const [items,setItems] = useState([]);
   const [movements,setMovements] = useState([]);
   const [damages,setDamages] = useState([]);
+  const [menuLinks,setMenuLinks] = useState([]);
+  const [linkSelection,setLinkSelection] = useState({});
   const [report,setReport] = useState({});
   const [loading,setLoading] = useState(true);
   const [saving,setSaving] = useState(false);
@@ -28,7 +30,7 @@ export default function InventoryModule({ authUser, page, onNotice }) {
     setLoading(true);
     try {
       const data = await callInventoryOperation(authUser.token,{action:"list"});
-      setItems(data.items || []); setMovements(data.movements || []); setDamages(data.damages || []); setReport(data.report || {});
+      setItems(data.items || []); setMovements(data.movements || []); setDamages(data.damages || []); setMenuLinks(data.menu_links || []); setReport(data.report || {});
     } catch(error) { onNotice?.(error.message || "No se pudo cargar el inventario."); }
     finally { setLoading(false); }
   }
@@ -75,6 +77,13 @@ export default function InventoryModule({ authUser, page, onNotice }) {
     } catch(error) { onNotice?.(error.message || "No se pudo registrar el movimiento."); }
     finally { setSaving(false); }
   }
+  async function saveMenuLink(product){
+    const selected = linkSelection[String(product.id)] ?? menuLinks.find(x=>String(x.menu_product_id)===String(product.id))?.inventory_item_id ?? "";
+    try {
+      await callInventoryOperation(authUser.token,{action:"save_menu_link",menu_product_id:String(product.id),menu_product_name:product.name,inventory_item_id:selected ? Number(selected) : null});
+      await refresh(); onNotice?.(selected ? "Bebida vinculada al inventario." : "Control de inventario retirado de esta bebida.");
+    } catch(error) { onNotice?.(error.message || "No se pudo guardar el vínculo."); }
+  }
   function changeMoveItem(id){
     const item = activeItems.find(x=>String(x.id)===String(id));
     setMove(old=>({...old,item_id:id,unit:item?.purchase_unit||item?.unit||"unidad",conversion_factor:String(item?.conversion_factor||1),unit_cost:String(item?.purchase_price||0)}));
@@ -92,7 +101,7 @@ export default function InventoryModule({ authUser, page, onNotice }) {
       <article><small>Valor potencial de venta</small><strong>{money(report.stock_sale_value)}</strong></article>
       <article><small>Costo de mercancía dañada</small><strong>{money(report.damaged_cost)}</strong></article>
     </div>
-    <nav className="inventory-tabs">{tabButton("items","Mercancías")}{tabButton("movements","Entradas y salidas")}{tabButton("damages","Mercancía dañada")}{tabButton("alerts","Stock bajo")}</nav>
+    <nav className="inventory-tabs">{tabButton("items","Mercancías")}{tabButton("links","Vincular bebidas")}{tabButton("movements","Entradas y salidas")}{tabButton("damages","Mercancía dañada")}{tabButton("alerts","Stock bajo")}</nav>
     {loading ? <p>Cargando información de Supabase…</p> : <>
       {tab==="items" && <div className="inventory-workspace">
         {canManage&&<form className="inventory-form" onSubmit={saveItem}>
@@ -119,6 +128,7 @@ export default function InventoryModule({ authUser, page, onNotice }) {
           {!activeItems.length&&<div className="module-empty"><b>No hay mercancías registradas</b><span>Agrega el primer producto en el formulario.</span></div>}
         </div>
       </div>}
+      {tab==="links" && <div className="inventory-list"><h3>Vincular bebidas del menú con sus existencias</h3><p>Solo se controlan las bebidas vendidas por unidad. El vínculo permite identificar qué existencia corresponde a cada bebida en el punto de venta.</p>{menuItems.filter(p=>p.menu==="Carta Principal" && ["Cervezas y bebidas","Jugos, Agua y Sodas"].includes(p.category)).map(product=>{const saved=menuLinks.find(x=>String(x.menu_product_id)===String(product.id));const selected=linkSelection[String(product.id)] ?? saved?.inventory_item_id ?? "";return <article className="inventory-item-card" key={product.id}><div><b>{product.name}</b><small>{product.category} · {product.price==null?"Sin precio":"RD$ "+Number(product.price).toLocaleString("es-DO")}</small><label>Artículo de inventario<select value={selected} onChange={e=>setLinkSelection(old=>({...old,[String(product.id)]:e.target.value}))}><option value="">No controlar existencia</option>{activeItems.map(item=><option key={item.id} value={item.id}>{item.name} · {Number(item.current_stock).toLocaleString("es-DO")} {item.unit}</option>)}</select></label></div><button type="button" className="primary" onClick={()=>saveMenuLink(product)}>Guardar vínculo</button></article>;})}{!menuItems.some(p=>p.menu==="Carta Principal" && ["Cervezas y bebidas","Jugos, Agua y Sodas"].includes(p.category))&&<p className="module-empty">No se encontraron bebidas en la carta principal.</p>}</div>}
       {tab==="movements" && <div className="inventory-history">
         <form className="inventory-form inventory-movement-form" onSubmit={e=>saveMovement(e,false)}><h3>Registrar entrada, salida o ajuste</h3>
           <label>Mercancía<select required value={move.item_id} onChange={e=>changeMoveItem(e.target.value)}><option value="">Selecciona un producto</option>{itemOptions}</select></label>
