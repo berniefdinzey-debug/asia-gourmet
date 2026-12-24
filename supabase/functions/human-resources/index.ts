@@ -19,7 +19,7 @@ Deno.serve(async (req: Request) => {
   const db=createClient(url,secretKeys.default,{auth:{persistSession:false,autoRefreshToken:false}});
   const body=await req.json().catch(()=>null);
   if(!body || typeof body!=="object") return reply(400,{error:"Solicitud inválida."});
-  const rawToken=(req.headers.get("Authorization")||"").replace(/^Bearer\\s+/i,"");
+  const rawToken=(req.headers.get("Authorization")||"").replace(/^Bearer\s+/i,"");
   if(!rawToken) return reply(401,{error:"Sesión requerida."});
   const tokenHash=await sha256(rawToken);
   const {data:session}=await db.from("app_sessions").select("user_id").eq("token_hash",tokenHash).gt("expires_at",new Date().toISOString()).maybeSingle();
@@ -45,7 +45,7 @@ Deno.serve(async (req: Request) => {
   if(action==="save_employee") {
    const x=body.employee||{};
    const name=clean(x.full_name,180),position=clean(x.position,120),start=clean(x.start_date,10),salary=money(x.salary);
-   if(!name||!position||!/^\\d{4}-\\d{2}-\\d{2}$/.test(start))return reply(400,{error:"Nombre, puesto y fecha de inicio son obligatorios."});
+   if(!name||!position||!/^\d{4}-\d{2}-\d{2}$/.test(start))return reply(400,{error:"Nombre, puesto y fecha de inicio son obligatorios."});
    const payload={full_name:name,national_id:clean(x.national_id,30)||null,phone:clean(x.phone,40)||null,email:clean(x.email,160)||null,address:clean(x.address,500)||null,emergency_contact_name:clean(x.emergency_contact_name,160)||null,emergency_contact_phone:clean(x.emergency_contact_phone,40)||null,position,department:clean(x.department,100)||null,start_date:start,salary,salary_frequency:["Mensual","Quincenal","Semanal","Por hora"].includes(x.salary_frequency)?x.salary_frequency:"Mensual",contract_type:["Indefinido","Por tiempo definido","Por obra o servicio"].includes(x.contract_type)?x.contract_type:"Indefinido",employment_status:["Activo","Licencia","Suspendido","Baja"].includes(x.employment_status)?x.employment_status:"Activo",tss_nss:clean(x.tss_nss,40)||null,tss_registered:!!x.tss_registered,tss_registration_date:clean(x.tss_registration_date,10)||null,notes:clean(x.notes,2000)||null,updated_by:actor.id,updated_at:new Date().toISOString()};
    let saved:any;
    if(x.id){const {data,error}=await db.from("hr_employees").update(payload).eq("id",Number(x.id)).select("*").single();if(error)return reply(400,{error:"No se pudo actualizar el empleado: "+error.message});saved=data;}
@@ -84,7 +84,7 @@ Deno.serve(async (req: Request) => {
   }
   if(action==="save_leave") {
    const x=body.record||{},employeeId=Number(x.employee_id),start=clean(x.start_date,10),end=clean(x.end_date,10),days=Number(x.days);
-   if(!Number.isInteger(employeeId)||!/^\\d{4}-\\d{2}-\\d{2}$/.test(start)||!/^\\d{4}-\\d{2}-\\d{2}$/.test(end)||end<start||!Number.isFinite(days)||days<=0)return reply(400,{error:"Completa empleado, fechas y cantidad de días."});
+   if(!Number.isInteger(employeeId)||!/^\d{4}-\d{2}-\d{2}$/.test(start)||!/^\d{4}-\d{2}-\d{2}$/.test(end)||end<start||!Number.isFinite(days)||days<=0)return reply(400,{error:"Completa empleado, fechas y cantidad de días."});
    const types=["Vacaciones","Permiso pagado","Permiso no pagado","Licencia médica","Licencia especial","Ausencia"],statuses=["Pendiente","Aprobado","Rechazado","Disfrutado","Cancelado"];
    if(!types.includes(x.leave_type)||!statuses.includes(x.status||"Pendiente"))return reply(400,{error:"Tipo o estado de permiso inválido."});
    const payload={employee_id:employeeId,leave_type:x.leave_type,start_date:start,end_date:end,days,reason:clean(x.reason,1000)||null,status:x.status||"Pendiente",paid_amount:money(x.paid_amount),approved_by:(x.status==="Aprobado"||x.status==="Disfrutado")?actor.id:null};
@@ -94,7 +94,7 @@ Deno.serve(async (req: Request) => {
   }
   if(action==="save_attendance") {
    const x=body.record||{},employeeId=Number(x.employee_id),date=clean(x.work_date,10),status=clean(x.status,30);
-   if(!Number.isInteger(employeeId)||!/^\\d{4}-\\d{2}-\\d{2}$/.test(date)||!["Presente","Tardanza","Ausente","Permiso","Vacaciones","Licencia"].includes(status))return reply(400,{error:"Completa empleado, fecha y estado de asistencia."});
+   if(!Number.isInteger(employeeId)||!/^\d{4}-\d{2}-\d{2}$/.test(date)||!["Presente","Tardanza","Ausente","Permiso","Vacaciones","Licencia"].includes(status))return reply(400,{error:"Completa empleado, fecha y estado de asistencia."});
    const payload={employee_id:employeeId,work_date:date,check_in:clean(x.check_in,5)||null,check_out:clean(x.check_out,5)||null,status,notes:clean(x.notes,1000)||null,recorded_by:actor.id};
    const {data,error}=await db.from("hr_attendance").upsert(payload,{onConflict:"employee_id,work_date"}).select("*").single();
    if(error)return reply(400,{error:"No se pudo guardar la asistencia: "+error.message});
@@ -103,7 +103,7 @@ Deno.serve(async (req: Request) => {
   if(action==="save_payroll") {
    if(!isAdmin)return reply(403,{error:"La nómina es de acceso exclusivo del administrador."});
    const x=body.record||{},employeeId=Number(x.employee_id),start=clean(x.period_start,10),end=clean(x.period_end,10);
-   if(!Number.isInteger(employeeId)||!/^\\d{4}-\\d{2}-\\d{2}$/.test(start)||!/^\\d{4}-\\d{2}-\\d{2}$/.test(end)||end<start)return reply(400,{error:"Selecciona empleado y un período válido."});
+   if(!Number.isInteger(employeeId)||!/^\d{4}-\d{2}-\d{2}$/.test(start)||!/^\d{4}-\d{2}-\d{2}$/.test(end)||end<start)return reply(400,{error:"Selecciona empleado y un período válido."});
    const base=money(x.base_salary),comm=money(x.commissions),overtime=money(x.overtime_amount),bonus=money(x.bonuses),other=money(x.other_earnings);
    const gross=base+comm+overtime+bonus+other,tips=money(x.tips_distributed),afp=money(x.afp_employee),sfs=money(x.sfs_employee),isr=money(x.isr_employee),deductions=money(x.other_deductions),net=Math.max(0,gross+tips-afp-sfs-isr-deductions);
    const payload={employee_id:employeeId,period_start:start,period_end:end,pay_date:clean(x.pay_date,10)||null,base_salary:base,commissions:comm,overtime_amount:overtime,bonuses:bonus,other_earnings:other,tips_distributed:tips,gross_amount:gross,afp_employee:afp,sfs_employee:sfs,isr_employee:isr,other_deductions:deductions,net_amount:net,afp_employer:money(x.afp_employer),sfs_employer:money(x.sfs_employer),srl_employer:money(x.srl_employer),infotep_employer:money(x.infotep_employer),status:["Pendiente","Pagado","Anulado"].includes(x.status)?x.status:"Pendiente",payment_method:clean(x.payment_method,50)||null,payment_reference:clean(x.payment_reference,120)||null,notes:clean(x.notes,1000)||null,created_by:actor.id,updated_at:new Date().toISOString()};
