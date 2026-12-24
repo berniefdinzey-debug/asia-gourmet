@@ -25,7 +25,7 @@ export const assignStaffPin = (token, userId, pin) =>
 
 export const listStaffUsers = (token) => callAuth({ action: "list_users" }, token);
 
-const OPERATIONS_URL = `${SUPABASE_URL}/functions/v1/restaurant-operations`;
+const OPERATIONS_URL = `${SUPABASE_URL}/functions/v1/restaurant-operations-preview`;
 export async function callRestaurantOperation(token, payload) {
   const response = await fetch(OPERATIONS_URL, {
     method: "POST",
