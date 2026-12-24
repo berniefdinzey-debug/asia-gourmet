@@ -522,3 +522,19 @@
 .order-control-card details{margin-top:8px;font-size:12px}
 .order-control-card details summary{cursor:pointer;color:#e8c77b}
 @media(max-width:850px){.inventory-workspace{grid-template-columns:1fr}.inventory-form-grid{grid-template-columns:1fr}.inventory-item-card{align-items:flex-start;flex-direction:column}.inventory-item-card .inventory-actions{width:100%}}
+
+
+/* ASIA GOURMET: identidad rojo chino para selector de carta y categorías del punto de venta */
+.pos-menu-heading{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:12px 14px;margin-bottom:10px;border:1px solid #d8a34a;border-left:5px solid #b5121b;border-radius:8px;background:linear-gradient(105deg,#8f1018 0%,#b5121b 58%,#6f0c13 100%);box-shadow:0 4px 14px #0005}
+.pos-menu-heading h3{color:#fff!important;margin:0!important;font-weight:800;letter-spacing:.4px}
+.pos-menu-heading .pos-menu-select{color:#ffe5a3!important;font-weight:800}
+.pos-menu-heading select{background:#fff8e8!important;color:#8f1018!important;border:2px solid #e4bd69!important;border-radius:6px;padding:9px 12px;font-weight:800}
+.pos-category-tabs{display:flex;gap:8px;flex-wrap:wrap;padding:10px;margin:10px 0 14px;border:1px solid #d8a34a;border-radius:8px;background:#650d13}
+.pos-category-tabs button{border:1px solid #d6a34a;border-radius:6px;padding:9px 13px;background:#8f1018;color:#fff;font-weight:800;font-size:12px;cursor:pointer;transition:background .15s ease,transform .15s ease}
+.pos-category-tabs button:hover{background:#c51c27;transform:translateY(-1px)}
+.pos-category-tabs button.active{background:#f1d28a;color:#721018;border-color:#fff0bd;box-shadow:0 0 0 2px #f1d28a55;font-weight:900}
+.pos-product-section{margin:12px 0 18px;border:1px solid #c8953d;border-radius:8px;overflow:hidden;background:#101a13}
+.pos-product-section>h4{display:flex;align-items:center;justify-content:space-between;gap:10px;margin:0;padding:11px 14px;background:linear-gradient(90deg,#a40f19,#c51b27);color:#fff;font-size:15px;font-weight:900;letter-spacing:.35px}
+.pos-product-section>h4 span{color:#ffe6a6;font-size:11px;font-weight:800;white-space:nowrap}
+.pos-product-section>.pos-product-grid{padding:12px}
+@media(max-width:560px){.pos-menu-heading{align-items:stretch;flex-direction:column}.pos-menu-heading .pos-menu-select{display:grid;gap:6px}.pos-category-tabs{gap:6px}.pos-category-tabs button{padding:8px 10px;font-size:11px}}
