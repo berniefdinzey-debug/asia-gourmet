@@ -742,3 +742,83 @@
 .ag-dashboard-footer span:first-child{display:flex;align-items:center;gap:8px;color:#a8c8ac}
 @media(max-width:1000px){.ag-ops-grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
 @media(max-width:650px){.ag-operations-dashboard{padding:18px 14px;border-radius:14px}.ag-dashboard-intro{flex-direction:column}.ag-ops-stats{gap:9px}.ag-ops-stat{min-height:100px;padding:12px;gap:10px}.ag-stat-icon{width:40px;height:40px;flex-basis:40px;font-size:18px}.ag-ops-stat strong{font-size:28px}.ag-ops-stat small{font-size:10px}.ag-ops-stat em{font-size:9px}.ag-ops-grid{grid-template-columns:1fr;gap:9px}.ag-ops-card{min-height:100px}.ag-ops-section-head{align-items:flex-start}.ag-ops-section-head h3{font-size:19px}.ag-dashboard-footer{font-size:8px}}
+
+
+/* ASIA GOURMET · Sistema visual unificado para todos los módulos */
+:root{color-scheme:dark}
+.app{background:#100d0c;color:#f4ead8}
+.sidebar{background:linear-gradient(180deg,#261414,#120e0d 78%);border-right:1px solid #b88d4344;box-shadow:8px 0 30px #0003}
+.brand{border-bottom-color:#c9a45a44}
+.mark,.avatar{background:linear-gradient(145deg,#e6c77f,#a77b37);color:#241512}
+.profile{background:#ffffff0b;border:1px solid #ffffff14;color:#f6ead5}
+.sidebar select{background:#211615;border-color:#8b633e;color:#fff0d6}
+.small-label,.eyebrow{color:#d2b16f}
+nav button{color:#d7c8b4}
+nav button.active,nav button:hover{background:linear-gradient(100deg,#d8b66a,#b88b43);color:#211512}
+.sidebar-foot{border-top-color:#c9a45a33;color:#9d8e7c}
+.main{color:#f4ead8}
+.main>header h1{color:#fff0d5}
+.header-right{color:#bda98d}
+.notice{background:#291d19;border:1px solid #8c623b66;border-left:3px solid #d1a65a;color:#f1d9a8;border-radius:9px}
+.panel,.stat{background:radial-gradient(ellipse at 100% 0%,#64212630,transparent 42%),linear-gradient(145deg,#211917,#151110 76%);border:1px solid #b88d4344;border-radius:16px;color:#f4ead8;box-shadow:0 14px 34px #0004,inset 0 1px #ffffff0a}
+.panel{padding:24px;margin-bottom:20px}
+.panel h2,.panel h3,.panel h4,.panel b{color:inherit}
+.panel-head{padding-bottom:16px;border-bottom:1px solid #ffffff16}
+.panel-head h2{color:#fff0d6;font-family:Georgia,serif;font-size:24px}
+.panel-head p,.panel p{color:#b7a895}
+.tag{background:#4a2b20;color:#e5c47f;border:1px solid #bd914c55}
+.primary{background:linear-gradient(135deg,#27764c,#145232)!important;color:#fff!important;border:1px solid #70b17c66!important;border-radius:9px;padding:11px 15px;font-weight:800;box-shadow:0 4px 12px #0003;transition:transform .16s,filter .16s}
+.primary:hover{filter:brightness(1.14);transform:translateY(-1px)}
+.secondary{background:#2a211d!important;color:#f0d9ae!important;border:1px solid #b88d4366!important;border-radius:9px;padding:10px 14px;font-weight:700;cursor:pointer}
+button:disabled{opacity:.48;cursor:not-allowed}
+.panel input:not([type=checkbox]):not([type=radio]),.panel select,.panel textarea,.inventory-module input,.inventory-module select,.inventory-module textarea,.hr-module input,.hr-module select,.hr-module textarea{background:#100e0d;color:#f7ead7;border:1px solid #74583f;border-radius:8px;padding:10px 12px;accent-color:#d4ad68}
+.panel input:focus,.panel select:focus,.panel textarea:focus,.inventory-module input:focus,.hr-module input:focus{outline:2px solid #c79b50;outline-offset:1px}
+.panel label{color:#e4d4bd;font-weight:600}
+.panel table{color:#e9ddca;border-collapse:separate;border-spacing:0}
+.panel th{background:#3a211c;color:#e8c981;font-size:10px;letter-spacing:.7px;text-transform:uppercase}
+.panel td,.panel th{padding:12px;border-bottom:1px solid #ffffff12}
+.panel tbody tr:hover{background:#ffffff08}
+.table-wrap,.inventory-table-wrap{overflow:auto;border:1px solid #ffffff18;border-radius:11px}
+.module-count{background:#1c5b37;color:#bde8c6;border:1px solid #4e9d6955;border-radius:30px;padding:8px 12px;font-size:11px}
+.module-warning{background:#34251a;border:1px solid #9c713d66;border-left:3px solid #d1a65a;border-radius:9px;padding:12px 14px;color:#e7c98e;font-size:11px;line-height:1.55}
+.module-empty{display:grid;gap:6px;place-items:center;padding:30px 18px;border:1px dashed #8e704d66;border-radius:12px;background:#ffffff05;color:#d4c2a8;text-align:center}
+.module-empty b{color:#f0d9ae}
+.pos-panel,.kitchen-panel,.cash-screen,.inventory-module,.hr-module,.staff-pin-admin{background:transparent;color:#f4ead8}
+.pos-table-map,.pos-products,.pos-cart,.cash-pending,.cash-close-box,.inventory-workspace,.inventory-form,.inventory-list,.hr-workspace,.hr-form,.hr-list{background:#1c1715;border:1px solid #ffffff16;border-radius:13px;padding:16px}
+.pos-table-choice,.pos-product,.pos-cart-row,.inventory-item-card,.hr-employee-card,.hr-record-row,.staff-pin-row,.cash-ticket,.kitchen-order{background:linear-gradient(145deg,#29201c,#191412);border:1px solid #ffffff1b;border-radius:12px;color:#f4ead8;box-shadow:0 7px 18px #0002}
+.pos-table-choice b,.pos-product b,.pos-cart-row b,.inventory-item-card b,.hr-employee-card b,.hr-record-row b,.staff-pin-row b{color:#fff0d6}
+.pos-table-choice.available{border-color:#397a4d88}
+.pos-table-choice.occupied{border-color:#a73a3a88}
+.pos-table-choice.selected{outline:2px solid #d5ad62;outline-offset:2px}
+.pos-category-tabs,.hr-tabs,.inventory-tabs{display:flex;gap:8px;flex-wrap:wrap;margin:14px 0}
+.pos-category-tabs button,.hr-tabs button,.inventory-tabs button{background:#2a211d;color:#d9c6aa;border:1px solid #76583e;border-radius:30px;padding:9px 13px;cursor:pointer}
+.pos-category-tabs button.active,.hr-tabs button.active,.inventory-tabs button.active{background:#d3ae68;color:#241712;border-color:#e7c77f;font-weight:900}
+.pos-cart{background:linear-gradient(180deg,#261a17,#171211);border-color:#b88d4355}
+.pos-total,.pos-tax-preview,.cash-charge,.hr-payroll-totals{background:#30231d;border:1px solid #b88d4355;border-radius:10px;padding:13px;color:#f2dfbd}
+.pos-send{width:100%;min-height:46px}
+.pos-search{width:100%;margin:10px 0}
+.kitchen-screen-top,.cash-screen-top{display:flex;justify-content:space-between;align-items:center;gap:16px;padding:4px 0 18px;border-bottom:1px solid #ffffff18}
+.kitchen-screen-top h2,.cash-screen-top h2{color:#fff0d6}
+.kitchen-live{background:#143522;color:#a9e4b8;border:1px solid #42845a66;border-radius:30px;padding:9px 12px;font-size:10px;font-weight:900}
+.kitchen-summary,.cash-summary,.inventory-metrics{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px;margin:17px 0}
+.kitchen-summary article,.cash-summary article,.inventory-metrics article{background:linear-gradient(145deg,#2c211c,#1a1412);border:1px solid #b88d433d;border-radius:11px;padding:15px}
+.kitchen-summary small,.cash-summary small,.inventory-metrics small{color:#c2ae91}
+.kitchen-summary strong,.cash-summary strong,.inventory-metrics strong{display:block;color:#f4d38b;font:700 26px Georgia,serif;margin-top:6px}
+.kitchen-order-head,.cash-section-head,.hr-employee-top,.hr-list-head{border-bottom:1px solid #ffffff15}
+.kitchen-order-body h3{color:#f4d89e}
+.kitchen-actions{border-top:1px solid #ffffff15;padding-top:12px}
+.inventory-preview-note{background:#30231d;color:#dfc28b;border:1px solid #a17b4555;border-radius:9px;padding:12px}
+.inventory-table th{background:#3b241e;color:#f0d28d}
+.inventory-table td{background:#1b1614}
+.inventory-low{border-color:#a76d3c}
+.hr-employee-meta,.hr-employee-card small,.hr-record-row small,.hr-legal-note,.hr-payroll-note{color:#b9a88f}
+.hr-employee-card,.inventory-item-card,.hr-record-row{padding:14px}
+.hr-legal-note{background:#2b211b;border:1px solid #8b673d55;border-radius:10px;padding:14px;line-height:1.6}
+.staff-access-error{background:#401d1d;color:#ffd0c6;border:1px solid #a94d45;border-radius:9px;padding:12px}
+.staff-pin-success{background:#173b26;color:#bde7c6;border:1px solid #4e9d69;border-radius:9px;padding:12px}
+.admin-menu-add-form,.admin-menu-edit-item,.admin-menu-category{background:#1c1715;border:1px solid #ffffff18;border-radius:12px;padding:15px}
+.admin-menu-edit-item img{border-radius:9px;border:1px solid #b88d4355}
+.qr-panel{background:radial-gradient(ellipse at 90% 50%,#63212855,transparent 45%),linear-gradient(145deg,#211917,#151110)}
+.qr-panel h2{color:#fff0d6}
+@media(max-width:900px){.main{padding:22px 16px}.sidebar{width:235px}.kitchen-summary,.cash-summary,.inventory-metrics{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:650px){.app{display:block}.sidebar{width:100%;padding:14px;gap:12px}.sidebar nav{display:flex;overflow-x:auto;padding-bottom:5px}.sidebar nav button{white-space:nowrap;flex:0 0 auto}.main{padding:18px 12px}.main>header{align-items:flex-start;gap:10px}.main>header h1{font-size:26px}.panel{padding:16px}.panel-head,.kitchen-screen-top,.cash-screen-top{align-items:flex-start;flex-direction:column}.kitchen-summary,.cash-summary,.inventory-metrics{grid-template-columns:1fr 1fr}.qr-panel{flex-direction:column;align-items:flex-start}}
