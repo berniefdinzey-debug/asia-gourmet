@@ -77,6 +77,8 @@ const users = [
 ];
 const TABLE_LAYOUT = [{"id":1,"seats":12,"shape":"ROUND"},{"id":2,"seats":12,"shape":"ROUND"},{"id":3,"seats":9,"shape":"ROUND"},{"id":4,"seats":9,"shape":"ROUND"},{"id":5,"seats":2,"shape":"SQUARE"},{"id":6,"seats":2,"shape":"SQUARE"},{"id":7,"seats":2,"shape":"SQUARE"},{"id":8,"seats":4,"shape":"SQUARE"},{"id":9,"seats":3,"shape":"SQUARE"},{"id":10,"seats":4,"shape":"SQUARE"},{"id":11,"seats":4,"shape":"SQUARE"},{"id":12,"seats":5,"shape":"SQUARE"},{"id":13,"seats":4,"shape":"SQUARE"},{"id":14,"seats":4,"shape":"SQUARE"},{"id":15,"seats":3,"shape":"SQUARE"},{"id":16,"seats":2,"shape":"SQUARE"},{"id":17,"seats":2,"shape":"SQUARE"}];
 const initialTables = TABLE_LAYOUT.map(t=>({...t,status:'Disponible',guests:0,server:''}));
+const DEFAULT_TABLE_POSITIONS = {1:{x:10,y:18},2:{x:25,y:18},3:{x:10,y:39},4:{x:25,y:39},5:{x:57,y:72},6:{x:65,y:72},7:{x:73,y:72},8:{x:39,y:39},9:{x:39,y:59},10:{x:25,y:59},11:{x:25,y:79},12:{x:10,y:79},13:{x:10,y:59},14:{x:25,y:92},15:{x:10,y:92},16:{x:39,y:79},17:{x:57,y:42}};
+
 const navByRole = {
  'Administrador':['Resumen','Punto de venta','Usuarios y permisos','Mesas','Cuentas bancarias','Órdenes','Control de órdenes','Menú QR','Carta y precios','Caja','Ventas y contabilidad','Desempeño de camareros','Cierre de caja','Inventario','Recursos Humanos','Turnos','Asistencia','Nómina','Vacaciones y permisos','Prestaciones y TSS','Reportes'],
  'Gerencia':['Resumen','Punto de venta','Mesas','Cuentas bancarias','Órdenes','Control de órdenes','Menú QR','Carta y precios','Caja','Ventas y contabilidad','Desempeño de camareros','Cierre de caja','Inventario','Reportes'],
@@ -98,6 +100,12 @@ function Dashboard({menuItems,updateMenuItem,addMenuItem,categories,language,set
  const [user,setUser]=useState(authUser.username);
  const [page,setPage]=useState(navByRole[authUser.role]?.[0]||'Resumen');
  const [tables,setTables]=useState(initialTables.map(t=>({...t,status:'Disponible',guests:0,server:''})));
+ const [mapEditMode,setMapEditMode]=useState(false);
+ const [tablePositions,setTablePositions]=useState(()=>{try{return {...DEFAULT_TABLE_POSITIONS,...JSON.parse(localStorage.getItem('asia-gourmet-table-positions')||'{}')}}catch{return DEFAULT_TABLE_POSITIONS}});
+ const [draggingTable,setDraggingTable]=useState(null);
+ useEffect(()=>{try{localStorage.setItem('asia-gourmet-table-positions',JSON.stringify(tablePositions))}catch{}},[tablePositions]);
+ function dropTableOnMap(event){if(!mapEditMode||!draggingTable)return;event.preventDefault();const rect=event.currentTarget.getBoundingClientRect();const x=Math.max(5,Math.min(95,((event.clientX-rect.left)/rect.width)*100));const y=Math.max(7,Math.min(94,((event.clientY-rect.top)/rect.height)*100));setTablePositions(current=>({...current,[draggingTable]:{x,y}}));setDraggingTable(null);}
+
  const [guests,setGuests]=useState(2);
  const [clockTick,setClockTick]=useState(Date.now());
  useEffect(()=>{const timer=window.setInterval(()=>setClockTick(Date.now()),250);return()=>window.clearInterval(timer);},[]);
@@ -512,13 +520,13 @@ function Dashboard({menuItems,updateMenuItem,addMenuItem,categories,language,set
     <div className="stat"><small>{tr("Pendientes de limpieza",language)}</small><strong>{count('Pendiente de limpieza')}</strong></div>
     <div className="stat"><small>{tr("En limpieza",language)}</small><strong>{count('En limpieza')}</strong></div>
    </section><section className="panel"><div className="panel-head"><div><h2>{tr("Centro de operaciones",language)}</h2><p>{tr("Vista rápida de las operaciones del restaurante.",language)}</p></div><span className="tag">OPERACIONES</span></div><div className="quick-grid">{['Recepción y mesas','Comandas de cocina','Caja y cobros','Personal y turnos','Inventario','Menú digital QR'].map((x,i)=><div className="quick" key={x}><span>0{i+1}</span><b>{x}</b><small>Panel operativo</small></div>)}</div></section></>}
-   {(page==='Mesas'||page==='Mis mesas'||page==='Mesas pendientes'||page==='En limpieza') && <section className="panel"><div className="panel-head"><div><h2>Mapa de mesas · salón principal</h2><p>Distribución visual del salón con zonas, pasillos, mesas y capacidad. Selecciona una mesa para consultar su estado.</p></div></div>
+   {(page==='Mesas'||page==='Mis mesas'||page==='Mesas pendientes'||page==='En limpieza') && <section className="panel"><div className="panel-head"><div><h2>Mapa de mesas · salón principal</h2><p>{mapEditMode?'Arrastra cada mesa hasta su posición real y suéltala.':'Distribución visual del salón con zonas, pasillos, mesas y capacidad. Selecciona una mesa para consultar su estado.'}</p></div><div className="ag-map-tools">{mapEditMode&&<button type="button" className="secondary" onClick={()=>setTablePositions(DEFAULT_TABLE_POSITIONS)}>Restablecer posiciones</button>}<button type="button" className="primary" onClick={()=>setMapEditMode(value=>!value)}>{mapEditMode?'Guardar distribución':'Editar distribución'}</button></div></div>
     {role==='HOST / Anfitrión'&&<div className="assign"><label>Personas que llegaron <input type="number" min="1" max="20" value={guests} onChange={e=>setGuests(e.target.value)}/></label><div><b>Mesa recomendada:</b> {available.find(t=>t.seats>=Number(guests))?.id ? `Mesa ${available.find(t=>t.seats>=Number(guests)).id} (${available.find(t=>t.seats>=Number(guests)).seats} puestos)`:'No hay mesa disponible con esa capacidad'}</div>{available.filter(t=>t.seats>=Number(guests)).slice(0,3).map(t=><button className="primary" onClick={()=>assign(t.id)} key={t.id}>Asignar mesa {t.id}</button>)}</div>}
     <div className="floorplan ag-real-floorplan">
       <div className="ag-floor-heading"><span>ASIA GOURMET</span><b>Mapa de Mesas</b><em>Seleccione una mesa</em></div>
-      <div className="ag-floor-room">
-       <div className="ag-floor-restroom">🚻<b>BAÑOS</b></div>
-       <div className="ag-floor-bar"><b>BAR ASIA</b><span>Servicio de bebidas</span><div className="ag-bar-stools">{Array.from({length:6},(_,i)=><i key={i}/>)}</div></div>
+      <div className={"ag-floor-room "+(mapEditMode?"ag-map-editing":"")} onDragOver={event=>{if(mapEditMode)event.preventDefault()}} onDrop={dropTableOnMap}>
+       <div className="ag-floor-restroom">🚻<b>BAÑOS</b></div><div className="ag-floor-column ag-column-one">COLUMNA</div><div className="ag-floor-column ag-column-two">COLUMNA</div><div className="ag-waiting-bench"><b>ESPERA</b><span>3 personas</span><div>{[1,2,3].map(n=><i key={n}/>)}</div></div>
+       <div className="ag-floor-bar"><b>BAR ASIA</b><span>Servicio de bebidas</span><div className="ag-bar-stools">{Array.from({length:4},(_,i)=><i key={i}/>)}</div></div>
        <div className="ag-floor-kitchen">COCINA · SOLO PERSONAL</div>
        <div className="ag-floor-aisle-label">PASILLO PRINCIPAL</div>
        <div className="ag-l-divider"><span>DIVISIÓN EN L</span></div>
@@ -526,8 +534,8 @@ function Dashboard({menuItems,updateMenuItem,addMenuItem,categories,language,set
        {tables.filter(t=>t.id<=17).map(t=>{
         const layout=TABLE_LAYOUT.find(x=>x.id===t.id)||{seats:t.seats||2,shape:'SQUARE'};
         const occupied=t.status==='Ocupada';
-        return <article className={'ag-floor-table ag-table-'+t.id} key={t.id}>
-         <button type="button" className={'ag-table-top '+(layout.shape==='ROUND'?'round':'square')+' '+(occupied?'occupied':t.status==='Pagada'?'paid':'available')} aria-label={'Seleccionar mesa '+t.id+', capacidad '+layout.seats+' personas, '+(layout.shape==='ROUND'?'redonda':'cuadrada')+', '+t.status} title={'Mesa '+t.id+' · '+layout.seats+' personas'} onClick={()=>openTableOrder({...t,seats:layout.seats,shape:layout.shape})}>
+        return <article draggable={mapEditMode} onDragStart={event=>{if(mapEditMode){event.dataTransfer.effectAllowed='move';setDraggingTable(t.id)}}} onDragEnd={()=>setDraggingTable(null)} style={tablePositions[t.id]?{left:tablePositions[t.id].x+'%',top:tablePositions[t.id].y+'%'}:undefined} className={'ag-floor-table ag-table-'+t.id+(mapEditMode?' ag-draggable-table':'')} key={t.id}>
+         <button type="button" className={'ag-table-top '+(layout.shape==='ROUND'?'round':'square')+' '+(occupied?'occupied':t.status==='Pagada'?'paid':'available')} aria-label={'Seleccionar mesa '+t.id+', capacidad '+layout.seats+' personas, '+(layout.shape==='ROUND'?'redonda':'cuadrada')+', '+t.status} title={'Mesa '+t.id+' · '+layout.seats+' personas'} onClick={()=>{if(!mapEditMode)openTableOrder({...t,seats:layout.seats,shape:layout.shape})}}>
           <span className="ag-chair-ring" aria-hidden="true">{Array.from({length:layout.seats},(_,i)=><i key={i} style={{'--chair-angle':(360/layout.seats)*i+'deg'}}/>)}</span>
           <b>{t.id}</b><small>{layout.seats} pers.</small>
          </button>
