@@ -93,7 +93,7 @@ export default function InventoryModule({ authUser, page, onNotice, menuItems = 
 
   return <section className="panel inventory-module">
     <div className="panel-head"><div><span className="tag">ALMACÉN · CONTROL DE EXISTENCIAS</span><h2>Inventario de mercancías</h2><p>Registro de productos, costos, precios de venta, conversiones, movimientos, bajas y mercancía dañada.</p></div><button type="button" className="secondary" onClick={refresh}>Actualizar</button></div>
-    <div className="inventory-preview-note"><b>Inventario de operación.</b> Los artículos, existencias y movimientos se guardan en la base de datos compartida de ASIA GOURMET. Registra únicamente cantidades físicas verificadas; los datos antiguos de demostración permanecen separados y no se mezclan con el inventario real.</div>
+    <div className="inventory-preview-note"><b>Inventario de operación.</b> Los artículos, existencias y movimientos se guardan en la base de datos compartida de ASIA GOURMET. Registra únicamente cantidades físicas verificadas; los registros históricos no operativos permanecen separados y no se mezclan con el inventario actual.</div>
     <div className="inventory-metrics">
       <article><small>Mercancías activas</small><strong>{report.active_items||0}</strong></article>
       <article><small>Productos en mínimo</small><strong>{report.low_stock||0}</strong></article>
