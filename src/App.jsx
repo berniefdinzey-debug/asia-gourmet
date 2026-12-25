@@ -378,6 +378,14 @@ function Dashboard({menuItems,updateMenuItem,addMenuItem,categories,language,set
   const accounts=buildPendingAccounts(mapped);
   setRecords(old=>({...old,'Comandas':mapped,'Cuentas pendientes':accounts}));
  }
+ useEffect(()=>{
+  if(role!=='Cocina'||!['Comandas','Pantalla de cocina'].includes(page)||!authUser?.token)return;
+  let active=true,loading=false;
+  const load=async()=>{if(loading)return;loading=true;try{await refreshOrders();}catch(error){if(active)setNotice(error.message||'No se pudieron actualizar las comandas.');}finally{loading=false;}};
+  load();
+  const timer=window.setInterval(load,3000);
+  return()=>{active=false;window.clearInterval(timer);};
+ },[role,page,authUser?.token]);
  async function refreshOrderHistory(){
   const data=await callRestaurantOperation(authUser.token,{action:'list_order_history'});
   const mapped=(data.orders||[]).map(order=>{
