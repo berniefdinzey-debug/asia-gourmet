@@ -692,3 +692,12 @@
 .ag-floor-entrance{box-shadow:0 4px 10px #0007,inset 0 0 0 2px #e6bf68}
 .ag-map-tools button{white-space:nowrap}
 @media(max-width:560px){.ag-table-top{width:62px;height:62px}.ag-chair-ring i{width:11px;height:14px;transform:rotate(var(--chair-angle)) translateY(-42px)!important}.ag-table-top.square .ag-chair-ring i{transform:rotate(var(--chair-angle)) translateY(-40px)!important}}
+
+
+/* Selección y redimensionado en el editor del plano */
+.ag-map-editing [data-map-selected="true"]{outline:3px solid #e4a62b!important;outline-offset:5px;filter:drop-shadow(0 0 7px #f3c45a)!important;z-index:40!important}
+.ag-map-editing .ag-floor-table[data-map-selected="true"]{z-index:45!important}
+.ag-map-size-label{display:inline-flex;align-items:center;padding:7px 10px;border:1px solid #c89c54;border-radius:8px;background:#fff5df;color:#57351f;font-size:12px;font-weight:800;text-transform:capitalize}
+.ag-map-tools{display:flex;flex-wrap:wrap;gap:7px;align-items:center;justify-content:flex-end}
+.ag-map-tools button:disabled{opacity:.45;cursor:not-allowed}
+.ag-map-editing .ag-floor-table,.ag-map-editing .ag-floor-restroom,.ag-map-editing .ag-floor-kitchen,.ag-map-editing .ag-floor-bar,.ag-map-editing .ag-floor-aisle-label,.ag-map-editing .ag-l-divider,.ag-map-editing .ag-floor-entrance,.ag-map-editing .ag-floor-column,.ag-map-editing .ag-waiting-bench,.ag-map-editing .ag-floor-door{transform-origin:center center}
