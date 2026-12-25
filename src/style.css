@@ -703,3 +703,42 @@
 .ag-map-editing .ag-floor-table,.ag-map-editing .ag-floor-restroom,.ag-map-editing .ag-floor-kitchen,.ag-map-editing .ag-floor-bar,.ag-map-editing .ag-floor-aisle-label,.ag-map-editing .ag-l-divider,.ag-map-editing .ag-floor-entrance,.ag-map-editing .ag-floor-column,.ag-map-editing .ag-waiting-bench,.ag-map-editing .ag-floor-door{transform-origin:center center}
 
 .ag-map-editing .ag-l-divider{pointer-events:auto!important}
+
+
+/* ASIA GOURMET · Centro de operaciones administrativo */
+.ag-operations-dashboard{position:relative;overflow:hidden;padding:28px;border:1px solid #b88d4355;border-radius:20px;background:radial-gradient(ellipse at 90% 0%,#5b171d55,transparent 38%),linear-gradient(145deg,#1c1715,#100e0d 70%);box-shadow:0 18px 45px #0003;color:#f8edda}
+.ag-dashboard-intro{display:flex;justify-content:space-between;align-items:flex-start;gap:20px;padding:4px 2px 25px;border-bottom:1px solid #d0ad7133}
+.ag-kicker,.ag-ops-section-head>div>span{color:#d7b36c;font-size:10px;font-weight:900;letter-spacing:2.4px}
+.ag-dashboard-intro h2{margin:9px 0 5px;color:#fff3dc;font:700 clamp(25px,3vw,36px) Georgia,serif;letter-spacing:.2px}
+.ag-dashboard-intro p,.ag-ops-section-head p{margin:0;color:#b9aa98;font-size:13px}
+.ag-dashboard-status{display:inline-flex;align-items:center;gap:8px;padding:9px 12px;border:1px solid #398b5b66;border-radius:30px;background:#14352266;color:#a8e0b8;font-size:9px;font-weight:900;letter-spacing:1px;white-space:nowrap}
+.ag-dashboard-status i,.ag-dashboard-footer i{width:8px;height:8px;border-radius:50%;background:#53c77c;box-shadow:0 0 12px #53c77c;display:inline-block}
+.ag-ops-stats{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px;padding:22px 0 28px}
+.ag-ops-stat{display:flex;align-items:center;gap:17px;min-height:112px;padding:18px 20px;border:1px solid #ffffff17;border-radius:15px;background:linear-gradient(120deg,#ffffff0c,#ffffff04);box-shadow:inset 0 1px #ffffff0c}
+.ag-stat-icon{display:grid;place-items:center;width:52px;height:52px;flex:0 0 52px;border-radius:14px;font-size:23px;font-weight:900}
+.ag-ops-stat.available .ag-stat-icon{background:#1e653c55;color:#8cdda7;border:1px solid #4caa7055}
+.ag-ops-stat.occupied .ag-stat-icon{background:#8c202855;color:#ffaaa1;border:1px solid #d75a5055}
+.ag-ops-stat div{display:grid;gap:3px}
+.ag-ops-stat small{color:#c9bba9;font-size:12px;font-weight:700}
+.ag-ops-stat strong{color:#fff4df;font:700 34px Georgia,serif;line-height:1.1}
+.ag-ops-stat em{color:#948777;font-size:10px;font-style:normal}
+.ag-ops-section-head{display:flex;justify-content:space-between;align-items:flex-end;gap:16px;margin:2px 0 15px}
+.ag-ops-section-head h3{margin:5px 0;color:#fff0d5;font:700 22px Georgia,serif}
+.ag-ops-section-head p{font-size:12px}
+.ag-ops-section-head>b{padding:7px 10px;border:1px solid #b88d4355;border-radius:7px;color:#e3c27f;font-size:10px;letter-spacing:1px;white-space:nowrap}
+.ag-ops-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:13px}
+.ag-ops-card{position:relative;display:grid;grid-template-columns:44px 1fr 18px;grid-template-rows:auto 1fr;align-items:center;gap:9px 12px;min-height:132px;padding:17px;text-align:left;border:1px solid #ffffff19;border-radius:14px;background:linear-gradient(145deg,#29211d,#171312);color:#fff0d6;cursor:pointer;transition:transform .18s,border-color .18s,box-shadow .18s}
+.ag-ops-card:hover{transform:translateY(-3px);border-color:#c59a51aa;box-shadow:0 12px 24px #0005}
+.ag-ops-card-index{grid-column:1/-1;color:#a99883;font-size:9px;font-weight:900;letter-spacing:1.5px}
+.ag-ops-card-icon{grid-column:1;grid-row:2;display:grid;place-items:center;width:43px;height:43px;border-radius:12px;background:#7e202433;border:1px solid #b55b4b55;color:#f0c77d;font-size:23px}
+.ag-ops-card.gold .ag-ops-card-icon{background:#8b682733;border-color:#c6a04d55}
+.ag-ops-card.green .ag-ops-card-icon{background:#1e633833;border-color:#4d9c6955}
+.ag-ops-card.blue .ag-ops-card-icon{background:#254d6333;border-color:#5485a055}
+.ag-ops-card-copy{grid-column:2;grid-row:2;display:grid;gap:5px;min-width:0}
+.ag-ops-card-copy b{color:#fff0d8;font:700 15px Georgia,serif}
+.ag-ops-card-copy small{color:#a99a88;font-size:10px;line-height:1.4}
+.ag-ops-card-arrow{grid-column:3;grid-row:2;align-self:center;color:#d4ad68;font-size:18px}
+.ag-dashboard-footer{display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap;margin-top:22px;padding-top:15px;border-top:1px solid #ffffff14;color:#827668;font-size:9px;font-weight:800;letter-spacing:1px}
+.ag-dashboard-footer span:first-child{display:flex;align-items:center;gap:8px;color:#a8c8ac}
+@media(max-width:1000px){.ag-ops-grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:650px){.ag-operations-dashboard{padding:18px 14px;border-radius:14px}.ag-dashboard-intro{flex-direction:column}.ag-ops-stats{gap:9px}.ag-ops-stat{min-height:100px;padding:12px;gap:10px}.ag-stat-icon{width:40px;height:40px;flex-basis:40px;font-size:18px}.ag-ops-stat strong{font-size:28px}.ag-ops-stat small{font-size:10px}.ag-ops-stat em{font-size:9px}.ag-ops-grid{grid-template-columns:1fr;gap:9px}.ag-ops-card{min-height:100px}.ag-ops-section-head{align-items:flex-start}.ag-ops-section-head h3{font-size:19px}.ag-dashboard-footer{font-size:8px}}
