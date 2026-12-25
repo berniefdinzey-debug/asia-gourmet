@@ -271,6 +271,43 @@ function Dashboard({menuItems,updateMenuItem,addMenuItem,categories,language,set
  const fields=moduleConfig[page]||[page,'Nombre','Descripción','Fecha','Estado'];
 
  const rows=page==='Pantalla de cocina'?(records['Comandas']||[]):(records[page]||[]);
+ const kitchenAutoPrintInitialized=useRef(false);
+ const kitchenAutoPrintSeen=useRef(new Set());
+ const kitchenAutoPrintCandidates=useRef(new Map());
+ const kitchenAutoPrintBusy=useRef(false);
+ function printKitchenOrderAutomatically(order){
+  if(!order?._db?.kitchen_released_at||order._db?.error_reported_at||order._db?.status==='CANCELLED')return;
+  const storageKey='asia-gourmet-kitchen-printed-'+String(authUser.id||'kitchen');
+  let printed=[];
+  try{printed=JSON.parse(localStorage.getItem(storageKey)||'[]');}catch{}
+  if(printed.includes(String(order.id)))return;
+  if(kitchenAutoPrintBusy.current)return;
+  kitchenAutoPrintBusy.current=true;
+  const esc=receiptEscape;
+  const items=(order.Items||[]).map(item=>'<div class="row"><b>'+Number(item.quantity||0)+' × '+esc(item.product_name||'Producto')+'</b></div>').join('');
+  const body='<h2>ASIA GOURMET BY WU</h2><p>COMANDA DE COCINA</p><div class="line"></div><p><b>'+esc(order['Número de orden']||'')+'</b></p><p>'+esc(order.Mesa||'')+'</p><p>Hora: '+esc(order.Hora||'')+'</p><p>Camarero: '+esc(order.Camarero||'')+'</p><div class="line"></div>'+(items||'<p>Sin productos</p>')+'<div class="line"></div><p><b>OBSERVACIONES</b></p><p>'+esc(order.Modificaciones||'Sin modificaciones')+'</p><div class="line"></div><p class="center">FIN DE COMANDA</p>';
+  const frame=document.createElement('iframe');
+  frame.style.position='fixed';frame.style.width='1px';frame.style.height='1px';frame.style.opacity='0';frame.style.pointerEvents='none';frame.style.right='0';frame.style.bottom='0';frame.setAttribute('aria-hidden','true');
+  frame.onload=()=>{try{frame.contentWindow.focus();frame.contentWindow.print();printed.push(String(order.id));localStorage.setItem(storageKey,JSON.stringify([...new Set(printed)].slice(-500)));setNotice('Comanda '+(order['Número de orden']||'')+' enviada a impresión automática.');}catch(error){setNotice('No se pudo enviar la comanda automáticamente. Usa IMPRIMIR ORDEN.');}window.setTimeout(()=>{frame.remove();kitchenAutoPrintBusy.current=false;},3000);};
+  frame.srcdoc='<!doctype html><html><head><title>Comanda '+esc(order['Número de orden']||'')+'</title><style>@page{size:80mm auto;margin:4mm}body{font:12px/1.4 monospace;width:72mm;margin:0 auto;color:#111}h2,p{text-align:center;margin:4px 0}.line{border-top:1px dashed #111;margin:8px 0}.row{margin:5px 0}.center{text-align:center}</style></head><body>'+body+'</body></html>';
+  document.body.appendChild(frame);
+ }
+ useEffect(()=>{
+  if(role!=='Cocina'||!['Comandas','Pantalla de cocina'].includes(page))return;
+  const current=rows.filter(order=>order?._db?.id&&order._db?.status!=='CANCELLED');
+  if(!kitchenAutoPrintInitialized.current){
+   current.forEach(order=>kitchenAutoPrintSeen.current.add(String(order.id)));
+   kitchenAutoPrintInitialized.current=true;
+   return;
+  }
+  current.forEach(order=>{if(!kitchenAutoPrintSeen.current.has(String(order.id))){kitchenAutoPrintSeen.current.add(String(order.id));kitchenAutoPrintCandidates.current.set(String(order.id),order);}else if(kitchenAutoPrintCandidates.current.has(String(order.id))){kitchenAutoPrintCandidates.current.set(String(order.id),order);}});
+  const eligible=[...kitchenAutoPrintCandidates.current.values()].find(order=>order?._db?.kitchen_released_at&&!order._db?.error_reported_at&&order._db?.status!=='CANCELLED');
+  if(eligible&&!kitchenAutoPrintBusy.current){
+   kitchenAutoPrintCandidates.current.delete(String(eligible.id));
+   printKitchenOrderAutomatically(eligible);
+  }
+ },[rows,role,page]);
+
  async function refreshTables(){
   const data=await callRestaurantOperation(authUser.token,{action:'list_tables'});
   setTables((data.tables||[]).map(t=>({id:Number(t.table_number),seats:t.seats,status:t.status==='AVAILABLE'?'Disponible':t.status==='PAID'?'Pagada':'Ocupada',guests:t.guests||0,server:t.assigned_user_id?String(t.assigned_user_id):''})));
