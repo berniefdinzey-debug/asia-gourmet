@@ -520,12 +520,23 @@ function Dashboard({menuItems,updateMenuItem,addMenuItem,categories,language,set
   <main className="main">
    <header><div><span className="eyebrow">{tr("Operaciones",language).toUpperCase()} / {tr(role,language).toUpperCase()}</span><h1>{tr(page,language)}</h1></div><div className="header-right"><span className="live-dot"></span> ASIA GOURMET</div></header>
    <div className="notice">{notice}</div>
-   {page==='Resumen' && <><section className="stats">
-    <div className="stat"><small>{tr("Mesas disponibles",language)}</small><strong>{count('Disponible')}</strong></div>
-    <div className="stat"><small>{tr("Mesas ocupadas",language)}</small><strong>{count('Ocupada')}</strong></div>
-    <div className="stat"><small>{tr("Pendientes de limpieza",language)}</small><strong>{count('Pendiente de limpieza')}</strong></div>
-    <div className="stat"><small>{tr("En limpieza",language)}</small><strong>{count('En limpieza')}</strong></div>
-   </section><section className="panel"><div className="panel-head"><div><h2>{tr("Centro de operaciones",language)}</h2><p>{tr("Vista rápida de las operaciones del restaurante.",language)}</p></div><span className="tag">OPERACIONES</span></div><div className="quick-grid">{['Recepción y mesas','Comandas de cocina','Caja y cobros','Personal y turnos','Inventario','Menú digital QR'].map((x,i)=><div className="quick" key={x}><span>0{i+1}</span><b>{x}</b><small>Panel operativo</small></div>)}</div></section></>}
+   {page==='Resumen' && <section className="ag-operations-dashboard">
+    <div className="ag-dashboard-intro"><div><span className="ag-kicker">ASIA GOURMET · OPERACIONES</span><h2>Centro de operaciones</h2><p>Control general del restaurante en tiempo real.</p></div><div className="ag-dashboard-status"><i/> SISTEMA OPERATIVO</div></div>
+    <div className="ag-ops-stats">
+      <article className="ag-ops-stat available"><span className="ag-stat-icon">✓</span><div><small>Mesas disponibles</small><strong>{count('Disponible')}</strong><em>Listas para recibir clientes</em></div></article>
+      <article className="ag-ops-stat occupied"><span className="ag-stat-icon">●</span><div><small>Mesas ocupadas</small><strong>{count('Ocupada')}</strong><em>En servicio actualmente</em></div></article>
+    </div>
+    <div className="ag-ops-section-head"><div><span>GESTIÓN DEL RESTAURANTE</span><h3>Accesos operativos</h3><p>Selecciona un área para entrar directamente a su panel.</p></div><b>06 MÓDULOS</b></div>
+    <div className="ag-ops-grid">{[
+      {name:'Recepción y mesas',page:'Mesas',icon:'▦',desc:'Mapa del salón y control de mesas',tone:'red'},
+      {name:'Comandas de cocina',page:'Comandas',icon:'♨',desc:'Órdenes y seguimiento de cocina',tone:'gold'},
+      {name:'Caja y cobros',page:'Caja',icon:'＄',desc:'Cuentas, pagos y cierres',tone:'green'},
+      {name:'Personal y turnos',page:'Personal',icon:'♙',desc:'Equipo, asistencia y horarios',tone:'blue'},
+      {name:'Inventario',page:'Inventario',icon:'▤',desc:'Existencias y movimientos',tone:'gold'},
+      {name:'Menú digital QR',page:'Menú QR',icon:'▦',desc:'Carta digital y acceso QR',tone:'red'}
+    ].map((item,i)=><button type="button" className={'ag-ops-card '+item.tone} key={item.name} onClick={()=>setPage(item.page)}><span className="ag-ops-card-index">0{i+1}</span><span className="ag-ops-card-icon">{item.icon}</span><span className="ag-ops-card-copy"><b>{item.name}</b><small>{item.desc}</small></span><span className="ag-ops-card-arrow">↗</span></button>)}</div>
+    <div className="ag-dashboard-footer"><span><i/> Panel administrativo</span><span>ASIA GOURMET · PLATAFORMA DE GESTIÓN</span></div>
+   </section>}
    {(page==='Mesas'||page==='Mis mesas'||page==='Mesas pendientes'||page==='En limpieza') && <section className="panel"><div className="panel-head"><div><h2>Mapa de mesas · salón principal</h2><p>{mapEditMode?'Arrastra los elementos para moverlos; selecciónalos y usa Agrandar o Reducir para cambiar su tamaño.':'Distribución visual del salón con zonas, pasillos, mesas y capacidad. Selecciona una mesa para consultar su estado.'}</p></div><div className="ag-map-tools">{mapEditMode&&<><span className="ag-map-size-label">{selectedMapItem?(selectedMapItem.startsWith('table:')?'Mesa '+selectedMapItem.slice(6):selectedMapItem.replace('object:','').replaceAll('-',' ')):'Selecciona un elemento'}</span><button type="button" className="secondary" disabled={!selectedMapItem} onClick={()=>resizeSelectedMapItem(-.1)}>− Reducir</button><button type="button" className="secondary" disabled={!selectedMapItem} onClick={()=>resizeSelectedMapItem(.1)}>＋ Agrandar</button><button type="button" className="secondary" disabled={!selectedMapItem} onClick={()=>setMapItemScales(current=>({...current,[selectedMapItem]:1}))}>Tamaño normal</button><button type="button" className="secondary" onClick={()=>{setTablePositions(DEFAULT_TABLE_POSITIONS);setFloorObjectPositions({});setMapItemScales({});setSelectedMapItem(null)}}>Restablecer mapa</button></>}<button type="button" className="primary" onClick={()=>{setMapEditMode(value=>!value);setSelectedMapItem(null)}}>{mapEditMode?'Guardar distribución':'Editar distribución'}</button></div></div>
     {role==='HOST / Anfitrión'&&<div className="assign"><label>Personas que llegaron <input type="number" min="1" max="20" value={guests} onChange={e=>setGuests(e.target.value)}/></label><div><b>Mesa recomendada:</b> {available.find(t=>t.seats>=Number(guests))?.id ? `Mesa ${available.find(t=>t.seats>=Number(guests)).id} (${available.find(t=>t.seats>=Number(guests)).seats} puestos)`:'No hay mesa disponible con esa capacidad'}</div>{available.filter(t=>t.seats>=Number(guests)).slice(0,3).map(t=><button className="primary" onClick={()=>assign(t.id)} key={t.id}>Asignar mesa {t.id}</button>)}</div>}
     <div className="floorplan ag-real-floorplan">
