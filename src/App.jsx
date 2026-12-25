@@ -242,6 +242,10 @@ function Dashboard({menuItems,updateMenuItem,addMenuItem,categories,language,set
   ]);
   setSalesLedger(ledger.sales||[]);setSalesTotals(ledger.totals||{total:0,count:0,by_method:{},by_cashier:{},by_server:{}});setCashClosings(closures.closings||[]);
  }
+ useEffect(()=>{
+  if(page!=='Desempeño de camareros'||!['Administrador','Gerencia'].includes(role)||!authUser?.token)return;
+  refreshSalesLedger().catch(error=>setNotice(error.message||'No se pudieron cargar las estadísticas de camareros.'));
+ },[page,ledgerFrom,ledgerTo,authUser?.token,role]);
  async function registerCashPayment(account){
   const amount=Number(account['Total con cargos'])||Number(account.Total)||0;
   if(!amount){setNotice('Esta cuenta no tiene un total calculado. Verifica el pedido antes de cobrar.');return;}
