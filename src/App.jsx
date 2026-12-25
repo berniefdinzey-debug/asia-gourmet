@@ -103,8 +103,10 @@ function Dashboard({menuItems,updateMenuItem,addMenuItem,categories,language,set
  const [mapEditMode,setMapEditMode]=useState(false);
  const [tablePositions,setTablePositions]=useState(()=>{try{return {...DEFAULT_TABLE_POSITIONS,...JSON.parse(localStorage.getItem('asia-gourmet-table-positions')||'{}')}}catch{return DEFAULT_TABLE_POSITIONS}});
  const [draggingTable,setDraggingTable]=useState(null);
- useEffect(()=>{try{localStorage.setItem('asia-gourmet-table-positions',JSON.stringify(tablePositions))}catch{}},[tablePositions]);
- function dropTableOnMap(event){if(!mapEditMode||!draggingTable)return;event.preventDefault();const rect=event.currentTarget.getBoundingClientRect();const x=Math.max(5,Math.min(95,((event.clientX-rect.left)/rect.width)*100));const y=Math.max(7,Math.min(94,((event.clientY-rect.top)/rect.height)*100));setTablePositions(current=>({...current,[draggingTable]:{x,y}}));setDraggingTable(null);}
+ const [floorObjectPositions,setFloorObjectPositions]=useState(()=>{try{return JSON.parse(localStorage.getItem('asia-gourmet-floor-object-positions')||'{}')}catch{return {}}});
+ useEffect(()=>{try{localStorage.setItem('asia-gourmet-table-positions',JSON.stringify(tablePositions));localStorage.setItem('asia-gourmet-floor-object-positions',JSON.stringify(floorObjectPositions))}catch{}},[tablePositions,floorObjectPositions]);
+ function dropTableOnMap(event){if(!mapEditMode||!draggingTable)return;event.preventDefault();const rect=event.currentTarget.getBoundingClientRect();const x=Math.max(2,Math.min(98,((event.clientX-rect.left)/rect.width)*100));const y=Math.max(2,Math.min(98,((event.clientY-rect.top)/rect.height)*100));if(String(draggingTable).startsWith('object:')){const id=String(draggingTable).slice(7);setFloorObjectPositions(current=>({...current,[id]:{x,y}}));}else{setTablePositions(current=>({...current,[draggingTable]:{x,y}}));}setDraggingTable(null);}
+ function floorObjectProps(id){const pos=floorObjectPositions[id];return {draggable:mapEditMode,onDragStart:event=>{if(mapEditMode){event.dataTransfer.effectAllowed='move';setDraggingTable('object:'+id)}},onDragEnd:()=>setDraggingTable(null),style:pos?{left:pos.x+'%',top:pos.y+'%'}:undefined};}
 
  const [guests,setGuests]=useState(2);
  const [clockTick,setClockTick]=useState(Date.now());
@@ -525,12 +527,15 @@ function Dashboard({menuItems,updateMenuItem,addMenuItem,categories,language,set
     <div className="floorplan ag-real-floorplan">
       <div className="ag-floor-heading"><span>ASIA GOURMET</span><b>Mapa de Mesas</b><em>Seleccione una mesa</em></div>
       <div className={"ag-floor-room "+(mapEditMode?"ag-map-editing":"")} onDragOver={event=>{if(mapEditMode)event.preventDefault()}} onDrop={dropTableOnMap}>
-       <div className="ag-floor-restroom">🚻<b>BAÑOS</b></div><div className="ag-floor-column ag-column-one">COLUMNA</div><div className="ag-floor-column ag-column-two">COLUMNA</div><div className="ag-waiting-bench"><b>ESPERA</b><span>3 personas</span><div>{[1,2,3].map(n=><i key={n}/>)}</div></div>
-       <div className="ag-floor-bar"><b>BAR ASIA</b><span>Servicio de bebidas</span><div className="ag-bar-stools">{Array.from({length:4},(_,i)=><i key={i}/>)}</div></div>
-       <div className="ag-floor-kitchen">COCINA · SOLO PERSONAL</div>
-       <div className="ag-floor-aisle-label">PASILLO PRINCIPAL</div>
-       <div className="ag-l-divider"><span>DIVISIÓN EN L</span></div>
-       <div className="ag-floor-entrance">ENTRADA PRINCIPAL</div>
+       <div {...floorObjectProps('restroom')} className="ag-floor-restroom">🚻<b>BAÑOS</b></div><div {...floorObjectProps('column-one')} className="ag-floor-column ag-column-one">COLUMNA</div><div {...floorObjectProps('column-two')} className="ag-floor-column ag-column-two">COLUMNA</div><div {...floorObjectProps('waiting-bench')} className="ag-waiting-bench"><b>ESPERA</b><span>3 personas</span><div>{[1,2,3].map(n=><i key={n}/>)}</div></div>
+       <div {...floorObjectProps('bar')} className="ag-floor-bar"><b>BAR ASIA</b><span>Servicio de bebidas</span><div className="ag-bar-stools">{Array.from({length:4},(_,i)=><i key={i}/>)}</div></div>
+       <div {...floorObjectProps('kitchen')} className="ag-floor-kitchen">COCINA · SOLO PERSONAL</div>
+       <div {...floorObjectProps('aisle')} className="ag-floor-aisle-label">PASILLO PRINCIPAL</div>
+       <div {...floorObjectProps('divider-l')} className="ag-l-divider"><span>DIVISIÓN EN L</span></div>
+       <div {...floorObjectProps('entrance')} className="ag-floor-entrance">ENTRADA PRINCIPAL</div>
+       <div {...floorObjectProps('bath-door')} className="ag-floor-door ag-bath-door" aria-label="Puerta del baño"><i/></div>
+       <div {...floorObjectProps('main-door')} className="ag-floor-door ag-main-door" aria-label="Puerta principal"><i/><i/></div>
+       <div {...floorObjectProps('hall-door')} className="ag-floor-door ag-hall-door" aria-label="Puerta del pasillo"><i/></div>
        {tables.filter(t=>t.id<=17).map(t=>{
         const layout=TABLE_LAYOUT.find(x=>x.id===t.id)||{seats:t.seats||2,shape:'SQUARE'};
         const occupied=t.status==='Ocupada';
