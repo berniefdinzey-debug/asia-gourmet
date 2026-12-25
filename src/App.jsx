@@ -409,6 +409,14 @@ function Dashboard({menuItems,updateMenuItem,addMenuItem,categories,language,set
   const timer=window.setInterval(load,3000);
   return()=>{active=false;window.clearInterval(timer);};
  },[role,page,authUser?.token]);
+ useEffect(()=>{
+  if(page!=='Caja'||!['Administrador','Gerencia','Caja'].includes(role)||!authUser?.token)return;
+  let active=true,loading=false;
+  const load=async()=>{if(loading)return;loading=true;try{await refreshOrders();}catch(error){if(active)setNotice(error.message||'No se pudieron actualizar las cuentas pendientes.');}finally{loading=false;}};
+  load();
+  const timer=window.setInterval(load,3000);
+  return()=>{active=false;window.clearInterval(timer);};
+ },[page,role,authUser?.token]);
  async function refreshOrderHistory(){
   const data=await callRestaurantOperation(authUser.token,{action:'list_order_history'});
   const mapped=(data.orders||[]).map(order=>{
