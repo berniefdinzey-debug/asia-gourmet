@@ -866,3 +866,25 @@ button:disabled{opacity:.48;cursor:not-allowed}
 .cash-screen .cash-charge,.cash-screen .primary{font-size:14px;font-weight:700;min-height:42px}
 @media(max-width:1050px){.cash-shift-open-form{grid-template-columns:1fr 1fr}.cash-shift-open-form>div{grid-column:1/-1}.cash-shift-close-form{grid-template-columns:1fr 1fr}.cash-shift-close-form>div{grid-column:1/-1}}
 @media(max-width:700px){.cash-shift-panel{padding:15px}.cash-shift-metrics,.cash-shift-columns,.cash-form-row,.cash-shift-open-form,.cash-shift-close-form{grid-template-columns:1fr}.cash-shift-open-form>div,.cash-shift-close-form>div{grid-column:auto}.cash-shift-heading{align-items:flex-start;flex-direction:column}.cash-shift-open-form button,.cash-shift-close-form button{width:100%}.cash-shift-history article{grid-template-columns:1fr;gap:5px}}
+
+
+/* Lectura sencilla para todo el equipo: contraste, tamaño y controles consistentes */
+.main{font-size:14px;line-height:1.55}
+.main p{line-height:1.65}
+.panel{padding:22px}
+.panel p,.panel li{font-size:14px;line-height:1.65}
+.panel label{font-size:13px;line-height:1.45;color:#344d47;font-weight:650}
+.panel input,.panel select,.panel textarea{font-size:14px;min-height:42px;color:#183b34}
+.panel button{font-size:13px;min-height:40px}
+.panel table{font-size:13px}
+.panel th{font-size:12px;line-height:1.4}
+.panel td{line-height:1.5}
+.tag{font-size:10px;letter-spacing:.7px}
+.eyebrow,.small-label{font-size:11px;letter-spacing:1px}
+nav button{font-size:13px;min-height:40px}
+.stat small{font-size:13px}
+.stat strong{font-size:32px}
+.quick b{font-size:15px}
+.quick small{font-size:12px;line-height:1.5}
+.notice{font-size:13px;line-height:1.6}
+@media(max-width:700px){.main{padding:20px 14px}.panel{padding:16px}.panel-head{align-items:flex-start;flex-direction:column}}
