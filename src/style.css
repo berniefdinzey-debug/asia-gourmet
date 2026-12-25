@@ -701,3 +701,5 @@
 .ag-map-tools{display:flex;flex-wrap:wrap;gap:7px;align-items:center;justify-content:flex-end}
 .ag-map-tools button:disabled{opacity:.45;cursor:not-allowed}
 .ag-map-editing .ag-floor-table,.ag-map-editing .ag-floor-restroom,.ag-map-editing .ag-floor-kitchen,.ag-map-editing .ag-floor-bar,.ag-map-editing .ag-floor-aisle-label,.ag-map-editing .ag-l-divider,.ag-map-editing .ag-floor-entrance,.ag-map-editing .ag-floor-column,.ag-map-editing .ag-waiting-bench,.ag-map-editing .ag-floor-door{transform-origin:center center}
+
+.ag-map-editing .ag-l-divider{pointer-events:auto!important}
