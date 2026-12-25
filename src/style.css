@@ -649,3 +649,46 @@
 .ag-l-divider{left:48%;bottom:0;width:22%;height:32%;border-left-width:14px;border-top-width:14px}
 @media(max-width:900px){.ag-waiting-bench{left:60%;top:78%;width:18%}.ag-column-one{left:48%;top:30%}.ag-column-two{left:70%;top:51%}}
 @media(max-width:560px){.ag-map-tools{width:100%}.ag-map-tools button{flex:1}.ag-floor-column{width:34px;height:34px}.ag-waiting-bench{left:61%;top:78%;min-width:105px}.ag-waiting-bench i{width:17px;height:15px}.ag-column-one{left:48%;top:30%}.ag-column-two{left:70%;top:51%}}
+
+
+/* Plano realista: mobiliario detallado y edición de toda la arquitectura */
+.ag-floor-room{
+ background-color:#d9c9aa!important;
+ background-image:
+  linear-gradient(90deg,rgba(126,91,55,.13) 1px,transparent 1px),
+  linear-gradient(rgba(126,91,55,.13) 1px,transparent 1px),
+  repeating-linear-gradient(0deg,rgba(255,255,255,.08) 0 2px,transparent 2px 34px),
+  repeating-linear-gradient(90deg,rgba(80,49,27,.035) 0 2px,transparent 2px 34px)!important;
+ background-size:34px 34px,34px 34px,100% 100%,100% 100%!important;
+ box-shadow:inset 0 0 0 8px #603321,inset 0 0 0 12px #d6b77c!important;
+}
+.ag-floor-room:before{content:"";position:absolute;inset:0;pointer-events:none;z-index:0;background:radial-gradient(ellipse at 45% 48%,transparent 45%,rgba(53,28,15,.16) 100%)}
+.ag-floor-table{z-index:5}
+.ag-table-top{width:88px;height:88px;border:6px solid #70401f;background:radial-gradient(circle at 35% 25%,#b94a39,#701b20 68%,#421012)!important;box-shadow:inset 0 0 0 3px #d8ad68,0 5px 0 #4a2417,0 9px 13px #2c170e66!important}
+.ag-table-top.square{border-radius:7px;background:linear-gradient(145deg,#9a6034,#4b2b1d)!important;box-shadow:inset 0 0 0 5px #c9974c,inset 0 0 0 10px #1e6039,0 5px 0 #4a2417,0 9px 13px #2c170e66!important}
+.ag-table-top.available{background:radial-gradient(circle at 35% 25%,#b7d5a0,#286f3b 70%)!important}
+.ag-table-top.occupied{background:radial-gradient(circle at 35% 25%,#f2b3a2,#a91920 70%)!important}
+.ag-table-top.square.available{background:linear-gradient(145deg,#9a6034,#4b2b1d)!important;box-shadow:inset 0 0 0 5px #c9974c,inset 0 0 0 10px #237642,0 5px 0 #4a2417,0 9px 13px #2c170e66!important}
+.ag-table-top.square.occupied{background:linear-gradient(145deg,#9a6034,#4b2b1d)!important;box-shadow:inset 0 0 0 5px #c9974c,inset 0 0 0 10px #b51c26,0 5px 0 #4a2417,0 9px 13px #2c170e66!important}
+.ag-chair-ring i{width:17px;height:22px;border-radius:6px 6px 4px 4px;background:linear-gradient(145deg,#d16b4c,#722b20)!important;border:2px solid #512116!important;box-shadow:0 3px 5px #24130f77!important;transform:rotate(var(--chair-angle)) translateY(-58px)!important}
+.ag-table-top.square .ag-chair-ring i{transform:rotate(var(--chair-angle)) translateY(-56px)!important}
+.ag-table-top b,.ag-table-top small{position:relative;z-index:2;text-shadow:0 1px 3px #0008}
+.ag-table-top:after{content:"";position:absolute;inset:19%;border-radius:inherit;border:1px solid rgba(255,231,170,.48);pointer-events:none}
+.ag-floor-restroom,.ag-floor-kitchen,.ag-floor-bar,.ag-floor-aisle-label,.ag-l-divider,.ag-floor-entrance,.ag-floor-column,.ag-waiting-bench,.ag-floor-door{user-select:none}
+.ag-map-editing .ag-floor-restroom,.ag-map-editing .ag-floor-kitchen,.ag-map-editing .ag-floor-bar,.ag-map-editing .ag-floor-aisle-label,.ag-map-editing .ag-l-divider,.ag-map-editing .ag-floor-entrance,.ag-map-editing .ag-floor-column,.ag-map-editing .ag-waiting-bench,.ag-map-editing .ag-floor-door{cursor:grab;outline:2px dashed #d39c35;outline-offset:3px;touch-action:none}
+.ag-map-editing .ag-floor-restroom:active,.ag-map-editing .ag-floor-kitchen:active,.ag-map-editing .ag-floor-bar:active,.ag-map-editing .ag-floor-aisle-label:active,.ag-map-editing .ag-l-divider:active,.ag-map-editing .ag-floor-entrance:active,.ag-map-editing .ag-floor-column:active,.ag-map-editing .ag-waiting-bench:active,.ag-map-editing .ag-floor-door:active{cursor:grabbing;z-index:30}
+.ag-floor-door{position:absolute;z-index:4;width:42px;height:58px;border:3px solid #58301e;background:linear-gradient(90deg,#9c6539,#d0a36a);box-shadow:0 3px 8px #0006;border-radius:3px}
+.ag-floor-door i{position:absolute;top:5px;bottom:5px;width:13px;background:linear-gradient(90deg,#6d3e24,#b77a42);border:2px solid #60351f;border-radius:2px}
+.ag-floor-door i:first-child{left:4px}.ag-floor-door i:last-child{right:4px}
+.ag-bath-door{left:70%;top:5%;transform:rotate(90deg)}
+.ag-main-door{left:47%;top:91%;width:78px;height:30px;transform:rotate(90deg)}
+.ag-hall-door{left:48%;top:62%;transform:rotate(90deg)}
+.ag-floor-bar{background:linear-gradient(90deg,#201712,#725039 16%,#211711 34%,#a67a4c 52%,#211711 70%,#60402b)!important;border:7px solid #3c2116!important;box-shadow:inset 0 0 0 2px #e2bd7b,0 8px 16px #0008!important}
+.ag-bar-stools i{background:radial-gradient(circle at 35% 25%,#e07b58,#79291f 70%)!important;border:3px solid #4a1d17!important;box-shadow:0 3px 5px #0008!important}
+.ag-floor-column{border-radius:4px!important;background:linear-gradient(135deg,#e8ddc7,#827666 55%,#d5c4a4)!important;border:6px solid #6c5843!important;box-shadow:0 4px 10px #0007!important}
+.ag-waiting-bench{background:linear-gradient(180deg,#8b5130,#3c251b)!important;box-shadow:inset 0 0 0 3px #c79b5d,0 5px 10px #0007!important}
+.ag-waiting-bench i{background:linear-gradient(180deg,#a95c3b,#6e2b20)!important;border:2px solid #d5a66c!important}
+.ag-l-divider{filter:drop-shadow(2px 3px 3px #0006)}
+.ag-floor-entrance{box-shadow:0 4px 10px #0007,inset 0 0 0 2px #e6bf68}
+.ag-map-tools button{white-space:nowrap}
+@media(max-width:560px){.ag-table-top{width:62px;height:62px}.ag-chair-ring i{width:11px;height:14px;transform:rotate(var(--chair-angle)) translateY(-42px)!important}.ag-table-top.square .ag-chair-ring i{transform:rotate(var(--chair-angle)) translateY(-40px)!important}}
