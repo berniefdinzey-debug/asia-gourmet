@@ -75,6 +75,18 @@ Deno.serve(async (req: Request) => {
    if(linkError){await db.from("app_users").update({is_active:false}).eq("id",user.id);return reply(500,{error:"El perfil se creó, pero no se pudo enlazar al empleado. Contacta al administrador."});}
    return reply(200,{user});
   }
+  if(action==="revoke_access") {
+   const employeeId=Number(body.employee_id);
+   if(!Number.isInteger(employeeId))return reply(400,{error:"Empleado inválido."});
+   const {data:employee}=await db.from("hr_employees").select("id,linked_user_id").eq("id",employeeId).maybeSingle();
+   if(!employee)return reply(404,{error:"Empleado no encontrado."});
+   if(!employee.linked_user_id)return reply(404,{error:"Este empleado no tiene una cuenta vinculada."});
+   const {error}=await db.from("app_users").update({is_active:false,updated_at:new Date().toISOString()}).eq("id",employee.linked_user_id);
+   if(error)return reply(500,{error:"No se pudo revocar el acceso del usuario."});
+   const {error:sessionError}=await db.from("app_sessions").delete().eq("user_id",employee.linked_user_id);
+   if(sessionError)return reply(500,{error:"La cuenta fue desactivada, pero no se pudieron cerrar todas las sesiones. Contacta al administrador."});
+   return reply(200,{success:true,access_revoked:true});
+  }
   if(action==="update_access") {
    const employeeId=Number(body.employee_id),role=clean(body.role,80),active=!!body.is_active;
    if(!Number.isInteger(employeeId)||!roles.includes(role))return reply(400,{error:"Datos de perfil inválidos."});
