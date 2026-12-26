@@ -1237,3 +1237,11 @@ nav button{font-size:13px;min-height:40px}
 .panel.order-control .order-control-card .order-control-actions{
   background:#ffffff!important;
 }
+
+
+/* Centro de cobros: texto de instrucciones legible sobre el panel claro de apertura */
+.cash-screen .cash-shift-open-form>div p{
+  color:#176044!important;
+  font-weight:700!important;
+  line-height:1.65!important;
+}
