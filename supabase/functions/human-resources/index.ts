@@ -76,6 +76,7 @@ Deno.serve(async (req: Request) => {
    return reply(200,{user});
   }
   if(action==="revoke_access") {
+   if(!["Administrador","Gerencia"].includes(actor.role))return reply(403,{error:"Solo Administrador o Gerencia puede revocar cuentas de acceso."});
    const employeeId=Number(body.employee_id);
    if(!Number.isInteger(employeeId))return reply(400,{error:"Empleado inválido."});
    const {data:employee}=await db.from("hr_employees").select("id,linked_user_id").eq("id",employeeId).maybeSingle();
