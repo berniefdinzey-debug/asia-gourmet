@@ -75,3 +75,16 @@ export async function callBusinessPlusOperation(token,payload){
  if(!response.ok)throw new Error(result.error||"No se pudo completar la operación administrativa.");
  return result;
 }
+
+
+const STAFF_USER_ADMIN_URL = `${SUPABASE_URL}/functions/v1/staff-user-admin`;
+export async function createStaffUser(token, user) {
+  const response = await fetch(STAFF_USER_ADMIN_URL, {
+    method: "POST",
+    headers: { "Content-Type": "application/json", apikey: SUPABASE_KEY, Authorization: `Bearer ${token}` },
+    body: JSON.stringify(user),
+  });
+  const result = await response.json().catch(() => ({}));
+  if (!response.ok) throw new Error(result.error || "No se pudo registrar el usuario.");
+  return result;
+}

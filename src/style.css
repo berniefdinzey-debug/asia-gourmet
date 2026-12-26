@@ -1309,3 +1309,14 @@ body .panel.order-control article.order-control-card details p{
 
 /* Enlace de consulta de proveedores fiscales: estilo por clase, no inline. */
 .ag-business-plus .ag-business-link{color:#ffe39a!important;}
+
+/* Registro de usuarios y PIN: formulario de alta responsive */
+.staff-user-create{display:grid;grid-template-columns:repeat(auto-fit,minmax(210px,1fr));gap:14px;padding:18px;margin:18px 0 22px;background:linear-gradient(145deg,#164f33,#0d3826);border:1px solid #d8b45f;border-radius:14px;color:#fff8e9}
+.staff-user-create-heading{grid-column:1/-1;display:grid;gap:4px;padding-bottom:10px;border-bottom:1px solid #d8b45f88}
+.staff-user-create-heading b{font-size:17px;color:#ffdf83}
+.staff-user-create-heading span,.staff-user-create>small{color:#e0ecdf}
+.staff-user-create label{display:grid;gap:6px;color:#fff8e9!important;font-weight:700}
+.staff-user-create input,.staff-user-create select{width:100%;min-width:0;padding:11px 12px;border:1px solid #d8b45f;border-radius:8px;background:#f8fbf8;color:#17382b}
+.staff-user-create button{align-self:end;min-height:44px}
+.staff-user-create>small{grid-column:1/-1;line-height:1.5}
+@media(max-width:600px){.staff-user-create{grid-template-columns:1fr;padding:14px}.staff-user-create-heading,.staff-user-create>small{grid-column:1}}
