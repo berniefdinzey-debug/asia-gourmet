@@ -1185,3 +1185,24 @@ nav button{font-size:13px;min-height:40px}
   box-shadow:0 5px 16px #0002!important;
   font-weight:700!important;
 }
+
+
+/* Control de órdenes: tarjeta blanca para identificar claramente la liberación a cocina */
+.panel.order-control .order-control-card{
+  background:#ffffff!important;
+  color:#17382b!important;
+  border:1px solid #d8b45f!important;
+  border-left:5px solid #a92f32!important;
+  box-shadow:0 6px 18px #0002!important;
+}
+.panel.order-control .order-control-card b,
+.panel.order-control .order-control-card strong{
+  color:#17432f!important;
+}
+.panel.order-control .order-control-card span,
+.panel.order-control .order-control-card small{
+  color:#385448!important;
+}
+.panel.order-control .order-control-card button{
+  border-color:#d8b45f!important;
+}
