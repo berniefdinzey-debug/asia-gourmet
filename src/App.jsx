@@ -704,7 +704,8 @@ function AppContent(){
  const updateMenuItem=(id,field,value)=>setMenuItems(items=>items.map(item=>item.id===id?{...item,[field]:field==='price'?(value===''?null:Number(value)):value}:item));
  const addMenuItem=(item)=>setMenuItems(items=>[...items,{id:Date.now(),menu:item.menu||activeCarta,...item,price:item.price===''?null:Number(item.price),image:item.image||MENU_CATEGORIES.find(cat=>cat.menu===(item.menu||activeCarta)&&cat.name===item.category)?.image||''}]);
  const categories=MENU_CATEGORIES;
-  if (window.location.pathname === '/reservar' || window.location.pathname === '/reservar/') return <PublicReservation/>;\n if(window.location.pathname.replace(/\\/+$/,'')==='/menu') return <DigitalMenu menuItems={menuItems} categories={categories} language={language} setLanguage={setLanguage}/>;
+  if (window.location.pathname === '/reservar' || window.location.pathname === '/reservar/') return <PublicReservation/>;
+ if (window.location.pathname === '/menu' || window.location.pathname === '/menu/') return <DigitalMenu menuItems={menuItems} categories={categories} language={language} setLanguage={setLanguage}/>;
  if(showAdmin && !authUser) return <TranslateTree language={language}><StaffAccess onLogin={setAuthUser} onBack={()=>setShowAdmin(false)}/></TranslateTree>;
  if(showAdmin && authUser) return <TranslateTree language={language}><><div className="lobby-adminbar"><button onClick={()=>setShowAdmin(false)}>← Volver al lobby público</button></div><Dashboard menuItems={menuItems} updateMenuItem={updateMenuItem} addMenuItem={addMenuItem} categories={categories} language={language} setLanguage={setLanguage} activeCarta={activeCarta} setActiveCarta={setActiveCarta} setMenuItems={setMenuItems} authUser={authUser} onLogout={()=>{setAuthUser(null);setShowAdmin(false);}}/></></TranslateTree>;
  return <TranslateTree language={language}><div className="public-site ag-lobby">
