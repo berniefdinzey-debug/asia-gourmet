@@ -60,7 +60,10 @@ Deno.serve(async(req:Request)=>{
   if(!manager&&!["HOST / Anfitrión","Caja"].includes(role))return reply(403,{error:"No tienes permiso para actualizar reservaciones."});
   const id=Number(body.id),status=clean(body.status,20);
   if(!Number.isInteger(id)||!["PENDING","CONFIRMED","SEATED","COMPLETED","CANCELLED","NO_SHOW"].includes(status))return reply(400,{error:"Cambio de reservación inválido."});
-  const {data,error}=await db.from("restaurant_reservations").update({status,updated_at:new Date().toISOString()}).eq("id",id).select("*").single();
+  const update:any={status,updated_at:new Date().toISOString()};
+  if(body.deposit_required!==undefined){const value=Number(body.deposit_required);if(!Number.isFinite(value)||value<0)return reply(400,{error:"El anticipo requerido no es válido."});update.deposit_required=value;}
+  if(body.deposit_paid!==undefined){const value=Number(body.deposit_paid);if(!Number.isFinite(value)||value<0)return reply(400,{error:"El anticipo recibido no es válido."});update.deposit_paid=value;}
+  const {data,error}=await db.from("restaurant_reservations").update(update).eq("id",id).select("*").single();
   if(error||!data)return reply(500,{error:"No se pudo actualizar la reservación."});
   await audit("RESERVATION_STATUS_CHANGED","Reservaciones",String(id),{status,reservation_code:data.reservation_code});
   return reply(200,{reservation:data});
