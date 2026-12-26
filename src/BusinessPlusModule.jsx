@@ -9,7 +9,8 @@ export default function BusinessPlusModule({page,authUser,onNotice=()=>{}}){
  const [reservationFrom,setReservationFrom]=useState(today()),[reservationTo,setReservationTo]=useState(today());
  const [invoiceOrder,setInvoiceOrder]=useState(''),[invoiceType,setInvoiceType]=useState('32'),[customerName,setCustomerName]=useState(''),[customerRnc,setCustomerRnc]=useState('');
  const [entryType,setEntryType]=useState('EXPENSE'),[entryCategory,setEntryCategory]=useState('Operación'),[entryDescription,setEntryDescription]=useState(''),[entryAmount,setEntryAmount]=useState(''),[entryDate,setEntryDate]=useState(today()),[entryMethod,setEntryMethod]=useState('Efectivo'),[entryReference,setEntryReference]=useState('');
- const [saving,setSaving]=useState(false);\n const [refundOrder,setRefundOrder]=useState(''),[refundAmount,setRefundAmount]=useState(''),[refundReason,setRefundReason]=useState(''),[refundMethod,setRefundMethod]=useState('CASH');
+ const [saving,setSaving]=useState(false);
+ const [refundOrder,setRefundOrder]=useState(''),[refundAmount,setRefundAmount]=useState(''),[refundReason,setRefundReason]=useState(''),[refundMethod,setRefundMethod]=useState('CASH');
  const call=payload=>callBusinessPlusOperation(authUser.token,payload);
  async function load(){
   setLoading(true);setError('');
@@ -17,7 +18,9 @@ export default function BusinessPlusModule({page,authUser,onNotice=()=>{}}){
    if(page==='Reservaciones y eventos'){const r=await call({action:'list_reservations',from:reservationFrom,to:reservationTo});setRows(r.reservations||[]);}
    else if(page==='Facturación electrónica'){const [r,s]=await Promise.all([call({action:'list_invoices'}),call({action:'get_business_plus_settings'})]);setRows(r.invoices||[]);setSettings(s.settings||settings);}
    else if(page==='Seguridad y auditoría'){const r=await call({action:'list_audit_log'});setRows(r.events||[]);}
-   else if(page==='Ingresos y gastos'){const r=await call({action:'list_accounting',from:reservationFrom,to:reservationTo});setRows(r.entries||[]);}\n   else if(page==='Conciliación bancaria'){const r=await call({action:'list_reconciliation'});setRows(r.payments||[]);}\n   else if(page==='Devoluciones'){const r=await call({action:'list_refunds'});setRows(r.refunds||[]);}
+   else if(page==='Ingresos y gastos'){const r=await call({action:'list_accounting',from:reservationFrom,to:reservationTo});setRows(r.entries||[]);}
+   else if(page==='Conciliación bancaria'){const r=await call({action:'list_reconciliation'});setRows(r.payments||[]);}
+   else if(page==='Devoluciones'){const r=await call({action:'list_refunds'});setRows(r.refunds||[]);}
    else if(page==='Órdenes de entrega'){const r=await call({action:'list_delivery_orders'});setRows(r.orders||[]);}
   }catch(e){setError(e.message||'No se pudieron cargar los datos.');}finally{setLoading(false);}
  }
