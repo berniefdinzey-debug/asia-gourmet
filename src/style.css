@@ -1174,3 +1174,14 @@ nav button{font-size:13px;min-height:40px}
 }
 .ag-ops-card-arrow{color:#ffdc55!important}
 .ag-dashboard-footer{border-top:1px solid #f2c94c!important}
+
+
+/* Aviso superior: fondo blanco para máxima legibilidad */
+.notice{
+  background:#ffffff!important;
+  color:#17432f!important;
+  border:1px solid #d8b45f!important;
+  border-left:4px solid #a92f32!important;
+  box-shadow:0 5px 16px #0002!important;
+  font-weight:700!important;
+}
