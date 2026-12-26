@@ -82,16 +82,16 @@ const initialTables = TABLE_LAYOUT.map(t=>({...t,status:'Disponible',guests:0,se
 const DEFAULT_TABLE_POSITIONS = {1:{x:10,y:18},2:{x:25,y:18},3:{x:10,y:39},4:{x:25,y:39},5:{x:57,y:72},6:{x:65,y:72},7:{x:73,y:72},8:{x:39,y:39},9:{x:39,y:59},10:{x:25,y:59},11:{x:25,y:79},12:{x:10,y:79},13:{x:10,y:59},14:{x:25,y:92},15:{x:10,y:92},16:{x:39,y:79},17:{x:57,y:42}};
 
 const navByRole = {
- 'Administrador':['Resumen','Punto de venta','Usuarios y permisos','Mesas','Cuentas bancarias','Órdenes','Control de órdenes','Menú QR','Carta y precios','Caja','Ventas y contabilidad','Desempeño de camareros','Cierre de caja','Inventario','Recursos Humanos','Turnos','Asistencia','Nómina','Vacaciones y permisos','Prestaciones y TSS','Reportes','Reservaciones y eventos','Facturación electrónica','Seguridad y auditoría','Ingresos y gastos','Órdenes de entrega'],
- 'Gerencia':['Resumen','Punto de venta','Mesas','Cuentas bancarias','Órdenes','Control de órdenes','Menú QR','Carta y precios','Caja','Ventas y contabilidad','Desempeño de camareros','Cierre de caja','Inventario','Recursos Humanos','Personal','Turnos','Asistencia','Vacaciones y permisos','Prestaciones y TSS','Reportes','Reservaciones y eventos','Facturación electrónica','Seguridad y auditoría','Ingresos y gastos','Órdenes de entrega'],
+ 'Administrador':['Resumen','Punto de venta','Usuarios y permisos','Mesas','Cuentas bancarias','Órdenes','Control de órdenes','Menú QR','Carta y precios','Caja','Ventas y contabilidad','Desempeño de camareros','Cierre de caja','Inventario','Recursos Humanos','Turnos','Asistencia','Nómina','Vacaciones y permisos','Prestaciones y TSS','Reportes','Reservaciones y eventos','Facturación electrónica','Seguridad y auditoría','Ingresos y gastos','Órdenes de entrega','Conciliación bancaria','Devoluciones'],
+ 'Gerencia':['Resumen','Punto de venta','Mesas','Cuentas bancarias','Órdenes','Control de órdenes','Menú QR','Carta y precios','Caja','Ventas y contabilidad','Desempeño de camareros','Cierre de caja','Inventario','Recursos Humanos','Personal','Turnos','Asistencia','Vacaciones y permisos','Prestaciones y TSS','Reportes','Reservaciones y eventos','Facturación electrónica','Seguridad y auditoría','Ingresos y gastos','Órdenes de entrega','Conciliación bancaria','Devoluciones'],
  'Recursos Humanos':['Recursos Humanos','Personal','Turnos','Asistencia','Vacaciones y permisos','Prestaciones y TSS'],
  'HOST / Anfitrión':['Mesas','Reservaciones','Reservaciones y eventos','Lista de espera'],
  'Camarero':['Mis mesas','Punto de venta','Órdenes'],
  'Cocina':['Pantalla de cocina'],
 
- 'Caja':['Caja','Ventas y contabilidad','Cierre de caja','Cuentas bancarias'],
+ 'Caja':['Caja','Ventas y contabilidad','Cierre de caja','Cuentas bancarias','Conciliación bancaria','Devoluciones'],
  'Almacén':['Existencias','Entradas y salidas','Alertas de stock'],
- 'Contabilidad':['Ventas y contabilidad','Cierre de caja','Reportes','Ingresos','Gastos','Reportes fiscales','Facturación electrónica','Ingresos y gastos'],
+ 'Contabilidad':['Ventas y contabilidad','Cierre de caja','Reportes','Ingresos','Gastos','Reportes fiscales','Facturación electrónica','Ingresos y gastos','Conciliación bancaria','Devoluciones'],
  'Limpieza':['Mesas pendientes','En limpieza'],
  'Delivery':['Órdenes de entrega','Repartidores']
 };
@@ -584,7 +584,7 @@ function Dashboard({menuItems,updateMenuItem,addMenuItem,categories,language,set
   <main className="main">
    <header><div><span className="eyebrow">{tr("Operaciones",language).toUpperCase()} / {tr(role,language).toUpperCase()}</span><h1>{tr(page,language)}</h1></div><div className="header-right"><span className="live-dot"></span> ASIA GOURMET</div></header>
    <div className="notice">{notice}</div>
-   {['Reservaciones y eventos','Facturación electrónica','Seguridad y auditoría','Ingresos y gastos','Órdenes de entrega'].includes(page)&&<BusinessPlusModule page={page} authUser={authUser} onNotice={setNotice}/>}
+   {['Reservaciones y eventos','Facturación electrónica','Seguridad y auditoría','Ingresos y gastos','Órdenes de entrega','Conciliación bancaria','Devoluciones'].includes(page)&&<BusinessPlusModule page={page} authUser={authUser} onNotice={setNotice}/>}
    {page==='Resumen' && <section className="ag-operations-dashboard">
     <div className="ag-dashboard-intro"><div><span className="ag-kicker">ASIA GOURMET · OPERACIONES</span><h2>Centro de operaciones</h2><p>Control general del restaurante en tiempo real.</p></div><div className="ag-dashboard-status"><i/> SISTEMA OPERATIVO</div></div>
     <div className="ag-ops-stats">

@@ -104,6 +104,52 @@ Deno.serve(async(req:Request)=>{
   await audit("ELECTRONIC_INVOICE_DRAFT_CREATED","Facturación electrónica",String(data.id),{sales_order_id:orderId,invoice_type:type});
   return reply(201,{invoice:data});
  }
+ if(action==="list_reconciliation"){
+  if(!accounting&&!["Caja"].includes(role))return reply(403,{error:"No tienes permiso para consultar conciliación."});
+  const {data:payments,error}=await db.from("sales_payments").select("id,sales_order_id,amount,payment_method,reference,recorded_by,created_at,reconciled,bank_reference").eq("is_demo",false).in("payment_method",["TRANSFER","CARD","DEPOSIT"]).order("created_at",{ascending:false}).limit(300);
+  if(error)return reply(500,{error:"No se pudieron cargar los pagos para conciliar."});
+  const ids=[...new Set((payments||[]).map((p:any)=>p.sales_order_id))];
+  const {data:orders}=ids.length?await db.from("sales_orders").select("id,order_number,customer_name").in("id",ids):{data:[]};
+  return reply(200,{payments:(payments||[]).map((p:any)=>({...p,order:(orders||[]).find((o:any)=>o.id===p.sales_order_id)||null}))});
+ }
+ if(action==="reconcile_payment"){
+  if(!accounting&&!["Caja"].includes(role))return reply(403,{error:"No tienes permiso para conciliar pagos."});
+  const id=Number(body.id),bankReference=clean(body.bank_reference,100);
+  if(!Number.isInteger(id))return reply(400,{error:"Pago inválido."});
+  const {data,error}=await db.from("sales_payments").update({reconciled:true,reconciled_at:new Date().toISOString(),reconciled_by:actor.id,bank_reference:bankReference||null}).eq("id",id).eq("is_demo",false).select("*").single();
+  if(error||!data)return reply(500,{error:"No se pudo conciliar el pago."});
+  await audit("PAYMENT_RECONCILED","Conciliación bancaria",String(id),{bank_reference:bankReference,payment_method:data.payment_method,amount:data.amount});
+  return reply(200,{payment:data});
+ }
+ if(action==="list_refunds"){
+  if(!accounting&&!["Caja"].includes(role))return reply(403,{error:"No tienes permiso para consultar devoluciones."});
+  const {data,error}=await db.from("sales_refunds").select("*").order("created_at",{ascending:false}).limit(250);
+  if(error)return reply(500,{error:"No se pudieron consultar las devoluciones."});
+  return reply(200,{refunds:data||[]});
+ }
+ if(action==="create_refund"){
+  if(!accounting&&!["Caja"].includes(role))return reply(403,{error:"No tienes permiso para registrar devoluciones."});
+  const orderId=Number(body.sales_order_id),amount=Number(body.amount),reason=clean(body.reason,400),method=clean(body.refund_method,20);
+  if(!Number.isInteger(orderId)||!Number.isFinite(amount)||amount<=0||reason.length<3||!["CASH","TRANSFER","CARD","OTHER"].includes(method))return reply(400,{error:"Completa los datos de la devolución."});
+  const {data:order}=await db.from("sales_orders").select("id,total,payment_status,is_demo").eq("id",orderId).eq("is_demo",false).maybeSingle();
+  if(!order||order.payment_status!=="PAID")return reply(409,{error:"Solo se puede registrar devolución de una orden real ya cobrada."});
+  const {data:existing}=await db.from("sales_refunds").select("amount").eq("sales_order_id",orderId).eq("status","CONFIRMED");
+  const already=(existing||[]).reduce((n:any,x:any)=>n+Number(x.amount||0),0);
+  if(amount>Number(order.total)-already+0.001)return reply(409,{error:"La devolución supera el saldo disponible de esa orden."});
+  const {data,error}=await db.from("sales_refunds").insert({sales_order_id:orderId,amount,reason,refund_method:method,created_by:actor.id,status:"REQUESTED"}).select("*").single();
+  if(error||!data)return reply(500,{error:"No se pudo registrar la solicitud de devolución."});
+  await audit("REFUND_REQUESTED","Devoluciones",String(data.id),{sales_order_id:orderId,amount,reason,refund_method:method});
+  return reply(201,{refund:data});
+ }
+ if(action==="update_refund"){
+  if(!manager)return reply(403,{error:"Solo Administración o Gerencia puede confirmar o rechazar devoluciones."});
+  const id=Number(body.id),status=clean(body.status,20);
+  if(!Number.isInteger(id)||!["CONFIRMED","REJECTED"].includes(status))return reply(400,{error:"Estado de devolución inválido."});
+  const {data,error}=await db.from("sales_refunds").update({status,confirmed_by:actor.id,confirmed_at:new Date().toISOString()}).eq("id",id).eq("status","REQUESTED").select("*").single();
+  if(error||!data)return reply(409,{error:"No se pudo actualizar la devolución."});
+  await audit(status==="CONFIRMED"?"REFUND_CONFIRMED":"REFUND_REJECTED","Devoluciones",String(id),{sales_order_id:data.sales_order_id,amount:data.amount});
+  return reply(200,{refund:data});
+ }
  if(action==="list_accounting"){
   if(!accounting)return reply(403,{error:"No tienes permiso para consultar contabilidad."});
   const from=clean(body.from,10),to=clean(body.to,10);
