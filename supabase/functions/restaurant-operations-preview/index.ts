@@ -25,6 +25,12 @@ Deno.serve(async (req: Request) => {
     return reply(200, { accounts });
   }
 
+  if (body.action === "public_reservation_tables") {
+    const { data, error } = await db.from("restaurant_tables").select("table_number,seats,status").order("table_number", { ascending: true });
+    if (error) return reply(500, { error: "No se pudieron consultar las mesas." });
+    return reply(200, { tables: (data || []).map((t:any)=>({table_number:t.table_number,seats:t.seats,status:t.status})) });
+  }
+
   if (body.action === "public_menu") {
     const { data, error } = await db.from("takeaway_menu_catalog").select("items").eq("id", "active").maybeSingle();
     if (error) return reply(500, { error: "No se pudo cargar el menú de pedidos." });
@@ -34,8 +40,11 @@ Deno.serve(async (req: Request) => {
     const name = String(body.customer_name || "").trim().slice(0,120);
     const phone = String(body.customer_phone || "").replace(/[^0-9+]/g,"").slice(0,20);
     const digits = phone.replace(/\D/g,"");
+    const fulfillment = body.fulfillment === "DELIVERY" ? "DELIVERY" : "TAKEAWAY";
+    const deliveryAddress = String(body.delivery_address || "").trim().slice(0,300);
     const requested = Array.isArray(body.items) ? body.items : [];
     if (name.length < 2 || digits.length < 7 || digits.length > 15) return reply(400,{error:"Escribe tu nombre y un teléfono válido."});
+    if (fulfillment === "DELIVERY" && deliveryAddress.length < 8) return reply(400,{error:"Indica una dirección completa para la entrega."});
     if (!requested.length || requested.length > 60) return reply(400,{error:"Agrega productos válidos al pedido."});
     const { data: catalog } = await db.from("takeaway_menu_catalog").select("items").eq("id","active").maybeSingle();
     if (!catalog?.items?.length) return reply(409,{error:"El menú de pedidos todavía no está publicado por administración."});
@@ -50,18 +59,18 @@ Deno.serve(async (req: Request) => {
     const orderNumber="AGT-"+crypto.randomUUID().replace(/-/g,"").slice(0,8).toUpperCase();
     const notes=requested.map((raw:any)=>{const p:any=byId.get(String(raw.product_id));const n=String(raw.note||"").trim().slice(0,180);return n?String(p?.name||"Producto")+": "+n:"";}).filter(Boolean).join(" | ");
     const kitchenNote=[String(body.kitchen_note||"").trim().slice(0,800),notes].filter(Boolean).join(" | ").slice(0,1000);
-    const {data:order,error}=await db.from("sales_orders").insert({order_number:orderNumber,table_number:null,customer_name:name,customer_phone:phone,kitchen_note:kitchenNote,status:"PENDING",payment_status:"UNPAID",subtotal,tax_amount:0,total:subtotal,service_type:"TAKEAWAY",takeaway_status:"AWAITING_PAYMENT",kitchen_print_status:"WAITING",is_demo:false,created_by:null,server_user_id:null,review_deadline_at:null}).select("id,order_number,customer_name,subtotal,total,payment_status,takeaway_status,created_at").single();
+    const {data:order,error}=await db.from("sales_orders").insert({order_number:orderNumber,table_number:null,customer_name:name,customer_phone:phone,kitchen_note:kitchenNote,status:"PENDING",payment_status:"UNPAID",subtotal,tax_amount:0,total:subtotal,service_type:fulfillment,delivery_address:fulfillment==="DELIVERY"?deliveryAddress:null,delivery_status:fulfillment==="DELIVERY"?"PENDING":"NONE",takeaway_status:"AWAITING_PAYMENT",kitchen_print_status:"WAITING",is_demo:false,created_by:null,server_user_id:null,review_deadline_at:null}).select("id,order_number,customer_name,subtotal,total,payment_status,takeaway_status,created_at").single();
     if(error||!order)return reply(500,{error:"No se pudo crear el pedido. Intenta nuevamente."});
     const {error:itemError}=await db.from("sales_order_items").insert(normalized.map(x=>({...x,sales_order_id:order.id})));
     if(itemError){await db.from("sales_orders").delete().eq("id",order.id);return reply(500,{error:"No se pudieron guardar los productos."});}
-    await db.from("sales_order_events").insert({sales_order_id:order.id,event_type:"TAKEAWAY_ORDER_CREATED",details:{order_number:orderNumber}});
+    await db.from("sales_order_events").insert({sales_order_id:order.id,event_type:fulfillment==="DELIVERY"?"ONLINE_DELIVERY_ORDER_CREATED":"TAKEAWAY_ORDER_CREATED",details:{order_number:orderNumber}});
     return reply(201,{order,items:normalized,message:"Pedido recibido. Adjunta el comprobante para que Caja pueda revisarlo."});
   }
   if (body.action === "track_takeaway_order") {
     const orderNumber=String(body.order_number||"").trim().toUpperCase().slice(0,40);
     const digits=String(body.customer_phone||"").replace(/\D/g,"");
     if(!orderNumber||digits.length<7)return reply(400,{error:"Indica el número de pedido y el teléfono registrado."});
-    const {data:order}=await db.from("sales_orders").select("id,order_number,customer_name,customer_phone,subtotal,tax_amount,total,payment_status,takeaway_status,created_at,payment_rejection_note,ready_for_pickup_at,picked_up_at").eq("order_number",orderNumber).eq("service_type","TAKEAWAY").is("parent_order_id",null).eq("is_demo",false).maybeSingle();
+    const {data:order}=await db.from("sales_orders").select("id,order_number,customer_name,customer_phone,subtotal,tax_amount,total,payment_status,takeaway_status,created_at,payment_rejection_note,ready_for_pickup_at,picked_up_at").eq("order_number",orderNumber).in("service_type",["TAKEAWAY","DELIVERY"]).is("parent_order_id",null).eq("is_demo",false).maybeSingle();
     if(!order||String(order.customer_phone||"").replace(/\D/g,"")!==digits)return reply(404,{error:"No encontramos un pedido con esos datos."});
     const {data:items}=await db.from("sales_order_items").select("product_name,quantity,unit_price,line_total").eq("sales_order_id",order.id);
     const {id,...publicOrder}=order;
@@ -72,7 +81,7 @@ Deno.serve(async (req: Request) => {
     const digits=String(body.customer_phone||"").replace(/\D/g,"");
     const mime=String(body.mime_type||""), base64=String(body.file_base64||"");
     if(!orderNumber||digits.length<7||!["image/jpeg","image/png","application/pdf"].includes(mime)||!base64||base64.length>7200000)return reply(400,{error:"Usa JPG, PNG o PDF de hasta 5 MB."});
-    const {data:order}=await db.from("sales_orders").select("id,customer_phone,payment_status,payment_proof_path").eq("order_number",orderNumber).eq("service_type","TAKEAWAY").eq("is_demo",false).maybeSingle();
+    const {data:order}=await db.from("sales_orders").select("id,customer_phone,payment_status,payment_proof_path").eq("order_number",orderNumber).in("service_type",["TAKEAWAY","DELIVERY"]).eq("is_demo",false).maybeSingle();
     if(!order||String(order.customer_phone||"").replace(/\D/g,"")!==digits)return reply(404,{error:"No encontramos un pedido con esos datos."});
     if(order.payment_status==="PAID"||order.payment_proof_path)return reply(409,{error:"Este pedido ya tiene un comprobante enviado o pago confirmado."});
     let bytes:Uint8Array;
@@ -135,8 +144,8 @@ Deno.serve(async (req: Request) => {
     return reply(200,{success:true,published_count:clean.length});
   }
   if (body.action === "list_takeaway_orders") {
-    if(!allowed(["Administrador","Gerencia","Caja","Cocina"]))return reply(403,{error:"No tienes permiso para consultar pedidos para llevar."});
-    const {data:orders,error}=await db.from("sales_orders").select("id,order_number,customer_name,customer_phone,kitchen_note,subtotal,tax_amount,total,payment_status,takeaway_status,created_at,payment_proof_path,payment_proof_submitted_at,payment_rejection_note,ready_for_pickup_at,picked_up_at,kitchen_print_status").eq("service_type","TAKEAWAY").eq("is_demo",false).neq("takeaway_status","PICKED_UP").order("created_at",{ascending:false}).limit(100);
+    if(!allowed(["Administrador","Gerencia","Caja","Cocina","Delivery"]))return reply(403,{error:"No tienes permiso para consultar pedidos para llevar."});
+    const {data:orders,error}=await db.from("sales_orders").select("id,order_number,customer_name,customer_phone,delivery_address,service_type,delivery_status,kitchen_note,subtotal,tax_amount,total,payment_status,takeaway_status,created_at,payment_proof_path,payment_proof_submitted_at,payment_rejection_note,ready_for_pickup_at,picked_up_at,kitchen_print_status").in("service_type",["TAKEAWAY","DELIVERY"]).eq("is_demo",false).neq("takeaway_status","PICKED_UP").order("created_at",{ascending:false}).limit(100);
     if(error)return reply(500,{error:"No se pudieron cargar los pedidos."});
     const ids=(orders||[]).map((o:any)=>o.id);
     const {data:items}=ids.length?await db.from("sales_order_items").select("id,sales_order_id,product_name,quantity,unit_price,line_total").in("sales_order_id",ids):{data:[]};
@@ -148,7 +157,7 @@ Deno.serve(async (req: Request) => {
     if(!allowed(["Administrador","Gerencia","Caja"]))return reply(403,{error:"Solo Caja o Gerencia puede revisar comprobantes."});
     const orderId=Number(body.order_id),decision=String(body.decision||"");
     if(!Number.isInteger(orderId)||!["APPROVE","REJECT"].includes(decision))return reply(400,{error:"Decisión inválida."});
-    const {data:order}=await db.from("sales_orders").select("id,order_number,payment_status,takeaway_status,payment_proof_path,total").eq("id",orderId).eq("service_type","TAKEAWAY").single();
+    const {data:order}=await db.from("sales_orders").select("id,order_number,payment_status,takeaway_status,payment_proof_path,total").eq("id",orderId).in("service_type",["TAKEAWAY","DELIVERY"]).single();
     if(!order||!order.payment_proof_path||order.takeaway_status!=="PROOF_SUBMITTED")return reply(409,{error:"No hay comprobante pendiente de revisión."});
     if(decision==="REJECT"){
       const note=String(body.note||"Comprobante no válido.").trim().slice(0,300);
@@ -172,7 +181,7 @@ Deno.serve(async (req: Request) => {
   if (body.action === "mark_takeaway_ready") {
     if(!allowed(["Administrador","Gerencia","Caja","Cocina"]))return reply(403,{error:"No tienes permiso para marcar pedidos listos."});
     const orderId=Number(body.order_id);
-    const {data:order}=await db.from("sales_orders").select("id,takeaway_status,payment_status,parent_order_id").eq("id",orderId).eq("service_type","TAKEAWAY").single();
+    const {data:order}=await db.from("sales_orders").select("id,takeaway_status,payment_status,parent_order_id,service_type").eq("id",orderId).in("service_type",["TAKEAWAY","DELIVERY"]).single();
     const linkedToTable=!!order?.parent_order_id;
     if(!order||(!linkedToTable&&(order.payment_status!=="PAID"||order.takeaway_status!=="PAID")))return reply(409,{error:"El pedido debe estar pagado y liberado antes de marcarlo listo."});
     const now=new Date().toISOString();
@@ -182,13 +191,13 @@ Deno.serve(async (req: Request) => {
     return reply(200,{success:true,takeaway_status:"READY_FOR_PICKUP"});
   }
   if (body.action === "mark_takeaway_picked_up") {
-    if(!allowed(["Administrador","Gerencia","Caja"]))return reply(403,{error:"Solo Caja o Gerencia puede registrar la entrega."});
+    if(!allowed(["Administrador","Gerencia","Caja","Delivery"]))return reply(403,{error:"No tienes permiso para registrar la entrega."});
     const orderId=Number(body.order_id);
-    const {data:order}=await db.from("sales_orders").select("id,takeaway_status,payment_status,parent_order_id").eq("id",orderId).eq("service_type","TAKEAWAY").single();
+    const {data:order}=await db.from("sales_orders").select("id,takeaway_status,payment_status,parent_order_id,service_type").eq("id",orderId).in("service_type",["TAKEAWAY","DELIVERY"]).single();
     const linkedToTable=!!order?.parent_order_id;
     if(!order||(!linkedToTable&&order.payment_status!=="PAID")||order.takeaway_status!=="READY_FOR_PICKUP")return reply(409,{error:"El pedido todavía no está listo para retirar."});
     const now=new Date().toISOString();
-    const {error}=await db.from("sales_orders").update({takeaway_status:"PICKED_UP",status:"DELIVERED",picked_up_at:now,picked_up_by:actor.id}).eq("id",orderId);
+    const {error}=await db.from("sales_orders").update({takeaway_status:"PICKED_UP",status:"DELIVERED",delivery_status:order.service_type==="DELIVERY"?"DELIVERED":"NONE",picked_up_at:now,picked_up_by:actor.id}).eq("id",orderId);
     if(error)return reply(500,{error:"No se pudo registrar la entrega."});
     await db.from("sales_order_events").insert({sales_order_id:orderId,event_type:"TAKEAWAY_PICKED_UP",actor_user_id:actor.id});
     return reply(200,{success:true,takeaway_status:"PICKED_UP"});
