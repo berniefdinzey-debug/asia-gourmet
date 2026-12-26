@@ -32,26 +32,6 @@ async function verifyStoredSecret(value:string,stored:string) {
 }
 
 
-async function pbkdf2Hash(value: string, iterations = 310000) {
- const salt=crypto.getRandomValues(new Uint8Array(16));
- const key=await crypto.subtle.importKey("raw",new TextEncoder().encode(value),"PBKDF2",false,["deriveBits"]);
- const bits=new Uint8Array(await crypto.subtle.deriveBits({name:"PBKDF2",hash:"SHA-256",salt,iterations},key,256));
- const hex=(v:Uint8Array)=>Array.from(v).map(b=>b.toString(16).padStart(2,"0")).join("");
- return "pbkdf2$sha256$"+iterations+"$"+hex(salt)+"$"+hex(bits);
-}
-async function verifyStoredSecret(value:string,stored:string) {
- if(stored?.startsWith("pbkdf2$sha256$")){
-  const [_,__,rounds,saltHex,expected]=stored.split("$");
-  const salt=new Uint8Array((saltHex.match(/.{2}/g)||[]).map(x=>parseInt(x,16)));
-  const key=await crypto.subtle.importKey("raw",new TextEncoder().encode(value),"PBKDF2",false,["deriveBits"]);
-  const bits=new Uint8Array(await crypto.subtle.deriveBits({name:"PBKDF2",hash:"SHA-256",salt,iterations:Number(rounds)},key,256));
-  const actual=Array.from(bits).map(b=>b.toString(16).padStart(2,"0")).join("");
-  return actual===expected;
- }
- return stored?.startsWith("$2") ? await bcrypt.compare(value,stored) : false;
-}
-
-
 Deno.serve(async (req: Request) => {
   if (req.method === "OPTIONS") return new Response("ok", { headers: cors });
   if (req.method !== "POST") return reply(405, { error: "Método no permitido." });
