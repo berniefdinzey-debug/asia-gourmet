@@ -5,7 +5,7 @@ import StaffPinAdmin from './StaffPinAdmin.jsx';
 import { callRestaurantOperation } from './staffAuth.js';
 import DigitalMenu from './DigitalMenu.jsx';
 import InventoryModule from './InventoryModule.jsx';
-import HumanResourcesModule from './HumanResourcesModule.jsx';
+import HumanResourcesModule from './HumanResourcesModule.jsx';\nimport BusinessPlusModule from './BusinessPlusModule.jsx';\nimport PublicReservation from './PublicReservation.jsx';
 
 
 const uiTranslations={
@@ -83,13 +83,13 @@ const navByRole = {
  'Administrador':['Resumen','Punto de venta','Usuarios y permisos','Mesas','Cuentas bancarias','Órdenes','Control de órdenes','Menú QR','Carta y precios','Caja','Ventas y contabilidad','Desempeño de camareros','Cierre de caja','Inventario','Recursos Humanos','Turnos','Asistencia','Nómina','Vacaciones y permisos','Prestaciones y TSS','Reportes'],
  'Gerencia':['Resumen','Punto de venta','Mesas','Cuentas bancarias','Órdenes','Control de órdenes','Menú QR','Carta y precios','Caja','Ventas y contabilidad','Desempeño de camareros','Cierre de caja','Inventario','Recursos Humanos','Personal','Turnos','Asistencia','Vacaciones y permisos','Prestaciones y TSS','Reportes'],
  'Recursos Humanos':['Recursos Humanos','Personal','Turnos','Asistencia','Vacaciones y permisos','Prestaciones y TSS'],
- 'HOST / Anfitrión':['Mesas','Reservaciones','Lista de espera'],
+ 'HOST / Anfitrión':['Mesas','Reservaciones','Reservaciones y eventos','Lista de espera'],
  'Camarero':['Mis mesas','Punto de venta','Órdenes'],
  'Cocina':['Pantalla de cocina'],
 
  'Caja':['Caja','Ventas y contabilidad','Cierre de caja','Cuentas bancarias'],
  'Almacén':['Existencias','Entradas y salidas','Alertas de stock'],
- 'Contabilidad':['Ventas y contabilidad','Cierre de caja','Reportes','Ingresos','Gastos','Reportes fiscales'],
+ 'Contabilidad':['Ventas y contabilidad','Cierre de caja','Reportes','Ingresos','Gastos','Reportes fiscales','Facturación electrónica','Ingresos y gastos'],
  'Limpieza':['Mesas pendientes','En limpieza'],
  'Delivery':['Órdenes de entrega','Repartidores']
 };
@@ -582,7 +582,7 @@ function Dashboard({menuItems,updateMenuItem,addMenuItem,categories,language,set
   <main className="main">
    <header><div><span className="eyebrow">{tr("Operaciones",language).toUpperCase()} / {tr(role,language).toUpperCase()}</span><h1>{tr(page,language)}</h1></div><div className="header-right"><span className="live-dot"></span> ASIA GOURMET</div></header>
    <div className="notice">{notice}</div>
-   {page==='Resumen' && <section className="ag-operations-dashboard">
+   {['Reservaciones y eventos','Facturación electrónica','Seguridad y auditoría','Ingresos y gastos'].includes(page)&&<BusinessPlusModule page={page} authUser={authUser} onNotice={setNotice}/>}\n   {page==='Resumen' && <section className="ag-operations-dashboard">
     <div className="ag-dashboard-intro"><div><span className="ag-kicker">ASIA GOURMET · OPERACIONES</span><h2>Centro de operaciones</h2><p>Control general del restaurante en tiempo real.</p></div><div className="ag-dashboard-status"><i/> SISTEMA OPERATIVO</div></div>
     <div className="ag-ops-stats">
       <article className="ag-ops-stat available"><span className="ag-stat-icon">✓</span><div><small>Mesas disponibles</small><strong>{count('Disponible')}</strong><em>Listas para recibir clientes</em></div></article>
@@ -711,7 +711,7 @@ function AppContent(){
   <div className="ag-topline"><span>SABOR · CALIDAD · HOSPITALIDAD</span><span>ASIA GOURMET · SANTO DOMINGO</span></div>
   <header className="ag-header">
    <a className="ag-brand" href="#inicio"><span className="ag-logo-mark">鳥居</span><span><b><i>ASIA</i> <em>GOURMET</em></b><small>BY WU · COCINA ASIÁTICA</small></span></a>
-   <nav className="ag-nav"><a href="#inicio">{copy.home}</a><a href="/menu">{copy.menu}</a><a href="#ofertas">{copy.offers}</a><a href="#galeria">{copy.gallery}</a><a href="#contacto">{copy.contact}</a></nav>
+   <nav className="ag-nav"><a href="#inicio">{copy.home}</a><a href="/menu">{copy.menu}</a><a href="/reservar">Reservar</a><a href="#ofertas">{copy.offers}</a><a href="#galeria">{copy.gallery}</a><a href="#contacto">{copy.contact}</a></nav>
    <div className="ag-header-actions"><div className="ag-languages" aria-label="Seleccionar idioma"><button className={language==='es'?'selected':''} onClick={()=>setLanguage('es')}>🇪🇸 Español</button><button className={language==='en'?'selected':''} onClick={()=>setLanguage('en')}>🇺🇸 English</button><button className={language==='zh'?'selected':''} onClick={()=>setLanguage('zh')}>🇨🇳 中文</button></div><button className="ag-admin-button" onClick={()=>setShowAdmin(true)}>{copy.admin}</button></div>
   </header>
   <main>
