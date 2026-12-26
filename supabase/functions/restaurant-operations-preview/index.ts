@@ -181,7 +181,7 @@ Deno.serve(async (req: Request) => {
   if (body.action === "mark_takeaway_ready") {
     if(!allowed(["Administrador","Gerencia","Caja","Cocina"]))return reply(403,{error:"No tienes permiso para marcar pedidos listos."});
     const orderId=Number(body.order_id);
-    const {data:order}=await db.from("sales_orders").select("id,takeaway_status,payment_status,parent_order_id").eq("id",orderId).in("service_type",["TAKEAWAY","DELIVERY"]).single();
+    const {data:order}=await db.from("sales_orders").select("id,takeaway_status,payment_status,parent_order_id,service_type").eq("id",orderId).in("service_type",["TAKEAWAY","DELIVERY"]).single();
     const linkedToTable=!!order?.parent_order_id;
     if(!order||(!linkedToTable&&(order.payment_status!=="PAID"||order.takeaway_status!=="PAID")))return reply(409,{error:"El pedido debe estar pagado y liberado antes de marcarlo listo."});
     const now=new Date().toISOString();
