@@ -1,0 +1,1 @@
+alter table public.app_sessions add column if not exists device_label text;\nalter table public.app_sessions add column if not exists user_agent text;\nalter table public.app_sessions add column if not exists ip_hash text;\n
