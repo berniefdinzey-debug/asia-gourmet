@@ -254,6 +254,7 @@
 .pos-products h3,.pos-cart h3{margin:0 0 14px;color:#f0d68b}
 .pos-product-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
 .pos-product{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:12px;border:1px solid #43523e;background:#17251a;border-radius:5px}
+.pos-product-image{width:76px;height:68px;flex:0 0 76px;object-fit:cover;border:1px solid #b99549;border-radius:7px;background:#241b18}.pos-product .pos-add-button{flex:0 0 auto;white-space:nowrap;padding:9px 12px;background:linear-gradient(135deg,#c51b27,#8f1018)!important;color:#fff!important;border:1px solid #e4bd69!important;border-radius:8px;font-weight:800;cursor:pointer;box-shadow:0 3px 9px #0005;transition:filter .15s,transform .15s}.pos-product .pos-add-button:hover{filter:brightness(1.15);transform:translateY(-1px)}.pos-product .pos-add-button:active{transform:translateY(0)}
 .pos-product>div{display:grid;gap:6px}.pos-product b{color:#fff;font-size:13px}.pos-product strong{color:#e5c36e;font-size:13px}
 .pos-product button{white-space:nowrap;padding:8px 10px}
 .pos-cart{position:sticky;top:14px}.pos-cart-row{display:grid;grid-template-columns:minmax(0,1fr) auto auto;align-items:center;gap:9px;padding:11px 0;border-bottom:1px solid #354334;color:#fff}
