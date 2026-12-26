@@ -3,7 +3,7 @@ import { callHumanResourcesOperation } from "./staffAuth";
 
 const today = () => { const d=new Date(); return [d.getFullYear(),String(d.getMonth()+1).padStart(2,"0"),String(d.getDate()).padStart(2,"0")].join("-"); };
 const monthStart = () => today().slice(0,7)+"-01";
-const emptyEmployee = () => ({full_name:"",national_id:"",phone:"",email:"",address:"",emergency_contact_name:"",emergency_contact_phone:"",position:"",department:"",start_date:today(),salary:"",salary_frequency:"Mensual",contract_type:"Indefinido",employment_status:"Activo",tss_nss:"",tss_registered:false,tss_registration_date:"",notes:""});
+const emptyEmployee = () => ({linked_user_id:"",full_name:"",national_id:"",phone:"",email:"",address:"",emergency_contact_name:"",emergency_contact_phone:"",position:"",department:"",start_date:today(),salary:"",salary_frequency:"Mensual",contract_type:"Indefinido",employment_status:"Activo",tss_nss:"",tss_registered:false,tss_registration_date:"",notes:""});
 const money = n => "RD$ "+Number(n||0).toLocaleString("es-DO",{minimumFractionDigits:2,maximumFractionDigits:2});
 const dateLabel = d => d ? new Date(d+"T12:00:00").toLocaleDateString("es-DO") : "—";
 const tenure = start => { if(!start)return "—"; const a=new Date(start+"T12:00:00"),b=new Date();let y=b.getFullYear()-a.getFullYear(),m=b.getMonth()-a.getMonth();if(b.getDate()<a.getDate())m--;if(m<0){y--;m+=12;}return (y>0?y+" año(s) ":"")+m+" mes(es)"; };
@@ -11,7 +11,7 @@ const legalVacationDays = start => { if(!start)return 0; const a=new Date(start+
 
 export default function HumanResourcesModule({authUser,initialTab="Recursos Humanos",onNotice=()=>{}}) {
  const isAdmin=authUser.role==="Administrador";
- const [data,setData]=useState({employees:[],leaves:[],attendance:[],payroll:[],compliance:[],salary_history:[],shifts:[]});
+ const [data,setData]=useState({employees:[],available_users:[],leaves:[],attendance:[],payroll:[],compliance:[],salary_history:[],shifts:[]});
  const [tab,setTab]=useState(initialTab==="Nómina"?"Nómina":initialTab==="Turnos"?"Turnos":initialTab==="Asistencia"?"Asistencia":initialTab==="Vacaciones y permisos"?"Vacaciones y permisos":initialTab==="Prestaciones y TSS"?"Prestaciones y TSS":"Empleados");
  const [loading,setLoading]=useState(true),[error,setError]=useState(""),[notice,setNotice]=useState("");
  const [employee,setEmployee]=useState(emptyEmployee()),[editingId,setEditingId]=useState(null);
@@ -23,7 +23,7 @@ export default function HumanResourcesModule({authUser,initialTab="Recursos Huma
  const [payroll,setPayroll]=useState({employee_id:"",period_start:monthStart(),period_end:today(),pay_date:today(),base_salary:"",commissions:"0",overtime_amount:"0",bonuses:"0",other_earnings:"0",afp_employee:"0",sfs_employee:"0",isr_employee:"0",other_deductions:"0",afp_employer:"0",sfs_employer:"0",srl_employer:"0",infotep_employer:"0",status:"Pendiente",payment_method:"Transferencia",payment_reference:"",notes:""});
  const [compliance,setCompliance]=useState({employee_id:"",record_type:"TSS",period_start:monthStart(),period_end:today(),due_date:today(),amount:"0",status:"Pendiente",reference:"",notes:""});
  const [search,setSearch]=useState("");
- async function refresh(){setError("");try{const result=await callHumanResourcesOperation(authUser.token,{action:"list"});setData({employees:result.employees||[],leaves:result.leaves||[],attendance:result.attendance||[],payroll:result.payroll||[],compliance:result.compliance||[],salary_history:result.salary_history||[],shifts:result.shifts||[]});}catch(e){setError(e.message||"No se pudo cargar Recursos Humanos.");}finally{setLoading(false);}}
+ async function refresh(){setError("");try{const result=await callHumanResourcesOperation(authUser.token,{action:"list"});setData({employees:result.employees||[],available_users:result.available_users||[],leaves:result.leaves||[],attendance:result.attendance||[],payroll:result.payroll||[],compliance:result.compliance||[],salary_history:result.salary_history||[],shifts:result.shifts||[]});}catch(e){setError(e.message||"No se pudo cargar Recursos Humanos.");}finally{setLoading(false);}}
  useEffect(()=>{refresh();},[authUser.token]);
  useEffect(()=>{if(!access.employee_id&&data.employees.length){const first=data.employees.find(x=>x.employment_status==="Activo");if(first)setAccess(x=>({...x,employee_id:String(first.id)}));}},[data.employees]);
  const employees=data.employees;
@@ -53,7 +53,7 @@ export default function HumanResourcesModule({authUser,initialTab="Recursos Huma
      <form className="hr-form" onSubmit={saveEmployee}>
       <h3>{editingId?"Editar expediente":"Registrar nuevo empleado"}</h3>
       <div className="hr-form-grid">
-       <label>Nombre completo *<input required value={employee.full_name} onChange={e=>setEmployee(x=>({...x,full_name:e.target.value}))}/></label>
+       <label>Cuenta de acceso vinculada<select value={employee.linked_user_id||""} onChange={e=>setEmployee(x=>({...x,linked_user_id:e.target.value}))}><option value="">Sin cuenta vinculada</option>{data.available_users.filter(u=>!employees.some(emp=>String(emp.linked_user_id||"")===String(u.id)&&String(emp.id)!==String(editingId))).map(u=><option key={u.id} value={u.id}>{u.display_name} · @{u.username} · {u.role}</option>)}</select><small>Selecciona un usuario ya registrado en Usuarios y PIN. No se crea otra cuenta.</small></label>\n       <label>Nombre completo *<input required value={employee.full_name} onChange={e=>setEmployee(x=>({...x,full_name:e.target.value}))}/></label>
        <label>Cédula / documento<input value={employee.national_id||""} onChange={e=>setEmployee(x=>({...x,national_id:e.target.value}))}/></label>
        <label>Teléfono<input value={employee.phone||""} onChange={e=>setEmployee(x=>({...x,phone:e.target.value}))}/></label>
        <label>Correo<input type="email" value={employee.email||""} onChange={e=>setEmployee(x=>({...x,email:e.target.value}))}/></label>
