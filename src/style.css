@@ -1245,3 +1245,30 @@ nav button{font-size:13px;min-height:40px}
   font-weight:700!important;
   line-height:1.65!important;
 }
+
+
+/* Órdenes enviadas: las comandas deben mostrarse en tarjetas blancas,
+   no verdes. El estado verde queda reservado para sus indicadores. */
+section.panel.order-control article.order-control-card,
+section.panel.order-control article.order-control-card > div,
+section.panel.order-control article.order-control-card > div:first-child{
+  background:#ffffff!important;
+  background-image:none!important;
+  color:#17382b!important;
+}
+section.panel.order-control article.order-control-card{
+  border:1px solid #d8b45f!important;
+  border-left:5px solid #a92f32!important;
+  box-shadow:0 6px 18px #0002!important;
+}
+section.panel.order-control article.order-control-card b,
+section.panel.order-control article.order-control-card strong{
+  color:#17432f!important;
+}
+section.panel.order-control article.order-control-card span,
+section.panel.order-control article.order-control-card small{
+  color:#385448!important;
+}
+section.panel.order-control article.order-control-card .kitchen-complete{
+  color:#176044!important;
+}
