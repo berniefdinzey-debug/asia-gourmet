@@ -124,7 +124,8 @@ Deno.serve(async (req: Request) => {
   if (error) return reply(500, { error: "No se pudo validar el acceso." });
   if (!users || users.length === 0) return reply(409, { error: "Todavía no hay PIN configurados. Entra con tu usuario y contraseña de administrador y asígnalos en Usuarios y permisos." });
   let matched: any = null;
-  for (const user of users || []) {
+  const orderedUsers = [...(users || [])].sort((a:any,b:any) => Number(b.pin_hash?.startsWith("hmac$sha256$")) - Number(a.pin_hash?.startsWith("hmac$sha256$")));
+  for (const user of orderedUsers) {
     if (user.pin_locked_until && new Date(user.pin_locked_until).getTime() > Date.now()) continue;
     if (await verifyStoredPin(pin, user.pin_hash, serviceKey)) { matched = user; break; }
   }
