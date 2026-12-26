@@ -23,7 +23,7 @@ export const loginWithPassword = (username, password) =>
 export const assignStaffPin = (token, userId, pin) =>
   callAuth({ action: "set_pin", user_id: userId, pin }, token);
 
-export const listStaffUsers = (token) => callAuth({ action: "list_users" }, token);\nexport const createStaffUser = (token, user) => callAuth({ action: "create_user", ...user }, token);
+export const listStaffUsers = (token) => callAuth({ action: "list_users" }, token);
 
 const OPERATIONS_URL = `${SUPABASE_URL}/functions/v1/restaurant-operations-preview`;
 export async function callRestaurantOperation(token, payload) {
@@ -75,3 +75,5 @@ export async function callBusinessPlusOperation(token,payload){
  if(!response.ok)throw new Error(result.error||"No se pudo completar la operación administrativa.");
  return result;
 }
+
+export const createStaffUser = (token, user) => callAuth({ action: "create_user", ...user }, token);
