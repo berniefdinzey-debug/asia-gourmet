@@ -80,8 +80,10 @@ Deno.serve(async (req: Request) => {
       pin_enabled: true, pin_failed_attempts: 0, pin_locked_until: null, pin_updated_at: new Date().toISOString()
     }).select("id,username,display_name,role,is_active,pin_enabled").single();
     if (error) {
-      console.error("staff user creation failed:", error.message);
-      return reply(400, { error: "No se pudo crear el usuario. Verifica que el usuario no esté repetido." });
+      console.error("staff user creation failed:", error.code || "unknown", error.message);
+      if (error.code === "23505") return reply(409, { error: "Ese nombre de usuario ya está ocupado." });
+      if (error.code === "42501") return reply(500, { error: "La base de datos todavía no permite guardar usuarios. Contacta al administrador." });
+      return reply(500, { error: "No se pudo guardar el usuario. Revisa los datos e inténtalo nuevamente." });
     }
     return reply(201, { success: true, user });
   } catch (error) {
