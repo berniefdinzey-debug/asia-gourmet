@@ -1160,3 +1160,17 @@ nav button{font-size:13px;min-height:40px}
 .ag-ops-card-arrow{color:#ffdf83!important}
 .ag-dashboard-footer{border-top-color:#d8b45f66!important;color:#d0e3d3!important}
 .ag-dashboard-footer span:first-child{color:#e0f5e5!important}
+
+
+/* Acento amarillo dorado adicional solicitado para el Centro de operaciones */
+.ag-operations-dashboard{box-shadow:inset 0 0 0 2px #e8bd45,0 14px 34px #0004!important}
+.ag-kicker,.ag-ops-section-head>div>span{color:#ffd84f!important}
+.ag-dashboard-intro h2,.ag-ops-section-head h3{ text-shadow:0 1px 0 #7b5a14 }
+.ag-ops-stat{border-top:3px solid #f2c94c!important}
+.ag-ops-stat strong{color:#fff4bd!important}
+.ag-ops-card:nth-child(3n){border-left:4px solid #f2c94c!important}
+.ag-ops-card-icon,.ag-ops-card.gold .ag-ops-card-icon,.ag-ops-card.green .ag-ops-card-icon,.ag-ops-card.blue .ag-ops-card-icon{
+  box-shadow:inset 0 0 0 1px #f2c94c!important;
+}
+.ag-ops-card-arrow{color:#ffdc55!important}
+.ag-dashboard-footer{border-top:1px solid #f2c94c!important}
