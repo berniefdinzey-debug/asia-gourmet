@@ -193,7 +193,7 @@ Deno.serve(async (req: Request) => {
   if (body.action === "mark_takeaway_picked_up") {
     if(!allowed(["Administrador","Gerencia","Caja","Delivery"]))return reply(403,{error:"No tienes permiso para registrar la entrega."});
     const orderId=Number(body.order_id);
-    const {data:order}=await db.from("sales_orders").select("id,takeaway_status,payment_status,parent_order_id").eq("id",orderId).in("service_type",["TAKEAWAY","DELIVERY"]).single();
+    const {data:order}=await db.from("sales_orders").select("id,takeaway_status,payment_status,parent_order_id,service_type").eq("id",orderId).in("service_type",["TAKEAWAY","DELIVERY"]).single();
     const linkedToTable=!!order?.parent_order_id;
     if(!order||(!linkedToTable&&order.payment_status!=="PAID")||order.takeaway_status!=="READY_FOR_PICKUP")return reply(409,{error:"El pedido todavía no está listo para retirar."});
     const now=new Date().toISOString();
