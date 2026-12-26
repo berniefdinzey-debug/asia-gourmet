@@ -83,7 +83,7 @@ const DEFAULT_TABLE_POSITIONS = {1:{x:10,y:18},2:{x:25,y:18},3:{x:10,y:39},4:{x:
 
 const navByRole = {
  'Administrador':['Resumen','Punto de venta','Usuarios y permisos','Mesas','Cuentas bancarias','Órdenes','Control de órdenes','Menú QR','Carta y precios','Caja','Ventas y contabilidad','Desempeño de camareros','Cierre de caja','Inventario','Recursos Humanos','Turnos','Asistencia','Nómina','Vacaciones y permisos','Prestaciones y TSS','Reportes','Reservaciones y eventos','Facturación electrónica','Seguridad y auditoría','Ingresos y gastos','Órdenes de entrega'],
- 'Gerencia':['Resumen','Punto de venta','Mesas','Cuentas bancarias','Órdenes','Control de órdenes','Menú QR','Carta y precios','Caja','Ventas y contabilidad','Desempeño de camareros','Cierre de caja','Inventario','Recursos Humanos','Personal','Turnos','Asistencia','Vacaciones y permisos','Prestaciones y TSS','Reportes','Reservaciones y eventos','Facturación electrónica','Seguridad y auditoría','Ingresos y gastos'],
+ 'Gerencia':['Resumen','Punto de venta','Mesas','Cuentas bancarias','Órdenes','Control de órdenes','Menú QR','Carta y precios','Caja','Ventas y contabilidad','Desempeño de camareros','Cierre de caja','Inventario','Recursos Humanos','Personal','Turnos','Asistencia','Vacaciones y permisos','Prestaciones y TSS','Reportes','Reservaciones y eventos','Facturación electrónica','Seguridad y auditoría','Ingresos y gastos','Órdenes de entrega'],
  'Recursos Humanos':['Recursos Humanos','Personal','Turnos','Asistencia','Vacaciones y permisos','Prestaciones y TSS'],
  'HOST / Anfitrión':['Mesas','Reservaciones','Reservaciones y eventos','Lista de espera'],
  'Camarero':['Mis mesas','Punto de venta','Órdenes'],
