@@ -895,3 +895,30 @@ nav button{font-size:13px;min-height:40px}
 .server-performance-summary small{color:#d5f2df!important;font-size:13px!important;font-weight:800}
 .server-performance-summary strong{color:#fff!important;font-size:28px!important}
 .server-performance-summary{gap:14px}
+
+
+/* Ajuste fino de luminosidad: conservar el tema asiático oscuro, con lectura más clara */
+:root{color-scheme:dark}
+.app{background:#171211;color:#f7efe2}
+.sidebar{background:linear-gradient(180deg,#30201e 0%,#1b1513 82%);border-right-color:#c19a554d}
+.main{color:#f7efe2}
+.main>header h1{color:#fff4df}
+.header-right{color:#d1bea2}
+.panel,.stat{background:radial-gradient(ellipse at 100% 0%,#7a303333,transparent 44%),linear-gradient(145deg,#2b211e 0%,#201917 78%);border-color:#c19a5555;box-shadow:0 12px 30px #0003,inset 0 1px #ffffff0d}
+.panel-head{border-bottom-color:#ffffff20}
+.panel-head h2{color:#fff1d6}
+.panel-head p,.panel p{color:#d0c0ad}
+.panel label{color:#eee0ca}
+.panel input:not([type=checkbox]):not([type=radio]),.panel select,.panel textarea{background:#191513;color:#fff0dc;border-color:#94734f}
+.panel input::placeholder,.panel textarea::placeholder{color:#b8a58f}
+.panel th{background:#4a2b25;color:#f3d797}
+.panel td,.panel th{border-bottom-color:#ffffff1c}
+.pos-table-map,.pos-products,.pos-cart,.cash-pending,.cash-close-box,.inventory-workspace,.inventory-form,.inventory-list,.hr-workspace,.hr-form,.hr-list,.admin-menu-add-form,.admin-menu-edit-item,.admin-menu-category{background:#28201d;border-color:#ffffff24}
+.pos-table-choice,.pos-product,.pos-cart-row,.inventory-item-card,.hr-employee-card,.hr-record-row,.staff-pin-row,.cash-ticket,.kitchen-order{background:linear-gradient(145deg,#332722,#241b18);border-color:#ffffff27}
+.pos-category-tabs button,.hr-tabs button,.inventory-tabs button,.secondary{background:#342722!important;color:#f4dfbd!important;border-color:#a27b4d88!important}
+.notice{background:#382720;border-color:#a47a4b88;color:#f7e3bd}
+.tag{background:#58342a;color:#f1d99f;border-color:#c49a5d77}
+.module-empty{background:#29201c;color:#e5d5bf;border-color:#b08a5b88}
+.module-empty b{color:#fff0d7}
+.hr-employee-meta,.hr-employee-card small,.hr-record-row small,.hr-legal-note,.hr-payroll-note{color:#d0c0aa}
+@media(max-width:700px){.panel{background:linear-gradient(145deg,#2b211e,#211917)}}
