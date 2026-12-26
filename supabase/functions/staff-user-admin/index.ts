@@ -12,6 +12,11 @@ async function sha256(value: string) {
 function fromHex(hex: string) { return new Uint8Array(hex.match(/.{1,2}/g)?.map((v) => parseInt(v, 16)) || []); }
 function toHex(bytes: Uint8Array) { return Array.from(bytes).map((b) => b.toString(16).padStart(2, "0")).join(""); }
 
+async function hmacPin(value: string, pepper: string) {
+ const key = await crypto.subtle.importKey("raw", new TextEncoder().encode(pepper), { name: "HMAC", hash: "SHA-256" }, false, ["sign"]);
+ const signature = new Uint8Array(await crypto.subtle.sign("HMAC", key, new TextEncoder().encode(value)));
+ return "hmac$sha256$" + Array.from(signature).map(b => b.toString(16).padStart(2, "0")).join("");
+}
 async function pbkdf2Hash(value: string, iterations = 310000) {
  const salt=crypto.getRandomValues(new Uint8Array(16));
  const key=await crypto.subtle.importKey("raw",new TextEncoder().encode(value),"PBKDF2",false,["deriveBits"]);
@@ -65,12 +70,13 @@ Deno.serve(async (req: Request) => {
     const { data: duplicate } = await db.from("app_users").select("id").ilike("username", username).maybeSingle();
     if (duplicate) return reply(409, { error: "Ese nombre de usuario ya está ocupado." });
     const { data: pinRows } = await db.from("app_users").select("id,pin_hash").eq("pin_enabled", true).not("pin_hash", "is", null);
-    for (const row of pinRows || []) if (row.pin_hash && await verifyStoredSecret(pin, row.pin_hash)) return reply(409, { error: "Ese PIN ya está asignado a otra persona." });
+    const pinFingerprint = await hmacPin(pin, keys.default);
+    for (const row of pinRows || []) if (row.pin_hash?.startsWith("hmac$sha256$") && row.pin_hash === pinFingerprint) return reply(409, { error: "Ese PIN ya está asignado a otra persona." });
 
     
     const { data: user, error } = await db.from("app_users").insert({
       username, display_name: displayName, role, password_hash: await pbkdf2Hash(password, 310000),
-      must_change_password: false, is_active: true, pin_hash: await pbkdf2Hash(pin, 120000),
+      must_change_password: false, is_active: true, pin_hash: await hmacPin(pin, keys.default),
       pin_enabled: true, pin_failed_attempts: 0, pin_locked_until: null, pin_updated_at: new Date().toISOString()
     }).select("id,username,display_name,role,is_active,pin_enabled").single();
     if (error) {
