@@ -17,7 +17,8 @@ export default function BusinessPlusModule({page,authUser,onNotice=()=>{}}){
    if(page==='Reservaciones y eventos'){const r=await call({action:'list_reservations',from:reservationFrom,to:reservationTo});setRows(r.reservations||[]);}
    else if(page==='Facturación electrónica'){const [r,s]=await Promise.all([call({action:'list_invoices'}),call({action:'get_business_plus_settings'})]);setRows(r.invoices||[]);setSettings(s.settings||settings);}
    else if(page==='Seguridad y auditoría'){const r=await call({action:'list_audit_log'});setRows(r.events||[]);}
-   else if(page==='Ingresos y gastos'){const r=await call({action:'list_accounting',from:reservationFrom,to:reservationTo});setRows(r.entries||[]);}\n   else if(page==='Órdenes de entrega'){const r=await call({action:'list_delivery_orders'});setRows(r.orders||[]);}
+   else if(page==='Ingresos y gastos'){const r=await call({action:'list_accounting',from:reservationFrom,to:reservationTo});setRows(r.entries||[]);}
+   else if(page==='Órdenes de entrega'){const r=await call({action:'list_delivery_orders'});setRows(r.orders||[]);}
   }catch(e){setError(e.message||'No se pudieron cargar los datos.');}finally{setLoading(false);}
  }
  useEffect(()=>{load();},[page,reservationFrom,reservationTo]);
