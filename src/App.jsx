@@ -105,8 +105,28 @@ function Dashboard({menuItems,updateMenuItem,addMenuItem,categories,language,set
  const [draggingTable,setDraggingTable]=useState(null);
  const [floorObjectPositions,setFloorObjectPositions]=useState(()=>{try{return JSON.parse(localStorage.getItem('asia-gourmet-floor-object-positions')||'{}')}catch{return {}}});
  const [mapItemScales,setMapItemScales]=useState(()=>{try{return JSON.parse(localStorage.getItem('asia-gourmet-map-item-scales')||'{}')}catch{return {}}});
+ const [floorLayoutLoaded,setFloorLayoutLoaded]=useState(false);
  const [selectedMapItem,setSelectedMapItem]=useState(null);
  useEffect(()=>{try{localStorage.setItem('asia-gourmet-table-positions',JSON.stringify(tablePositions));localStorage.setItem('asia-gourmet-floor-object-positions',JSON.stringify(floorObjectPositions));localStorage.setItem('asia-gourmet-map-item-scales',JSON.stringify(mapItemScales))}catch{}},[tablePositions,floorObjectPositions,mapItemScales]);
+ useEffect(()=>{
+  let active=true;
+  setFloorLayoutLoaded(false);
+  callRestaurantOperation(authUser.token,{action:'get_floor_layout'}).then(({layout})=>{
+   if(!active||!layout||typeof layout!=='object')return;
+   if(layout.tablePositions&&typeof layout.tablePositions==='object')setTablePositions({...DEFAULT_TABLE_POSITIONS,...layout.tablePositions});
+   if(layout.floorObjectPositions&&typeof layout.floorObjectPositions==='object')setFloorObjectPositions(layout.floorObjectPositions);
+   if(layout.mapItemScales&&typeof layout.mapItemScales==='object')setMapItemScales(layout.mapItemScales);
+  }).catch(error=>console.warn('No se pudo sincronizar la distribución del salón:',error)).finally(()=>{if(active)setFloorLayoutLoaded(true);});
+  return()=>{active=false;};
+ },[authUser.token]);
+ useEffect(()=>{
+  if(!floorLayoutLoaded||!authUser?.token||!['Administrador','Gerencia'].includes(role))return;
+  const timer=window.setTimeout(()=>{
+   callRestaurantOperation(authUser.token,{action:'save_floor_layout',layout:{tablePositions,floorObjectPositions,mapItemScales}})
+    .catch(error=>setNotice(error.message||'No se pudo guardar la distribución compartida del salón.'));
+  },600);
+  return()=>window.clearTimeout(timer);
+ },[floorLayoutLoaded,tablePositions,floorObjectPositions,mapItemScales,authUser?.token,role]);
  function resizeSelectedMapItem(delta){if(!selectedMapItem)return;setMapItemScales(current=>({...current,[selectedMapItem]:Math.max(.55,Math.min(1.8,Number((Number(current[selectedMapItem])||1)+delta).toFixed(2)))}));}
  function mapItemScaleStyle(id){return {scale:String(mapItemScales[id]||1)}}
  function dropTableOnMap(event){if(!mapEditMode||!draggingTable)return;event.preventDefault();const rect=event.currentTarget.getBoundingClientRect();const x=Math.max(2,Math.min(98,((event.clientX-rect.left)/rect.width)*100));const y=Math.max(2,Math.min(98,((event.clientY-rect.top)/rect.height)*100));if(String(draggingTable).startsWith('object:')){const id=String(draggingTable).slice(7);setFloorObjectPositions(current=>({...current,[id]:{x,y}}));}else{setTablePositions(current=>({...current,[draggingTable]:{x,y}}));}setDraggingTable(null);}
