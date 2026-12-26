@@ -95,7 +95,7 @@ Deno.serve(async(req:Request)=>{
  if(action==="create_invoice_draft"){
   if(!accounting)return reply(403,{error:"No tienes permiso para preparar comprobantes."});
   const orderId=Number(body.sales_order_id),type=clean(body.invoice_type,2),customer=clean(body.customer_name,160),rnc=clean(body.customer_rnc,20),email=clean(body.customer_email,160);
-  if(!Number.isInteger(orderId)||!["31","32","33","34","41","43","44","45","46","47"].includes(type))return reply(400,{error:"Orden o tipo de comprobante inválido."});
+  if(!Number.isInteger(orderId)||!["31","32"].includes(type))return reply(400,{error:"Orden o tipo de comprobante inválido."});
   const {data:order}=await db.from("sales_orders").select("id,order_number,payment_status,subtotal,tax_amount,total,customer_name,is_demo").eq("id",orderId).eq("is_demo",false).maybeSingle();
   if(!order)return reply(404,{error:"No encontramos la orden real."});
   if(order.payment_status!=="PAID")return reply(409,{error:"Solo se puede preparar la factura de una orden cobrada."});
