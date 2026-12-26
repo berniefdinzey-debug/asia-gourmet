@@ -1305,3 +1305,7 @@ body .panel.order-control article.order-control-card small,
 body .panel.order-control article.order-control-card details p{
   color:#385448!important;
 }
+
+
+/* Enlace de consulta de proveedores fiscales: estilo por clase, no inline. */
+.ag-business-plus .ag-fiscal-provider-link{color:#ffe39a!important;}
