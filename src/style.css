@@ -1119,3 +1119,44 @@ nav button{font-size:13px;min-height:40px}
 .ag-reservation-submit{background:#17633d;color:white;border:1px solid #d8b45f;border-radius:10px;padding:13px 18px;font-weight:800;margin-top:14px;cursor:pointer}
 .ag-reservation-confirm a{color:#ffe39a}
 @media(max-width:650px){.ag-reservation-form,.ag-reservation-confirm{margin:12px;padding:16px}}
+
+
+/* ASIA GOURMET · Centro de operaciones en verde profundo y oro */
+.ag-operations-dashboard{
+  background:
+    radial-gradient(ellipse at 92% 0%,#1d704733,transparent 42%),
+    linear-gradient(145deg,#0b3928 0%,#06251b 78%)!important;
+  border:1px solid #d8b45f!important;
+  color:#fff8e9!important;
+}
+.ag-dashboard-intro{border-bottom-color:#d8b45f88!important}
+.ag-kicker,.ag-ops-section-head>div>span{color:#f0d48a!important}
+.ag-dashboard-intro h2,.ag-ops-section-head h3{color:#ffdf83!important}
+.ag-dashboard-intro p,.ag-ops-section-head p{color:#e0ecdf!important}
+.ag-dashboard-status{background:#0c7446!important;border-color:#76c995!important;color:#e8ffef!important}
+.ag-ops-stat{
+  background:linear-gradient(145deg,#17633d,#10482f)!important;
+  border:1px solid #d8b45f!important;
+  box-shadow:inset 0 1px #ffffff18,0 8px 20px #0003!important;
+}
+.ag-ops-stat small,.ag-ops-stat em{color:#e0f1e4!important}
+.ag-ops-stat strong{color:#fff!important}
+.ag-ops-stat.available .ag-stat-icon,.ag-ops-stat.occupied .ag-stat-icon{
+  background:#0b432c!important;color:#ffdf83!important;border:1px solid #d8b45f!important;
+}
+.ag-ops-section-head>b{background:#17633d!important;border-color:#d8b45f!important;color:#fff0bd!important}
+.ag-ops-card,.ag-ops-card.red,.ag-ops-card.gold,.ag-ops-card.green,.ag-ops-card.blue{
+  background:linear-gradient(145deg,#17633d,#10482f)!important;
+  border:1px solid #d8b45f!important;color:#fff8e9!important;
+  box-shadow:inset 0 1px #ffffff18,0 7px 18px #0003!important;
+}
+.ag-ops-card:hover{background:linear-gradient(145deg,#1b7546,#125637)!important;border-color:#ffe39a!important;box-shadow:0 12px 24px #0005!important}
+.ag-ops-card-index{color:#d6e9d9!important}
+.ag-ops-card-icon,.ag-ops-card.gold .ag-ops-card-icon,.ag-ops-card.green .ag-ops-card-icon,.ag-ops-card.blue .ag-ops-card-icon{
+  background:#0b432c!important;border:1px solid #d8b45f!important;color:#ffdf83!important;
+}
+.ag-ops-card-copy b{color:#fff!important}
+.ag-ops-card-copy small{color:#d6e9d9!important}
+.ag-ops-card-arrow{color:#ffdf83!important}
+.ag-dashboard-footer{border-top-color:#d8b45f66!important;color:#d0e3d3!important}
+.ag-dashboard-footer span:first-child{color:#e0f5e5!important}
