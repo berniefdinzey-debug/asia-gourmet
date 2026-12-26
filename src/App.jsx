@@ -5,7 +5,9 @@ import StaffPinAdmin from './StaffPinAdmin.jsx';
 import { callRestaurantOperation } from './staffAuth.js';
 import DigitalMenu from './DigitalMenu.jsx';
 import InventoryModule from './InventoryModule.jsx';
-import HumanResourcesModule from './HumanResourcesModule.jsx';\nimport BusinessPlusModule from './BusinessPlusModule.jsx';\nimport PublicReservation from './PublicReservation.jsx';
+import HumanResourcesModule from './HumanResourcesModule.jsx';
+import BusinessPlusModule from './BusinessPlusModule.jsx';
+import PublicReservation from './PublicReservation.jsx';
 
 
 const uiTranslations={
