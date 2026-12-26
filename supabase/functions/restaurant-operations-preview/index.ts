@@ -25,7 +25,13 @@ Deno.serve(async (req: Request) => {
     return reply(200, { accounts });
   }
 
-  if (body.action === "public_reservation_tables") {\n    const { data, error } = await db.from("restaurant_tables").select("table_number,seats,status").order("table_number", { ascending: true });\n    if (error) return reply(500, { error: "No se pudieron consultar las mesas." });\n    return reply(200, { tables: (data || []).map((t:any)=>({table_number:t.table_number,seats:t.seats,status:t.status})) });\n  }\n\n  if (body.action === "public_menu") {
+  if (body.action === "public_reservation_tables") {
+    const { data, error } = await db.from("restaurant_tables").select("table_number,seats,status").order("table_number", { ascending: true });
+    if (error) return reply(500, { error: "No se pudieron consultar las mesas." });
+    return reply(200, { tables: (data || []).map((t:any)=>({table_number:t.table_number,seats:t.seats,status:t.status})) });
+  }
+
+  if (body.action === "public_menu") {
     const { data, error } = await db.from("takeaway_menu_catalog").select("items").eq("id", "active").maybeSingle();
     if (error) return reply(500, { error: "No se pudo cargar el menú de pedidos." });
     return reply(200, { items: data?.items || [], published: !!data });
