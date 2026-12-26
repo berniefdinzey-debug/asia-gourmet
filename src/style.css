@@ -923,3 +923,9 @@ nav button{font-size:13px;min-height:40px}
 .module-empty b{color:#fff0d7}
 .hr-employee-meta,.hr-employee-card small,.hr-record-row small,.hr-legal-note,.hr-payroll-note{color:#d0c0aa}
 @media(max-width:700px){.panel{background:linear-gradient(145deg,#2b211e,#211917)}}
+
+
+/* Caja: indicadores verdes de alto contraste, coherentes con Desempeño de camareros */
+.cash-screen .cash-summary article{background:linear-gradient(145deg,#17633d,#10482f)!important;border:1px solid #55a878!important;box-shadow:inset 0 1px #ffffff22,0 8px 20px #0002}
+.cash-screen .cash-summary small{color:#d5f2df!important;font-size:13px!important;font-weight:800}
+.cash-screen .cash-summary strong{color:#fff!important;font-size:28px!important}
