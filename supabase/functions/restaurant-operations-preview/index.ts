@@ -81,7 +81,7 @@ Deno.serve(async (req: Request) => {
     const digits=String(body.customer_phone||"").replace(/\D/g,"");
     const mime=String(body.mime_type||""), base64=String(body.file_base64||"");
     if(!orderNumber||digits.length<7||!["image/jpeg","image/png","application/pdf"].includes(mime)||!base64||base64.length>7200000)return reply(400,{error:"Usa JPG, PNG o PDF de hasta 5 MB."});
-    const {data:order}=await db.from("sales_orders").select("id,customer_phone,payment_status,payment_proof_path").eq("order_number",orderNumber).eq("service_type","TAKEAWAY").eq("is_demo",false).maybeSingle();
+    const {data:order}=await db.from("sales_orders").select("id,customer_phone,payment_status,payment_proof_path").eq("order_number",orderNumber).in("service_type",["TAKEAWAY","DELIVERY"]).eq("is_demo",false).maybeSingle();
     if(!order||String(order.customer_phone||"").replace(/\D/g,"")!==digits)return reply(404,{error:"No encontramos un pedido con esos datos."});
     if(order.payment_status==="PAID"||order.payment_proof_path)return reply(409,{error:"Este pedido ya tiene un comprobante enviado o pago confirmado."});
     let bytes:Uint8Array;
@@ -144,8 +144,8 @@ Deno.serve(async (req: Request) => {
     return reply(200,{success:true,published_count:clean.length});
   }
   if (body.action === "list_takeaway_orders") {
-    if(!allowed(["Administrador","Gerencia","Caja","Cocina"]))return reply(403,{error:"No tienes permiso para consultar pedidos para llevar."});
-    const {data:orders,error}=await db.from("sales_orders").select("id,order_number,customer_name,customer_phone,kitchen_note,subtotal,tax_amount,total,payment_status,takeaway_status,created_at,payment_proof_path,payment_proof_submitted_at,payment_rejection_note,ready_for_pickup_at,picked_up_at,kitchen_print_status").eq("service_type","TAKEAWAY").eq("is_demo",false).neq("takeaway_status","PICKED_UP").order("created_at",{ascending:false}).limit(100);
+    if(!allowed(["Administrador","Gerencia","Caja","Cocina","Delivery"]))return reply(403,{error:"No tienes permiso para consultar pedidos para llevar."});
+    const {data:orders,error}=await db.from("sales_orders").select("id,order_number,customer_name,customer_phone,delivery_address,service_type,delivery_status,kitchen_note,subtotal,tax_amount,total,payment_status,takeaway_status,created_at,payment_proof_path,payment_proof_submitted_at,payment_rejection_note,ready_for_pickup_at,picked_up_at,kitchen_print_status").eq("service_type","TAKEAWAY").eq("is_demo",false).neq("takeaway_status","PICKED_UP").order("created_at",{ascending:false}).limit(100);
     if(error)return reply(500,{error:"No se pudieron cargar los pedidos."});
     const ids=(orders||[]).map((o:any)=>o.id);
     const {data:items}=ids.length?await db.from("sales_order_items").select("id,sales_order_id,product_name,quantity,unit_price,line_total").in("sales_order_id",ids):{data:[]};
