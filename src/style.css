@@ -1272,3 +1272,36 @@ section.panel.order-control article.order-control-card small{
 section.panel.order-control article.order-control-card .kitchen-complete{
   color:#176044!important;
 }
+
+
+/* Control de órdenes usa el mismo componente de tarjeta que Órdenes.
+   Sobrescribir explícitamente los fondos verdes de la regla general del panel. */
+body .panel.order-control article.order-control-card,
+body .panel.order-control article.order-control-card > div,
+body .panel.order-control article.order-control-card > div > b,
+body .panel.order-control article.order-control-card > div > span,
+body .panel.order-control article.order-control-card > div > small,
+body .panel.order-control article.order-control-card details,
+body .panel.order-control article.order-control-card details p,
+body .panel.order-control article.order-control-card details summary,
+body .panel.order-control article.order-control-card .order-control-actions{
+  background-color:#ffffff!important;
+  background-image:none!important;
+}
+body .panel.order-control article.order-control-card{
+  background:#ffffff!important;
+  color:#17382b!important;
+  border:1px solid #d8b45f!important;
+  border-left:5px solid #a92f32!important;
+  box-shadow:0 6px 18px #0002!important;
+}
+body .panel.order-control article.order-control-card b,
+body .panel.order-control article.order-control-card strong,
+body .panel.order-control article.order-control-card details summary{
+  color:#17432f!important;
+}
+body .panel.order-control article.order-control-card span,
+body .panel.order-control article.order-control-card small,
+body .panel.order-control article.order-control-card details p{
+  color:#385448!important;
+}
