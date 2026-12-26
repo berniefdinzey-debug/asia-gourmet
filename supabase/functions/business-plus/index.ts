@@ -48,6 +48,24 @@ Deno.serve(async(req:Request)=>{
  const role=actor.role,manager=["Administrador","Gerencia"].includes(role),accounting=["Administrador","Gerencia","Contabilidad"].includes(role);
  const audit=async(actionName:string,module:string,recordId:string|null,details:Record<string,unknown>={})=>{await db.from("restaurant_audit_log").insert({actor_user_id:actor.id,actor_name:actor.display_name||actor.username,actor_role:role,action:actionName,module,record_id:recordId,details});};
 
+ if(action==="list_delivery_orders"){
+  if(!manager&&!["Delivery","Caja"].includes(role))return reply(403,{error:"No tienes permiso para consultar entregas."});
+  const {data:orders,error}=await db.from("sales_orders").select("id,order_number,customer_name,customer_phone,delivery_address,delivery_status,takeaway_status,payment_status,total,created_at").eq("service_type","DELIVERY").eq("is_demo",false).neq("delivery_status","DELIVERED").order("created_at",{ascending:true}).limit(150);
+  if(error)return reply(500,{error:"No se pudieron cargar las entregas."});
+  const ids=(orders||[]).map((x:any)=>x.id);
+  const {data:items}=ids.length?await db.from("sales_order_items").select("sales_order_id,product_name,quantity").in("sales_order_id",ids):{data:[]};
+  return reply(200,{orders:(orders||[]).map((o:any)=>({...o,items:(items||[]).filter((i:any)=>i.sales_order_id===o.id)}))});
+ }
+ if(action==="mark_delivery_delivered"){
+  if(!manager&&!["Delivery"].includes(role))return reply(403,{error:"Solo Reparto, Administración o Gerencia pueden confirmar una entrega."});
+  const id=Number(body.order_id);if(!Number.isInteger(id))return reply(400,{error:"Pedido inválido."});
+  const now=new Date().toISOString();
+  const {data,error}=await db.from("sales_orders").update({delivery_status:"DELIVERED",takeaway_status:"PICKED_UP",status:"DELIVERED",picked_up_at:now,picked_up_by:actor.id}).eq("id",id).eq("service_type","DELIVERY").eq("payment_status","PAID").eq("takeaway_status","READY_FOR_PICKUP").select("id,order_number").single();
+  if(error||!data)return reply(409,{error:"La entrega debe estar pagada y lista antes de confirmarse."});
+  await db.from("sales_order_events").insert({sales_order_id:id,event_type:"DELIVERY_CONFIRMED",actor_user_id:actor.id});
+  await audit("DELIVERY_CONFIRMED","Órdenes de entrega",String(id),{order_number:data.order_number});
+  return reply(200,{success:true,order:data});
+ }
  if(action==="list_reservations"){
   if(!manager&&!["HOST / Anfitrión","Caja"].includes(role))return reply(403,{error:"No tienes permiso para consultar reservaciones."});
   const from=clean(body.from,10),to=clean(body.to,10);
