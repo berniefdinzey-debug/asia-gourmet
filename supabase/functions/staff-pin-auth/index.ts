@@ -12,6 +12,15 @@ async function sha256(value: string) {
 function fromHex(hex: string) { return new Uint8Array(hex.match(/.{1,2}/g)?.map((v) => parseInt(v, 16)) || []); }
 function toHex(bytes: Uint8Array) { return Array.from(bytes).map((b) => b.toString(16).padStart(2, "0")).join(""); }
 
+async function hmacPin(value: string, pepper: string) {
+ const key = await crypto.subtle.importKey("raw", new TextEncoder().encode(pepper), { name: "HMAC", hash: "SHA-256" }, false, ["sign"]);
+ const signature = new Uint8Array(await crypto.subtle.sign("HMAC", key, new TextEncoder().encode(value)));
+ return "hmac$sha256$" + Array.from(signature).map(b => b.toString(16).padStart(2, "0")).join("");
+}
+async function verifyStoredPin(value: string, stored: string, pepper: string) {
+ if (stored?.startsWith("hmac$sha256$")) return (await hmacPin(value, pepper)) === stored;
+ return await verifyStoredSecret(value, stored);
+}
 async function pbkdf2Hash(value: string, iterations = 310000) {
  const salt=crypto.getRandomValues(new Uint8Array(16));
  const key=await crypto.subtle.importKey("raw",new TextEncoder().encode(value),"PBKDF2",false,["deriveBits"]);
@@ -61,7 +70,6 @@ Deno.serve(async (req: Request) => {
     const { data: user } = await db.from("app_users").select("id,username,display_name,role,password_hash,is_active").eq("username", username).maybeSingle();
     let valid = false;
     if (user?.is_active && user.password_hash?.startsWith("pbkdf2$sha256$")) { try { valid = await verifyStoredSecret(password, user.password_hash); } catch { valid = false; } }
-    else if (user?.is_active && user.password_hash?.startsWith("pbkdf2$sha256$")) { try { valid = await verifyStoredSecret(password, user.password_hash); } catch { valid = false; } }
     else if (user?.is_active && user.password_hash?.startsWith("scrypt$")) {
       try {
         const [, salt, expected] = user.password_hash.split("$");
@@ -98,8 +106,9 @@ Deno.serve(async (req: Request) => {
     const targetId = Number(body.user_id), pin = String(body.pin || "");
     if (!Number.isInteger(targetId) || !/^\d{4}$/.test(pin)) return reply(400, { error: "El PIN debe tener exactamente cuatro números." });
     const { data: existing } = await db.from("app_users").select("id,pin_hash").eq("pin_enabled", true).not("pin_hash", "is", null);
-    for (const row of existing || []) if (row.id !== targetId && row.pin_hash && await verifyStoredSecret(pin, row.pin_hash)) return reply(409, { error: "Ese PIN ya está asignado a otra persona. Elige otro." });
-    const { error } = await db.from("app_users").update({ pin_hash: await pbkdf2Hash(pin, 120000), pin_enabled: true, pin_failed_attempts: 0, pin_locked_until: null, pin_updated_at: new Date().toISOString() }).eq("id", targetId).eq("is_active", true);
+    const fingerprint = await hmacPin(pin, serviceKey);
+    for (const row of existing || []) if (row.id !== targetId && row.pin_hash?.startsWith("hmac$sha256$") && row.pin_hash === fingerprint) return reply(409, { error: "Ese PIN ya está asignado a otra persona. Elige otro." });
+    const { error } = await db.from("app_users").update({ pin_hash: fingerprint, pin_enabled: true, pin_failed_attempts: 0, pin_locked_until: null, pin_updated_at: new Date().toISOString() }).eq("id", targetId).eq("is_active", true);
     if (error) return reply(400, { error: "No se pudo guardar el PIN." });
     return reply(200, { success: true });
   }
@@ -117,7 +126,7 @@ Deno.serve(async (req: Request) => {
   let matched: any = null;
   for (const user of users || []) {
     if (user.pin_locked_until && new Date(user.pin_locked_until).getTime() > Date.now()) continue;
-    if (await verifyStoredSecret(pin, user.pin_hash)) { matched = user; break; }
+    if (await verifyStoredPin(pin, user.pin_hash, serviceKey)) { matched = user; break; }
   }
   const { error: attemptError } = await db.from("app_pin_login_attempts").insert({ ip_hash: ipHash, successful: !!matched });
   if (attemptError) console.error("PIN attempt log insert error:", attemptError.message);
