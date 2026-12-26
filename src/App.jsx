@@ -584,7 +584,8 @@ function Dashboard({menuItems,updateMenuItem,addMenuItem,categories,language,set
   <main className="main">
    <header><div><span className="eyebrow">{tr("Operaciones",language).toUpperCase()} / {tr(role,language).toUpperCase()}</span><h1>{tr(page,language)}</h1></div><div className="header-right"><span className="live-dot"></span> ASIA GOURMET</div></header>
    <div className="notice">{notice}</div>
-   {['Reservaciones y eventos','Facturación electrónica','Seguridad y auditoría','Ingresos y gastos'].includes(page)&&<BusinessPlusModule page={page} authUser={authUser} onNotice={setNotice}/>}\n   {page==='Resumen' && <section className="ag-operations-dashboard">
+   {['Reservaciones y eventos','Facturación electrónica','Seguridad y auditoría','Ingresos y gastos'].includes(page)&&<BusinessPlusModule page={page} authUser={authUser} onNotice={setNotice}/>}
+   {page==='Resumen' && <section className="ag-operations-dashboard">
     <div className="ag-dashboard-intro"><div><span className="ag-kicker">ASIA GOURMET · OPERACIONES</span><h2>Centro de operaciones</h2><p>Control general del restaurante en tiempo real.</p></div><div className="ag-dashboard-status"><i/> SISTEMA OPERATIVO</div></div>
     <div className="ag-ops-stats">
       <article className="ag-ops-stat available"><span className="ag-stat-icon">✓</span><div><small>Mesas disponibles</small><strong>{count('Disponible')}</strong><em>Listas para recibir clientes</em></div></article>
