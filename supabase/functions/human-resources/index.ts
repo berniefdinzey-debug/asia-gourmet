@@ -25,7 +25,7 @@ Deno.serve(async (req: Request) => {
   const {data:session}=await db.from("app_sessions").select("user_id").eq("token_hash",tokenHash).gt("expires_at",new Date().toISOString()).maybeSingle();
   if(!session) return reply(401,{error:"Sesión vencida o inválida."});
   const {data:actor}=await db.from("app_users").select("id,username,display_name,role,is_active").eq("id",session.user_id).single();
-  if(!actor?.is_active || !["Administrador","Recursos Humanos"].includes(actor.role)) return reply(403,{error:"Solo Administración o Recursos Humanos puede gestionar estos registros."});
+  if(!actor?.is_active || !["Administrador","Gerencia","Recursos Humanos"].includes(actor.role)) return reply(403,{error:"Solo Administración o Recursos Humanos puede gestionar estos registros."});
   const isAdmin=actor.role==="Administrador";
   const action=clean(body.action,60);
   const canManage=()=>true;
