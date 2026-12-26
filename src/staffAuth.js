@@ -75,3 +75,11 @@ export async function callBusinessPlusOperation(token,payload){
  if(!response.ok)throw new Error(result.error||"No se pudo completar la operación administrativa.");
  return result;
 }
+
+const BUSINESS_PLUS_URL = `${SUPABASE_URL}/functions/v1/business-plus`;
+export async function callBusinessPlusOperation(token,payload){
+ const response=await fetch(BUSINESS_PLUS_URL,{method:"POST",headers:{"Content-Type":"application/json",apikey:SUPABASE_KEY,Authorization:`Bearer ${token}`},body:JSON.stringify(payload)});
+ const result=await response.json().catch(()=>({}));
+ if(!response.ok)throw new Error(result.error||"No se pudo completar la operación administrativa.");
+ return result;
+}
