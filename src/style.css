@@ -1206,3 +1206,34 @@ nav button{font-size:13px;min-height:40px}
 .panel.order-control .order-control-card button{
   border-color:#d8b45f!important;
 }
+
+
+/* Control de órdenes: mantener también en blanco el detalle desplegado de cada pedido */
+.panel.order-control .order-control-card > div:first-child,
+.panel.order-control .order-control-card details,
+.panel.order-control .order-control-card details[open],
+.panel.order-control .order-control-card details p{
+  background:#ffffff!important;
+  color:#17382b!important;
+}
+.panel.order-control .order-control-card details{
+  border:1px solid #e5d7b5!important;
+  border-radius:10px!important;
+  padding:10px 12px!important;
+  margin-top:8px!important;
+}
+.panel.order-control .order-control-card details summary{
+  color:#17432f!important;
+  font-weight:800!important;
+  cursor:pointer;
+}
+.panel.order-control .order-control-card details p,
+.panel.order-control .order-control-card details b{
+  color:#244c3a!important;
+}
+.panel.order-control .order-control-card details p{
+  margin:8px 0!important;
+}
+.panel.order-control .order-control-card .order-control-actions{
+  background:#ffffff!important;
+}
