@@ -704,14 +704,14 @@ function AppContent(){
  const updateMenuItem=(id,field,value)=>setMenuItems(items=>items.map(item=>item.id===id?{...item,[field]:field==='price'?(value===''?null:Number(value)):value}:item));
  const addMenuItem=(item)=>setMenuItems(items=>[...items,{id:Date.now(),menu:item.menu||activeCarta,...item,price:item.price===''?null:Number(item.price),image:item.image||MENU_CATEGORIES.find(cat=>cat.menu===(item.menu||activeCarta)&&cat.name===item.category)?.image||''}]);
  const categories=MENU_CATEGORIES;
- if(window.location.pathname.replace(/\/+$/,'')==='/menu') return <DigitalMenu menuItems={menuItems} categories={categories} language={language} setLanguage={setLanguage}/>;
+  if(window.location.pathname.replace(/\\/+$/,'')==='/reservar') return <PublicReservation/>;\nif(window.location.pathname.replace(/\/+$/,'')==='/menu') return <DigitalMenu menuItems={menuItems} categories={categories} language={language} setLanguage={setLanguage}/>;
  if(showAdmin && !authUser) return <TranslateTree language={language}><StaffAccess onLogin={setAuthUser} onBack={()=>setShowAdmin(false)}/></TranslateTree>;
  if(showAdmin && authUser) return <TranslateTree language={language}><><div className="lobby-adminbar"><button onClick={()=>setShowAdmin(false)}>← Volver al lobby público</button></div><Dashboard menuItems={menuItems} updateMenuItem={updateMenuItem} addMenuItem={addMenuItem} categories={categories} language={language} setLanguage={setLanguage} activeCarta={activeCarta} setActiveCarta={setActiveCarta} setMenuItems={setMenuItems} authUser={authUser} onLogout={()=>{setAuthUser(null);setShowAdmin(false);}}/></></TranslateTree>;
  return <TranslateTree language={language}><div className="public-site ag-lobby">
   <div className="ag-topline"><span>SABOR · CALIDAD · HOSPITALIDAD</span><span>ASIA GOURMET · SANTO DOMINGO</span></div>
   <header className="ag-header">
    <a className="ag-brand" href="#inicio"><span className="ag-logo-mark">鳥居</span><span><b><i>ASIA</i> <em>GOURMET</em></b><small>BY WU · COCINA ASIÁTICA</small></span></a>
-   <nav className="ag-nav"><a href="#inicio">{copy.home}</a><a href="/menu">{copy.menu}</a><a href="/reservar">Reservar</a><a href="#ofertas">{copy.offers}</a><a href="#galeria">{copy.gallery}</a><a href="#contacto">{copy.contact}</a></nav>
+   <nav className="ag-nav"><a href="#inicio">{copy.home}</a><a href="/menu">{copy.menu}</a><a href="/reservar">Reservar</a><a href="/reservar">Reservar</a><a href="#ofertas">{copy.offers}</a><a href="#galeria">{copy.gallery}</a><a href="#contacto">{copy.contact}</a></nav>
    <div className="ag-header-actions"><div className="ag-languages" aria-label="Seleccionar idioma"><button className={language==='es'?'selected':''} onClick={()=>setLanguage('es')}>🇪🇸 Español</button><button className={language==='en'?'selected':''} onClick={()=>setLanguage('en')}>🇺🇸 English</button><button className={language==='zh'?'selected':''} onClick={()=>setLanguage('zh')}>🇨🇳 中文</button></div><button className="ag-admin-button" onClick={()=>setShowAdmin(true)}>{copy.admin}</button></div>
   </header>
   <main>
