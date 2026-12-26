@@ -105,7 +105,7 @@ Deno.serve(async(req:Request)=>{
   return reply(201,{invoice:data});
  }
  if(action==="list_reconciliation"){
-  if(!accounting)return reply(403,{error:"No tienes permiso para consultar conciliación."});
+  if(!accounting&&!["Caja"].includes(role))return reply(403,{error:"No tienes permiso para consultar conciliación."});
   const {data:payments,error}=await db.from("sales_payments").select("id,sales_order_id,amount,payment_method,reference,recorded_by,created_at,reconciled,bank_reference").eq("is_demo",false).in("payment_method",["TRANSFER","CARD","DEPOSIT"]).order("created_at",{ascending:false}).limit(300);
   if(error)return reply(500,{error:"No se pudieron cargar los pagos para conciliar."});
   const ids=[...new Set((payments||[]).map((p:any)=>p.sales_order_id))];
@@ -113,7 +113,7 @@ Deno.serve(async(req:Request)=>{
   return reply(200,{payments:(payments||[]).map((p:any)=>({...p,order:(orders||[]).find((o:any)=>o.id===p.sales_order_id)||null}))});
  }
  if(action==="reconcile_payment"){
-  if(!accounting)return reply(403,{error:"No tienes permiso para conciliar pagos."});
+  if(!accounting&&!["Caja"].includes(role))return reply(403,{error:"No tienes permiso para conciliar pagos."});
   const id=Number(body.id),bankReference=clean(body.bank_reference,100);
   if(!Number.isInteger(id))return reply(400,{error:"Pago inválido."});
   const {data,error}=await db.from("sales_payments").update({reconciled:true,reconciled_at:new Date().toISOString(),reconciled_by:actor.id,bank_reference:bankReference||null}).eq("id",id).eq("is_demo",false).select("*").single();
