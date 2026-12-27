@@ -750,5 +750,11 @@ Deno.serve(async (req: Request) => {
     if (tableNumber) { const { data: otherOpen } = await db.from("sales_orders").select("id").eq("table_number", tableNumber).eq("payment_status", "UNPAID").eq("is_demo", false).limit(1); if (!otherOpen?.length) await db.from("restaurant_tables").update({ status: "PAID", updated_by: actor.id, updated_at: new Date().toISOString() }).eq("table_number", tableNumber); }
     return reply(200, { success: true, amount, paid_order_ids: ids, account_root_ids: rootIds, fiscal_invoice_queued: fiscalInvoiceQueued });
   }
+  if (body.action === "list_fiscal_invoice_requests") {
+    if (!allowed(["Administrador", "Gerencia", "Contabilidad"])) return reply(403, { error: "No tienes permiso para consultar solicitudes de facturación fiscal." });
+    const { data, error } = await db.from("app_records").select("id,record_key,payload,created_at,updated_at").eq("module", "Facturación electrónica").order("created_at", { ascending: false }).limit(100);
+    if (error) return reply(500, { error: "No se pudieron cargar las solicitudes de facturación electrónica." });
+    return reply(200, { requests: (data || []).map((row: any) => ({ id: row.id, record_key: row.record_key, created_at: row.created_at, updated_at: row.updated_at, ...(row.payload || {}) })) });
+  }
   return reply(400, { error: "Acción no válida." });
 });
