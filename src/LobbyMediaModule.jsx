@@ -14,7 +14,7 @@ export default function LobbyMediaModule({authUser,onNotice=()=>{}}){
  async function upload(file){
   if(!file)return null;
   if(!['image/jpeg','image/png','image/webp'].includes(file.type)){throw new Error('Usa una imagen JPG, PNG o WEBP.');}
-  if(file.size>8*1024*1024)throw new Error('La imagen no puede superar 8 MB.');
+  if(file.size>4*1024*1024)throw new Error('La imagen no puede superar 4 MB.');
   const base64=await new Promise((resolve,reject)=>{const reader=new FileReader();reader.onload=()=>resolve(String(reader.result).split(',')[1]);reader.onerror=reject;reader.readAsDataURL(file);});
   const r=await callRestaurantOperation(authUser.token,{action:'upload_lobby_image',mime_type:file.type,file_base64:base64});
   return r.url;
@@ -38,6 +38,6 @@ export default function LobbyMediaModule({authUser,onNotice=()=>{}}){
  </div>
  <button type="button" style={button} disabled={busy||media.slides.length>=5} onClick={addSlide}>＋ Agregar presentación (máximo 5)</button>
  <article style={card}><h3>Imagen de la sección promocional</h3>{media.offerPhoto?<img src={media.offerPhoto} alt="Promoción del lobby" style={{width:'100%',maxWidth:520,height:180,objectFit:'cover',borderRadius:10}}/>:<p>No hay una imagen personalizada. Se conserva el diseño promocional actual.</p>}<label style={{display:'block',marginTop:10}}>Cambiar fotografía<input type="file" accept="image/jpeg,image/png,image/webp" disabled={busy} onChange={e=>{changeOffer(e.target.files?.[0]);e.target.value='';}}/></label><button type="button" style={{...button,marginTop:10,background:'#7c2b25'}} disabled={busy||!media.offerPhoto} onClick={()=>setMedia(m=>({...m,offerPhoto:null}))}>Quitar imagen promocional</button></article>
- <p className="module-warning">Formatos admitidos: JPG, PNG y WEBP. Máximo 8 MB por imagen. Las imágenes se guardan en el almacenamiento del restaurante y se comparten en todos los dispositivos.</p>
+ <p className="module-warning">Formatos admitidos: JPG, PNG y WEBP. Máximo 4 MB por imagen. Las imágenes se guardan en el almacenamiento del restaurante y se comparten en todos los dispositivos.</p>
  <button type="button" className="primary" disabled={busy} onClick={save}>Guardar y publicar imágenes</button></section>;
 }
