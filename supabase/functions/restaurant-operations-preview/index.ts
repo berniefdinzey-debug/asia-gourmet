@@ -113,6 +113,31 @@ Deno.serve(async (req: Request) => {
   const isManager = ["Administrador", "Gerencia"].includes(role);
   const allowed = (roles: string[]) => roles.includes(role);
 
+  if (body.action === "lookup_dgii_rnc") {
+    if (!allowed(["Administrador","Gerencia","Caja","Contabilidad"])) return reply(403,{error:"No tienes permiso para consultar el registro RNC."});
+    const term=String(body.term||"").trim().slice(0,120);
+    const digits=term.replace(/\\D/g,"");
+    if(term.length<3)return reply(400,{error:"Escribe al menos 3 caracteres para buscar."});
+    let query=db.from("dgii_rnc_registry").select("rnc,legal_name,trade_name,status,tax_regime,economic_activity,taxpayer_category,local_office,source_updated_at").limit(12);
+    if(digits.length===9 && /^\\d+$/.test(digits)) query=query.eq("rnc",digits);
+    else query=query.ilike("legal_name","%"+term.replace(/[%,]/g," ")+"%");
+    const {data,error}=await query;
+    if(error)return reply(500,{error:"No se pudo consultar el registro DGII. Verifica que el catálogo esté importado."});
+    const {data:latest}=await db.from("dgii_rnc_registry").select("source_updated_at").order("source_updated_at",{ascending:false}).limit(1).maybeSingle();
+    return reply(200,{results:data||[],source_updated_at:latest?.source_updated_at||null,source:"Listado descargable oficial DGII"});
+  }
+
+  if (body.action === "import_dgii_rnc_batch") {
+    if (role !== "Administrador") return reply(403,{error:"Solo Administración puede importar el registro DGII."});
+    const records=Array.isArray(body.records)?body.records.slice(0,500):[];
+    if(!records.length)return reply(400,{error:"El archivo no contiene registros válidos."});
+    const normalized=records.map((r:any)=>({rnc:String(r.rnc||"").replace(/\\D/g,""),legal_name:String(r.legal_name||"").trim().slice(0,250),trade_name:String(r.trade_name||"").trim().slice(0,250)||null,status:String(r.status||"").trim().slice(0,80)||null,tax_regime:String(r.tax_regime||"").trim().slice(0,120)||null,economic_activity:String(r.economic_activity||"").trim().slice(0,250)||null,taxpayer_category:String(r.taxpayer_category||"").trim().slice(0,120)||null,local_office:String(r.local_office||"").trim().slice(0,160)||null,source_updated_at:new Date().toISOString(),updated_at:new Date().toISOString()})).filter((r:any)=>/^\\d{9}$/.test(r.rnc)&&r.legal_name);
+    if(!normalized.length)return reply(400,{error:"No se encontraron filas con RNC de 9 dígitos y razón social."});
+    const {error}=await db.from("dgii_rnc_registry").upsert(normalized,{onConflict:"rnc"});
+    if(error)return reply(500,{error:"No se pudo importar el catálogo DGII."});
+    return reply(200,{success:true,imported:normalized.length});
+  }
+
   if (body.action === "get_lobby_media") {
     if (!isManager) return reply(403, { error: "Solo Administración o Gerencia puede administrar las imágenes." });
     const { data, error } = await db.from("app_records").select("payload").eq("module", "Lobby media").eq("record_key", "main").maybeSingle();
