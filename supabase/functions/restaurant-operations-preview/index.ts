@@ -701,9 +701,50 @@ Deno.serve(async (req: Request) => {
     const { error: updateError } = await db.from("sales_orders").update({ payment_status: "PAID" }).in("id", ids).eq("payment_status", "UNPAID");
     if (updateError) return reply(500, { error: "El pago se registró, pero no se pudo actualizar la cuenta. Contacta a gerencia." });
     await db.from("sales_order_events").insert(groupOrders.map((item: any) => ({ sales_order_id: item.id, event_type: "PAYMENT_RECORDED", actor_user_id: actor.id, details: { amount: Number(item.total || 0), group_total: amount, payment_method: method, account_root_ids: rootIds } })));
+    let fiscalInvoiceQueued = false;
+    if (body.fiscal_invoice && typeof body.fiscal_invoice === "object") {
+      const legalName = String(body.fiscal_invoice.legal_name || "").trim().slice(0, 180);
+      const idType = String(body.fiscal_invoice.id_type || "");
+      const idNumber = String(body.fiscal_invoice.id_number || "").replace(/\\D/g, "");
+      if (!legalName || !["RNC", "CEDULA"].includes(idType) || !((idType === "RNC" && idNumber.length === 9) || (idType === "CEDULA" && idNumber.length === 11))) {
+        return reply(400, { error: "Los datos del comprobante fiscal no son válidos." });
+      }
+      const requestKey = "invoice-" + String(parentId);
+      const invoicePayload = {
+        order_ids: ids,
+        order_number: String(paymentReference || "Cuenta " + parentId).slice(0, 120),
+        legal_name: legalName,
+        identification_type: idType,
+        identification_number: idNumber,
+        amount,
+        payment_method: method,
+        status: "PENDING_PROVIDER",
+        provider_status: "NOT_CONFIGURED",
+        requested_at: new Date().toISOString(),
+        requested_by: actor.id,
+        requested_by_name: actor.display_name || actor.username,
+        note: "Solicitud registrada. Pendiente de conexión y emisión con el facturador electrónico."
+      };
+      const { error: invoiceError } = await db.from("app_records").upsert({
+        module: "Facturación electrónica",
+        record_key: requestKey,
+        payload: invoicePayload,
+        created_by: actor.id,
+        updated_at: new Date().toISOString()
+      }, { onConflict: "module,record_key" });
+      if (!invoiceError) {
+        fiscalInvoiceQueued = true;
+        await db.from("sales_order_events").insert(ids.map((id: number) => ({
+          sales_order_id: id,
+          event_type: "FISCAL_INVOICE_REQUESTED",
+          actor_user_id: actor.id,
+          details: { legal_name: legalName, identification_type: idType, identification_number: idNumber, amount }
+        })));
+      }
+    }
     const tableNumber = selected.table_number;
     if (tableNumber) { const { data: otherOpen } = await db.from("sales_orders").select("id").eq("table_number", tableNumber).eq("payment_status", "UNPAID").eq("is_demo", false).limit(1); if (!otherOpen?.length) await db.from("restaurant_tables").update({ status: "PAID", updated_by: actor.id, updated_at: new Date().toISOString() }).eq("table_number", tableNumber); }
-    return reply(200, { success: true, amount, paid_order_ids: ids, account_root_ids: rootIds });
+    return reply(200, { success: true, amount, paid_order_ids: ids, account_root_ids: rootIds, fiscal_invoice_queued: fiscalInvoiceQueued });
   }
   return reply(400, { error: "Acción no válida." });
 });
