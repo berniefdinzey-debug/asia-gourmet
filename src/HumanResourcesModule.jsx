@@ -97,4 +97,4 @@ export default function HumanResourcesModule({authUser,initialTab="Recursos Huma
  </section>;
 }
 
-function rolesFor(isAdmin){const all=["Administrador","Gerencia","Recursos Humanos","Camarero","Cocina","Caja","Almacén","Contabilidad","Delivery","HOST / Anfitrión","Limpieza"];return isAdmin?all:all.filter(x=>!["Administrador","Gerencia"].includes(x));}
+function rolesFor(isAdmin){const all=["Administrador","Gerencia","Recursos Humanos","Camarero","Cocina","Caja","Almacén","Contabilidad","Delivery"];return isAdmin?all:all.filter(x=>!["Administrador","Gerencia"].includes(x));}
