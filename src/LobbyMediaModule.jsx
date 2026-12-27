@@ -9,7 +9,7 @@ const DEFAULTS=[
 export default function LobbyMediaModule({authUser,onNotice=()=>{}}){
  const [media,setMedia]=useState({slides:DEFAULTS,offerPhoto:null});
  const [busy,setBusy]=useState(false),[error,setError]=useState('');
- async function load(){setError('');try{const r=await callRestaurantOperation(authUser.token,{action:'get_lobby_media'});if(r.media)setMedia({...r.media,slides:Array.isArray(r.media.slides)?r.media.slides:DEFAULTS});}catch(e){setError(e.message||'No se pudo cargar la galería.');}}
+ async function load(){setError('');try{const r=await callRestaurantOperation(authUser.token,{action:'get_lobby_media'});if(r.media&&typeof r.media==='object'){const savedSlides=Array.isArray(r.media.slides)?r.media.slides:[];setMedia({...r.media,slides:savedSlides.length?savedSlides:DEFAULTS});}}catch(e){setError(e.message||'No se pudo cargar la galería.');}}
  useEffect(()=>{load();},[]);
  async function upload(file){
   if(!file)return null;
