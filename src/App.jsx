@@ -278,7 +278,7 @@ function Dashboard({menuItems,updateMenuItem,addMenuItem,categories,language,set
   if(!amount){setNotice('Esta cuenta no tiene un total calculado. Verifica el pedido antes de cobrar.');return;}
   const fiscal=fiscalInvoiceByOrder[account.id]||{};
   const wantsFiscal=!!fiscal.requested;
-  const fiscalId=String(fiscal.id_number||'').replace(/\\D/g,'');
+  const fiscalId=String(fiscal.id_number||'').replace(/\D/g,'');
   if(wantsFiscal&&(!String(fiscal.legal_name||'').trim()||!['RNC','CEDULA'].includes(fiscal.id_type)||!((fiscal.id_type==='RNC'&&fiscalId.length===9)||(fiscal.id_type==='CEDULA'&&fiscalId.length===11)))){
    setNotice('Para solicitar comprobante fiscal completa la razón social o nombre, selecciona RNC o cédula e indica el número válido.');return;
   }
