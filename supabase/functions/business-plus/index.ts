@@ -189,7 +189,7 @@ Deno.serve(async(req:Request)=>{
  }
  if(action==="save_business_plus_settings"){
   if(!manager)return reply(403,{error:"Solo Administración y Gerencia pueden modificar la configuración fiscal."});
-  const payload={provider_name:clean(body.provider_name,140),rnc:clean(body.rnc,20),legal_name:clean(body.legal_name,180),environment:["CERTIFICATION","PRODUCTION"].includes(body.environment)?body.environment:"CERTIFICATION",itbis_rate:Math.max(0,Math.min(1,Number(body.itbis_rate)||0)),legal_tip_rate:Math.max(0,Math.min(1,Number(body.legal_tip_rate)||0))};
+  const payload={provider_name:clean(body.provider_name,140),provider_rnc:clean(body.provider_rnc,20),provider_contact:clean(body.provider_contact,140),provider_email:clean(body.provider_email,180),provider_phone:clean(body.provider_phone,40),provider_portal_url:clean(body.provider_portal_url,500),api_endpoint:clean(body.api_endpoint,500),rnc:clean(body.rnc,20),legal_name:clean(body.legal_name,180),environment:["CERTIFICATION","PRODUCTION"].includes(body.environment)?body.environment:"CERTIFICATION",itbis_rate:Math.max(0,Math.min(1,Number(body.itbis_rate)||0)),legal_tip_rate:Math.max(0,Math.min(1,Number(body.legal_tip_rate)||0))};
   const {error}=await db.from("app_records").upsert({module:"Electronic invoicing settings",record_key:"main",payload,updated_at:new Date().toISOString()},{onConflict:"module,record_key"});
   if(error)return reply(500,{error:"No se pudo guardar la configuración fiscal."});
   await audit("FISCAL_SETTINGS_UPDATED","Facturación electrónica","main",{provider_name:payload.provider_name,environment:payload.environment});
