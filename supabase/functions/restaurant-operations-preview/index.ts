@@ -662,6 +662,16 @@ Deno.serve(async (req: Request) => {
     const methodMap: Record<string,string> = { "Efectivo":"CASH", "Tarjeta":"CARD", "Transferencia":"TRANSFER", "Depósito":"DEPOSIT" };
     const method = methodMap[String(body.payment_method || "")];
     if (!Number.isInteger(orderId) || !method) return reply(400, { error: "Datos de cobro inválidos." });
+    let fiscalInvoiceDetails: any = null;
+    if (body.fiscal_invoice && typeof body.fiscal_invoice === "object") {
+      const legalName = String(body.fiscal_invoice.legal_name || "").trim().slice(0, 180);
+      const idType = String(body.fiscal_invoice.id_type || "");
+      const idNumber = String(body.fiscal_invoice.id_number || "").replace(/\\D/g, "");
+      if (!legalName || !["RNC", "CEDULA"].includes(idType) || !((idType === "RNC" && idNumber.length === 9) || (idType === "CEDULA" && idNumber.length === 11))) {
+        return reply(400, { error: "Los datos del comprobante fiscal no son válidos." });
+      }
+      fiscalInvoiceDetails = { legal_name: legalName, identification_type: idType, identification_number: idNumber };
+    }
     const { data: selected } = await db.from("sales_orders").select("id,total,payment_status,table_number,parent_order_id,service_type,is_separate_bill").eq("id", orderId).eq("is_demo", false).single();
     if (!selected || selected.payment_status !== "UNPAID") return reply(404, { error: "Cuenta no encontrada o ya cobrada." });
     const parentId = selected.parent_order_id || selected.id;
@@ -702,20 +712,14 @@ Deno.serve(async (req: Request) => {
     if (updateError) return reply(500, { error: "El pago se registró, pero no se pudo actualizar la cuenta. Contacta a gerencia." });
     await db.from("sales_order_events").insert(groupOrders.map((item: any) => ({ sales_order_id: item.id, event_type: "PAYMENT_RECORDED", actor_user_id: actor.id, details: { amount: Number(item.total || 0), group_total: amount, payment_method: method, account_root_ids: rootIds } })));
     let fiscalInvoiceQueued = false;
-    if (body.fiscal_invoice && typeof body.fiscal_invoice === "object") {
-      const legalName = String(body.fiscal_invoice.legal_name || "").trim().slice(0, 180);
-      const idType = String(body.fiscal_invoice.id_type || "");
-      const idNumber = String(body.fiscal_invoice.id_number || "").replace(/\\D/g, "");
-      if (!legalName || !["RNC", "CEDULA"].includes(idType) || !((idType === "RNC" && idNumber.length === 9) || (idType === "CEDULA" && idNumber.length === 11))) {
-        return reply(400, { error: "Los datos del comprobante fiscal no son válidos." });
-      }
+    if (fiscalInvoiceDetails) {
       const requestKey = "invoice-" + String(parentId);
       const invoicePayload = {
         order_ids: ids,
         order_number: String(paymentReference || "Cuenta " + parentId).slice(0, 120),
-        legal_name: legalName,
-        identification_type: idType,
-        identification_number: idNumber,
+        legal_name: fiscalInvoiceDetails.legal_name,
+        identification_type: fiscalInvoiceDetails.identification_type,
+        identification_number: fiscalInvoiceDetails.identification_number,
         amount,
         payment_method: method,
         status: "PENDING_PROVIDER",
