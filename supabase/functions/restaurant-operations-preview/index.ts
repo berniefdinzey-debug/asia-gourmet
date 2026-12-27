@@ -666,7 +666,7 @@ Deno.serve(async (req: Request) => {
     if (body.fiscal_invoice && typeof body.fiscal_invoice === "object") {
       const legalName = String(body.fiscal_invoice.legal_name || "").trim().slice(0, 180);
       const idType = String(body.fiscal_invoice.id_type || "");
-      const idNumber = String(body.fiscal_invoice.id_number || "").replace(/\\D/g, "");
+      const idNumber = String(body.fiscal_invoice.id_number || "").replace(/\D/g, "");
       if (!legalName || !["RNC", "CEDULA"].includes(idType) || !((idType === "RNC" && idNumber.length === 9) || (idType === "CEDULA" && idNumber.length === 11))) {
         return reply(400, { error: "Los datos del comprobante fiscal no son válidos." });
       }
@@ -675,7 +675,7 @@ Deno.serve(async (req: Request) => {
     const { data: selected } = await db.from("sales_orders").select("id,total,payment_status,table_number,parent_order_id,service_type,is_separate_bill").eq("id", orderId).eq("is_demo", false).single();
     if (!selected || selected.payment_status !== "UNPAID") return reply(404, { error: "Cuenta no encontrada o ya cobrada." });
     const parentId = selected.parent_order_id || selected.id;
-    const { data: root } = await db.from("sales_orders").select("id,table_number,service_type,is_separate_bill,server_user_id").eq("id", parentId).eq("is_demo", false).single();
+    const { data: root } = await db.from("sales_orders").select("id,order_number,table_number,service_type,is_separate_bill,server_user_id").eq("id", parentId).eq("is_demo", false).single();
     if (!root) return reply(404, { error: "No se encontró la cuenta principal." });
     let rootIds = [Number(parentId)];
     if (root.service_type === "SALON" && !root.is_separate_bill && root.table_number) {
@@ -716,7 +716,7 @@ Deno.serve(async (req: Request) => {
       const requestKey = "invoice-" + String(parentId);
       const invoicePayload = {
         order_ids: ids,
-        order_number: String(paymentReference || "Cuenta " + parentId).slice(0, 120),
+        order_number: String(root.order_number || paymentReference || "Cuenta " + parentId).slice(0, 120),
         legal_name: fiscalInvoiceDetails.legal_name,
         identification_type: fiscalInvoiceDetails.identification_type,
         identification_number: fiscalInvoiceDetails.identification_number,
