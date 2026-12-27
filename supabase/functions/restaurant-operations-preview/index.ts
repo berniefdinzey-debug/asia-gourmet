@@ -18,6 +18,12 @@ Deno.serve(async (req: Request) => {
   let body: Record<string, any>;
   try { body = await req.json(); } catch { return reply(400, { error: "Solicitud inválida." }); }
 
+  if (body.action === "public_lobby_media") {
+    const { data, error } = await db.from("app_records").select("payload").eq("module", "Lobby media").eq("record_key", "main").maybeSingle();
+    if (error) return reply(500, { error: "No se pudieron consultar las imágenes del lobby." });
+    return reply(200, { media: data?.payload || null });
+  }
+
   if (body.action === "public_bank_accounts") {
     const { data, error } = await db.from("app_records").select("record_key,payload").eq("module", "Cuentas bancarias").order("created_at", { ascending: true });
     if (error) return reply(500, { error: "No se pudieron consultar las cuentas bancarias." });
@@ -106,6 +112,45 @@ Deno.serve(async (req: Request) => {
   const role = actor.role;
   const isManager = ["Administrador", "Gerencia"].includes(role);
   const allowed = (roles: string[]) => roles.includes(role);
+
+  if (body.action === "get_lobby_media") {
+    if (!isManager) return reply(403, { error: "Solo Administración o Gerencia puede administrar las imágenes." });
+    const { data, error } = await db.from("app_records").select("payload").eq("module", "Lobby media").eq("record_key", "main").maybeSingle();
+    if (error) return reply(500, { error: "No se pudieron consultar las imágenes del lobby." });
+    return reply(200, { media: data?.payload || { slides: [], offerPhoto: null } });
+  }
+
+  if (body.action === "upload_lobby_image") {
+    if (!isManager) return reply(403, { error: "Solo Administración o Gerencia puede subir imágenes." });
+    const mime = String(body.mime_type || "");
+    if (!["image/jpeg", "image/png", "image/webp"].includes(mime)) return reply(400, { error: "Formato de imagen no permitido." });
+    const encoded = String(body.file_base64 || "");
+    if (!encoded || encoded.length > 5800000) return reply(400, { error: "La imagen está vacía o supera el límite de 4 MB." });
+    const bytes = Uint8Array.from(atob(encoded), (c) => c.charCodeAt(0));
+    if (bytes.byteLength > 4 * 1024 * 1024) return reply(400, { error: "La imagen supera el límite de 4 MB." });
+    const bucket = "asia-gourmet-media";
+    const { error: bucketError } = await db.storage.createBucket(bucket, { public: true, fileSizeLimit: 4 * 1024 * 1024, allowedMimeTypes: ["image/jpeg", "image/png", "image/webp"] });
+    if (bucketError && !String(bucketError.message || "").toLowerCase().includes("already")) return reply(500, { error: "No se pudo preparar el almacenamiento de imágenes." });
+    const ext = mime === "image/jpeg" ? "jpg" : mime === "image/png" ? "png" : "webp";
+    const path = crypto.randomUUID() + "." + ext;
+    const { error: uploadError } = await db.storage.from(bucket).upload(path, bytes, { contentType: mime, cacheControl: "31536000", upsert: false });
+    if (uploadError) return reply(500, { error: "No se pudo guardar la fotografía." });
+    const { data: publicUrl } = db.storage.from(bucket).getPublicUrl(path);
+    return reply(200, { success: true, url: publicUrl.publicUrl });
+  }
+
+  if (body.action === "save_lobby_media") {
+    if (!isManager) return reply(403, { error: "Solo Administración o Gerencia puede publicar las imágenes." });
+    const source = body.media && typeof body.media === "object" ? body.media : {};
+    const slides = Array.isArray(source.slides) ? source.slides.slice(0, 5).map((s:any,i:number)=>({id:String(s.id || "slide-"+i).slice(0,40),label:String(s.label || "Presentación "+(i+1)).slice(0,80),photo:s.photo ? String(s.photo).slice(0,1200) : null})) : [];
+    const offerPhoto = source.offerPhoto ? String(source.offerPhoto).slice(0,1200) : null;
+    const payload = { slides, offerPhoto };
+    if (JSON.stringify(payload).length > 12000) return reply(400, { error: "La configuración de imágenes es demasiado grande." });
+    const { error } = await db.from("app_records").upsert({module:"Lobby media",record_key:"main",payload,created_by:actor.id,updated_at:new Date().toISOString()},{onConflict:"module,record_key"});
+    if (error) return reply(500, { error: "No se pudieron publicar las imágenes del lobby." });
+    return reply(200, { success: true, media: payload });
+  }
+
 
   if (body.action === "get_floor_layout") {
     const { data, error } = await db.from("app_records").select("payload").eq("module", "Restaurant floor layout").eq("record_key", "main").maybeSingle();
