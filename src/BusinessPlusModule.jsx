@@ -3,6 +3,24 @@ import {callBusinessPlusOperation,callRestaurantOperation} from './staffAuth.js'
 
 
 function parseDelimited(text){
+ const clean=String(text||'').charCodeAt(0)===0xFEFF?String(text).slice(1):String(text||'');
+ const lineEndCandidates=[clean.indexOf('\n'),clean.indexOf('\r')].filter(n=>n>=0);
+ const firstEnd=lineEndCandidates.length?Math.min(...lineEndCandidates):clean.length;
+ const first=clean.slice(0,firstEnd);
+ const delimiters=[';','\t',',','|'];
+ const delimiter=delimiters.sort((a,b)=>first.split(b).length-first.split(a).length)[0];
+ const rows=[];let row=[],cell='',quoted=false;
+ for(let i=0;i<clean.length;i++){
+  const ch=clean[i];
+  if(ch==='"'&&quoted&&clean[i+1]==='"'){cell+='"';i++;}
+  else if(ch==='"'){quoted=!quoted;}
+  else if(ch===delimiter&&!quoted){row.push(cell);cell='';}
+  else if((ch==='\n'||ch==='\r')&&!quoted){if(ch==='\r'&&clean[i+1]==='\n')i++;row.push(cell);if(row.some(v=>v.trim()))rows.push(row);row=[];cell='';}
+  else cell+=ch;
+ }
+ row.push(cell);if(row.some(v=>v.trim()))rows.push(row);
+ return rows;
+}
  const first=text.split(/\\r?\\n/,1)[0]||'';
  const delimiter=[';','\\t',',','|'].sort((a,b)=>first.split(b).length-first.split(a).length)[0];
  const rows=[];let row=[],cell='',quoted=false;
