@@ -55,7 +55,7 @@ export default function HumanResourcesModule({authUser,initialTab="Recursos Huma
      <form className="hr-form" onSubmit={saveEmployee}>
       <h3>{editingId?"Editar expediente":"Registrar nuevo empleado"}</h3>
       <div className="hr-form-grid">
-       <label>Cuenta de usuario vinculada<select value={employee.linked_user_id||""} onChange={e=>selectLinkedUser(e.target.value)}><option value="">Sin vincular por ahora</option>{data.available_users.filter(u=>u.is_active&&(String(u.id)===String(employee.linked_user_id)||!employees.some(emp=>String(emp.linked_user_id)===String(u.id)&&String(emp.id)!==String(editingId)))).map(u=><option key={u.id} value={u.id}>{u.display_name} · {u.username} · {u.role}</option>)}</select></label>
+       <label>Cuenta de usuario vinculada<select value={employee.linked_user_id||""} onChange={e=>selectLinkedUser(e.target.value)}><option value="" disabled={Boolean(editingId&&employee.linked_user_id)}>Sin vincular por ahora</option>{data.available_users.filter(u=>u.is_active&&(String(u.id)===String(employee.linked_user_id)||!employees.some(emp=>String(emp.linked_user_id)===String(u.id)&&String(emp.id)!==String(editingId)))).map(u=><option key={u.id} value={u.id}>{u.display_name} · {u.username} · {u.role}</option>)}</select></label>
        <label>Nombre completo *<input required value={employee.full_name} onChange={e=>setEmployee(x=>({...x,full_name:e.target.value}))}/></label>
        <label>Cédula / documento<input value={employee.national_id||""} onChange={e=>setEmployee(x=>({...x,national_id:e.target.value}))}/></label>
        <label>Teléfono<input value={employee.phone||""} onChange={e=>setEmployee(x=>({...x,phone:e.target.value}))}/></label>
