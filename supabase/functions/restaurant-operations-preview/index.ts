@@ -125,11 +125,11 @@ Deno.serve(async (req: Request) => {
     const mime = String(body.mime_type || "");
     if (!["image/jpeg", "image/png", "image/webp"].includes(mime)) return reply(400, { error: "Formato de imagen no permitido." });
     const encoded = String(body.file_base64 || "");
-    if (!encoded || encoded.length > 11500000) return reply(400, { error: "La imagen está vacía o supera el límite de 8 MB." });
+    if (!encoded || encoded.length > 5800000) return reply(400, { error: "La imagen está vacía o supera el límite de 4 MB." });
     const bytes = Uint8Array.from(atob(encoded), (c) => c.charCodeAt(0));
-    if (bytes.byteLength > 8 * 1024 * 1024) return reply(400, { error: "La imagen supera el límite de 8 MB." });
+    if (bytes.byteLength > 4 * 1024 * 1024) return reply(400, { error: "La imagen supera el límite de 4 MB." });
     const bucket = "asia-gourmet-media";
-    const { error: bucketError } = await db.storage.createBucket(bucket, { public: true, fileSizeLimit: 8 * 1024 * 1024, allowedMimeTypes: ["image/jpeg", "image/png", "image/webp"] });
+    const { error: bucketError } = await db.storage.createBucket(bucket, { public: true, fileSizeLimit: 4 * 1024 * 1024, allowedMimeTypes: ["image/jpeg", "image/png", "image/webp"] });
     if (bucketError && !String(bucketError.message || "").toLowerCase().includes("already")) return reply(500, { error: "No se pudo preparar el almacenamiento de imágenes." });
     const ext = mime === "image/jpeg" ? "jpg" : mime === "image/png" ? "png" : "webp";
     const path = crypto.randomUUID() + "." + ext;
